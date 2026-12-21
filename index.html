@@ -1,6 +1,6 @@
 <!doctype html><html lang="pl"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1,user-scalable=no">
-<title>v24.5 · Burnout • Tor techniczny</title>
+<title>v24.6 · Burnout • Tor techniczny</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#141719;color:#fff;font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow:hidden;user-select:none;--fire:#ff703a;--hair:#ffffff29;--glass:rgba(18,21,24,.87)}canvas{display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
 header,.row,.brand,nav,button,footer,label,.status,.switch{display:flex;align-items:center}header,footer,.popup,#tip,#load{position:fixed;z-index:2}header{inset:24px 28px auto;justify-content:space-between;pointer-events:none}.brand{gap:12px;filter:drop-shadow(0 2px 6px #0005)}strong{font-size:23px;font-weight:950;letter-spacing:-.9px;transform:skew(-11deg)}.brand svg{width:37px;height:26px}.status{gap:7px;font:600 11px ui-monospace,monospace;letter-spacing:.3px;border-left:1px solid #ffffff69;padding:5px 0 5px 16px;margin-left:4px}.dot{background:#a6e9a1;border-radius:20px;width:6px;height:6px;box-shadow:0 0 8px #a6e9a16e}
@@ -280,6 +280,7 @@ footer .rangeRow label{gap:5px}
 <div class="row"><label for="cap">Limit klatek</label><select id="cap"><option value="30">30 FPS</option><option value="60">60 FPS</option></select></div>
 <button id="budgetToggle" class="switch" aria-checked="true" role="switch">Automatyczna jakość · 30 FPS<i></i></button>
 <button id="meterToggle" class="switch" style="margin-bottom:14px" aria-checked="false" role="switch">Pomiar czasu klatki (M)<i></i></button>
+<small id="autoInfo" hidden></small>
 <div class="row"><label for="rtxPreset">RTX 5080 · 16 GB</label><button id="rtxPreset">Pełny detal</button></div>
 <div class="row"><label for="windGrid">Powietrze przy aucie</label><select id="windGrid"><option value="0">5 cm</option><option value="1" selected>2,5 cm · koła</option><option value="2">2,5 cm · całość</option></select></div>
 <div id="windNote" hidden>Brak pamięci na wybraną siatkę. Włączono 5 cm.</div>
@@ -1988,6 +1989,35 @@ function toggleWake(){
 <script>'use strict';
 const rendererInfo=gl.getExtension('WEBGL_debug_renderer_info');
 const rtxProfile=!!rendererInfo&&/RTX 5080\b/i.test(gl.getParameter(rendererInfo.UNMASKED_RENDERER_WEBGL))&&gl.getParameter(gl.MAX_TEXTURE_SIZE)>=8192;
+// The offline preset and a recognized desktop 5080 keep the owner's
+// settings. A large texture limit alone says nothing about throughput.
+const webPlayer=location.protocol!=='file:'&&!rtxProfile;
+function startingTier(name){
+ if(/swiftshader|llvmpipe|warp|basic render|intel|iris|uhd|vega|mali|adreno|apple|radeon\(tm\) graphics/i.test(name))return 0;
+ if(/RTX (?:30[89]|40[78-9]|50[79])|RX (?:68|69|78|79|90)\d\d/i.test(name))return 3;
+ if(/RTX|RX [5-9]\d{3}|GTX 16/i.test(name))return 2;
+ return 0;
+}
+const initialTier=webPlayer?startingTier(rendererInfo?gl.getParameter(rendererInfo.UNMASKED_RENDERER_WEBGL):''):rtxProfile?5:3;
+// Track cells per metre, HD pool MiB, maximum raster pixels.
+const webLevels=[[0,96,540000],[0,96,900000],[8,96,1250000],
+ [16,192,1850000],[25,384,2600000],[40,768,4000000]];
+let gridReady=false,webCeiling=5,retryAfter=0;
+function webGrid(level,allocate){
+ const [rate,pool]=webLevels[level];
+ $('pool').value=String(pool);
+ $('plumeGrid').value='8';
+ $('cellSize').value=rate?numberPL(100/rate):'25';
+ previewGrid();
+ if(!allocate||subdiv===rate&&(!rate||U.plumeRate.value===8)&&actualMB===layoutFor(rate,pool)?.mb)return true;
+ return detailMode(rate,pool);
+}
+function fitWebPreset(p,level){
+ const [grid,hull,windSteps,pressureIters]=tiers[level];
+ const [rate,pool]=webLevels[level];
+ return {...p,auto:true,quality:'auto',cap:'30',grid,hull,level,rate,pool,plume:8,
+  detail:!!rate,ranges:{...p.ranges,windSteps,pressureIters}};
+}
 let tracking=false,autoBudget=true,budgetLevel=3,localIterations=7,measurements=[],windowCosts=[],lowLoad=0,heavy=0,settle=2;
 let gpuTimer=gl.getExtension('EXT_disjoint_timer_query_webgl2'),query=null,pending=false,started=0,measureAt=-1,epoch=0;
 const tiers=[ // wheel grid, body scale, wheel iterations, wake iterations, raster, fog
@@ -2002,6 +2032,8 @@ function toggleMeter(){
  $('meterToggle').setAttribute('aria-checked',tracking);
 }
 function showBudget(){
+ $('autoInfo').hidden=!(webPlayer&&autoBudget);
+ $('autoInfo').textContent='Poziom '+(budgetLevel+1)+'/6 · cel 30 FPS · dym '+cellLabel(subdiv);
  $('budgetToggle').setAttribute('aria-checked',autoBudget);
  $('windGrid').value=String(windMode);$('hullGrid').value=String(U.wakeScale.value);
  $('gridNow').textContent=(autoBudget?'Auto '+(budgetLevel+1)+'/6':'Ręcznie')+' · '+['5 cm','2,5 cm koła','2,5 cm całość'][windMode]+' · '+cellLabel(4*U.wakeScale.value)+(subdiv?' · wiry '+cellLabel(U.plumeRate.value):'');
@@ -2012,9 +2044,17 @@ function changeWind(n){
  if(!$('windNote').hidden){autoBudget=false;setWind(0)}
 }
 function tune(level){
+ if(webPlayer&&autoBudget&&gridReady&&!webGrid(level,true)){
+  webCeiling=Math.max(0,level-1);level=0;webGrid(0,true);
+ }
  budgetLevel=level;
  const [w,b,it,body,res]=tiers[level];
- changeWind(w);setBodyScale(b);autoLevel=res;
+ const adaptive=webPlayer&&autoBudget;
+ changeWind(w);
+ if(adaptive&&windMode!==w){
+  autoBudget=true;webCeiling=0;return tune(0);
+ }
+ setBodyScale(b);autoLevel=res;
  for(const [id,n] of [['windSteps',it],['pressureIters',body]]){$(id).value=String(n);control($(id))}
  clearMeter();showBudget();resize();
 }
@@ -2022,10 +2062,10 @@ function manual(){
  autoBudget=false;clearMeter();showBudget();resize()
 }
 function setupBudget(){
- const startLevel=rtxProfile?5:3;
+ const startLevel=initialTier;
  $('rtxPreset').disabled=gpuLimit<8192;
  $('rtxPreset').onclick=()=>{
-  $('quality').value='3';tune(5);changeWind(2);setBodyScale(4);
+  autoBudget=false;$('quality').value='3';tune(5);changeWind(2);setBodyScale(4);
   $('cellSize').value='2,5';$('pool').value=String(Math.min(1536,+$('pool').lastElementChild.value));
   $('plumeGrid').value='16';
   $('applyGrid').click();manual();
@@ -2044,6 +2084,20 @@ function adapt(fps){
  const sorted=windowCosts.sort((a,b)=>a-b);windowCosts=[];
  if(!autoBudget||document.hidden)return;
  if(settle>0){settle--;return}
+ if(webPlayer){
+  const cost=sorted.length>=3?sorted[Math.ceil(.9*sorted.length)-1]:0;
+  const overloaded=fps<27||cost>(gpuTimer?31:37);
+  heavy=overloaded?heavy+1:0;
+  const room=cost>0&&cost<(budgetLevel===1?14:19);
+  lowLoad=!overloaded&&fps>=29&&room&&U.tyreSource.value>.025?lowLoad+1:0;
+  if((fps<20||cost>49||heavy>=2)&&budgetLevel>0){
+   retryAfter=performance.now()+25000;
+   tune(Math.max(0,budgetLevel-(fps<18||cost>56?2:1)));
+  }else if(lowLoad>=5&&budgetLevel<webCeiling&&performance.now()>retryAfter){
+   tune(budgetLevel+1);
+  }
+  return;
+ }
  const p90=sorted.length>=3?sorted[Math.ceil(.9*sorted.length)-1]:0;
  const down=fps<27.7||p90>(gpuTimer?30.7:36);
  heavy=down?heavy+1:0;
@@ -4828,9 +4882,10 @@ function setupGrid(){
  if(!Array.from(pool.options).some(o=>+o.value===ceiling))pool.add(new Option(String(ceiling),String(ceiling)));
  const plume=$('plumeGrid');
  if(gpuLimit<8192)plume.querySelector('[value="16"]').disabled=true;
- plume.onchange=()=>{if(!applyPlumeGrid())detailMode(0);showBudget();dirty=true};
+ plume.onchange=()=>{if(webPlayer&&autoBudget)manual();if(!applyPlumeGrid())detailMode(0);showBudget();dirty=true};
  if(rtxProfile){input.value='2,5';plume.value='16'}
  pool.value=String(Math.min(rtxProfile?1536:384,ceiling));
+ if(webPlayer)webGrid(initialTier,false);
  input.oninput=previewGrid;
  $('pool').onchange=previewGrid;
  for(const el of document.querySelectorAll('[data-cm]')){
@@ -4838,6 +4893,7 @@ function setupGrid(){
  }
  $('applyGrid').onclick=()=>{
   const rate=previewGrid();if(rate===null)return;
+  if(webPlayer&&autoBudget)manual();
   if(!detailMode(rate)){
    $('gridInfo').textContent='Brak miejsca na bufory. Zmniejsz pulę lub zwiększ woksel.';return;
   }
@@ -4850,9 +4906,10 @@ function setupGrid(){
  };
  renderer.domElement.addEventListener('webglcontextlost',()=>failure('Utracono kontekst WebGL. Odśwież stronę, aby wrócić do ustawień początkowych.'));
  if(!detailMode(previewGrid())){
-  input.value='4';plume.value='8';pool.value=String(Math.min(384,ceiling));
+  input.value=webPlayer?'25':'4';plume.value='8';pool.value=String(Math.min(webPlayer?96:384,ceiling));
   detailMode(previewGrid());
  }
+ gridReady=true;
 }
 
 </script>
@@ -5831,7 +5888,7 @@ function view(i){
 view(0);
 function resize(){
  let w=innerWidth,h=innerHeight;quality=$('quality').value==='auto'?autoLevel:+$('quality').value;
- let scale=Math.min(devicePixelRatio,[1,1,1.35,2][quality],Math.sqrt([1,1.34e6,2.3e6,4.6e6][quality]/(w*h)));
+ let scale=Math.min(devicePixelRatio,[1,1,1.35,2][quality],Math.sqrt((webPlayer&&autoBudget?webLevels[budgetLevel][2]:[1,1.34e6,2.3e6,4.6e6][quality])/(w*h)));
  renderer.setPixelRatio(scale);renderer.setSize(w,h);
  let W=renderer.domElement.width,H=renderer.domElement.height;
  sceneRT.setSize(W,H);
@@ -6530,9 +6587,18 @@ async function startPreferences(){
  }catch{status('Plik niedostępny · ustawienia lokalne')}
  try{
   if(initial){
+   if(webPlayer&&initial.tuning.auto){
+    initial.tuning=fitWebPreset(initial.tuning,Math.min(initialTier,initial.tuning.level));
+   }
    restore(initial);
    if(fromFile){persist(true,true);status('Wczytano · '+linked.name)}
    else status(linked?'Przywrócono kopię lokalną':'Przywrócono ustawienia');
+  }
+  else if(webPlayer){
+   // Keep the smoke, weather and driving model identical across devices.
+   const preset=fitWebPreset(defaultProfile,initialTier);
+   preset.ranges.carVolume=localStorageSafeVolume();
+   if(!applyTuning(preset))tune(0);
   }
   else if(gpuLimit>=8192){
    const before=readTuning();
@@ -6721,7 +6787,7 @@ function frame(now){
  if(!nextDue||now-nextDue>period*.77)nextDue=now;
  nextDue+=period;
  beginSample(now);
- const count=Math.max(1,Math.min(autoBudget?2:3,Math.round(acc*60)));
+ const count=webPlayer&&autoBudget&&budgetLevel<2?1:Math.max(1,Math.min(autoBudget?2:3,Math.round(acc*60)));
  stepDrive(Math.max(acc,.0001));
  for(let k=0;k<count;k++)simulate(acc/count,localIterations);
  advectDensity(acc);acc=0;dirty=true
@@ -6736,6 +6802,7 @@ function frame(now){
  if(dirty&&(paused||acc===0)){draw();if(started)sampleCompletion()}requestAnimationFrame(frame)
 }
 async function boot(){
+ if(gpuLimit<6400){failure('Za mały limit tekstur WebGL. Gra wymaga co najmniej 6400 pikseli na oś.');return}
  setupBudget();$('compare').onclick=toggleCompare;
  setupGrid();
  driverInput();carAudio.install();await startPreferences();resize();clearFluid();updateSun();sunDirty=false;

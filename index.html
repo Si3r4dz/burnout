@@ -1,6 +1,6 @@
 <!doctype html><html lang="pl"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1,user-scalable=no">
-<title>v24.6 · Burnout • Tor techniczny</title>
+<title>v24.7 · Burnout • Tor techniczny</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#141719;color:#fff;font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow:hidden;user-select:none;--fire:#ff703a;--hair:#ffffff29;--glass:rgba(18,21,24,.87)}canvas{display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
 header,.row,.brand,nav,button,footer,label,.status,.switch{display:flex;align-items:center}header,footer,.popup,#tip,#load{position:fixed;z-index:2}header{inset:24px 28px auto;justify-content:space-between;pointer-events:none}.brand{gap:12px;filter:drop-shadow(0 2px 6px #0005)}strong{font-size:23px;font-weight:950;letter-spacing:-.9px;transform:skew(-11deg)}.brand svg{width:37px;height:26px}.status{gap:7px;font:600 11px ui-monospace,monospace;letter-spacing:.3px;border-left:1px solid #ffffff69;padding:5px 0 5px 16px;margin-left:4px}.dot{background:#a6e9a1;border-radius:20px;width:6px;height:6px;box-shadow:0 0 8px #a6e9a16e}
@@ -276,11 +276,13 @@ footer .rangeRow label{gap:5px}
 <div class="control"><label for="pressureIters">Ciśnienie nadwozia · iteracje<output></output></label><input id="pressureIters" type="range" min="1" max="100" step="1" value="20" data-unit=""></div>
 </div>
 <div id="group4" hidden>
-<div class="row"><label for="quality">Jakość</label><select id="quality"><option value="auto">Auto</option><option value="1">Wydajna</option><option value="2">Wysoka</option><option value="3">Ultra</option></select></div>
+<div class="row"><label for="quality">Jakość</label><select id="quality"><option value="lite">Lite · cząstki</option><option value="low">Minimalna</option><option value="1" selected>Wydajna</option><option value="mid">Zrównoważona</option><option value="2">Wysoka</option><option value="high">Bardzo wysoka</option><option value="3">Ultra</option><option value="auto">Własna</option></select></div>
 <div class="row"><label for="cap">Limit klatek</label><select id="cap"><option value="30">30 FPS</option><option value="60">60 FPS</option></select></div>
 <button id="budgetToggle" class="switch" aria-checked="true" role="switch">Automatyczna jakość · 30 FPS<i></i></button>
 <button id="meterToggle" class="switch" style="margin-bottom:14px" aria-checked="false" role="switch">Pomiar czasu klatki (M)<i></i></button>
-<small id="autoInfo" hidden></small>
+<small id="autoInfo"></small>
+<div class="row"><label for="simHz">Powietrze · cel</label><select id="simHz"><option value="30">30 Hz</option><option value="60" selected>60 Hz</option><option value="90">90 Hz</option></select></div>
+<div class="row"><label for="smokeStep">Dym przy kołach</label><select id="smokeStep"><option value="4">10 cm</option><option value="2">5 cm</option><option value="1" selected>2,5 cm</option></select></div>
 <div class="row"><label for="rtxPreset">RTX 5080 · 16 GB</label><button id="rtxPreset">Pełny detal</button></div>
 <div class="row"><label for="windGrid">Powietrze przy aucie</label><select id="windGrid"><option value="0">5 cm</option><option value="1" selected>2,5 cm · koła</option><option value="2">2,5 cm · całość</option></select></div>
 <div id="windNote" hidden>Brak pamięci na wybraną siatkę. Włączono 5 cm.</div>
@@ -1646,7 +1648,7 @@ function positionTrack(){
  if(Math.abs(driver.pitch-lastShadowPitch)+Math.abs(driver.roll-lastShadowRoll)>.006||
     Math.abs(driver.steer-lastShadowSteer)>.055)sunDirty=true;
  let {yaw,x,z}=driver,c=Math.cos(yaw),s=Math.sin(yaw);
- followSmokeWindow(x,z);
+ if(!liteMode)followSmokeWindow(x,z);
  U.pose.value.set(x-U.trackOffset.value.x,z-U.trackOffset.value.y,c,s);
  scenery.rotation.y=-yaw;
  scenery.position.set(-c*x+s*z,0,-s*x-c*z);
@@ -1992,37 +1994,52 @@ const rtxProfile=!!rendererInfo&&/RTX 5080\b/i.test(gl.getParameter(rendererInfo
 // The offline preset and a recognized desktop 5080 keep the owner's
 // settings. A large texture limit alone says nothing about throughput.
 const webPlayer=location.protocol!=='file:'&&!rtxProfile;
-function startingTier(name){
- if(/swiftshader|llvmpipe|warp|basic render|intel|iris|uhd|vega|mali|adreno|apple|radeon\(tm\) graphics/i.test(name))return 0;
- if(/RTX (?:30[89]|40[78-9]|50[79])|RX (?:68|69|78|79|90)\d\d/i.test(name))return 3;
- if(/RTX|RX [5-9]\d{3}|GTX 16/i.test(name))return 2;
- return 0;
+const adapterName=rendererInfo?gl.getParameter(rendererInfo.UNMASKED_RENDERER_WEBGL):'GPU nierozpoznane';
+const forceLite=location.protocol!=='file:'&&new URLSearchParams(location.search).get('lite')==='1';
+let liteMode=false;
+function setLite(active){
+ if(active===liteMode)return;
+ liteMode=active;liteCloud.clear();
+ if(active){
+  U.fireOn.value=0;renderer.setClearColor(0,0);
+  for(const t of [meanDensity,lotA]){renderer.setRenderTarget(t);renderer.clear()}
+  renderer.setRenderTarget(null);
+ }
+ else clearFluid();
+ dirty=true;
 }
-const initialTier=webPlayer?startingTier(rendererInfo?gl.getParameter(rendererInfo.UNMASKED_RENDERER_WEBGL):''):rtxProfile?5:3;
-// Track cells per metre, HD pool MiB, maximum raster pixels.
-const webLevels=[[0,96,540000],[0,96,900000],[8,96,1250000],
- [16,192,1850000],[25,384,2600000],[40,768,4000000]];
-let gridReady=false,webCeiling=5,retryAfter=0;
+const initialTier=forceLite?0:webPlayer?1:rtxProfile?5:3;
+const profileIds=['low','1','mid','2','high','3'];
+// Air mode, body scale, wheel/body iterations, raster, ray scale.
+// Independent from frame limit and from aesthetic controls.
+const tiers=[
+ [0,1,2,6,1,.32],[0,1,4,10,1,.41],[1,1,6,16,2,.48],
+ [1,2,9,24,2,.61],[1,2,16,48,3,.78],[2,4,32,100,3,1]
+];
+// Track cells/m, MiB, raster limit, local voxel multiplier, air Hz, plume cells/m.
+const webLevels=[
+ [0,96,270000,4,30,8],[8,96,620000,2,30,8],[16,192,1250000,2,30,8],
+ [25,384,1850000,1,60,8],[40,768,2600000,1,60,8],[40,1536,4600000,1,90,16]
+];
+let gridReady=false,webCeiling=4,retryAfter=0;
 function webGrid(level,allocate){
- const [rate,pool]=webLevels[level];
+ const [rate,pool,,step,hz,plume]=webLevels[level];
+ if(6400/step>gpuLimit||plume===16&&gpuLimit<8192||!layoutFor(rate,pool))return false;
  $('pool').value=String(pool);
- $('plumeGrid').value='8';
+ $('plumeGrid').value=String(plume);
  $('cellSize').value=rate?numberPL(100/rate):'25';
- previewGrid();
- if(!allocate||subdiv===rate&&(!rate||U.plumeRate.value===8)&&actualMB===layoutFor(rate,pool)?.mb)return true;
+ $('simHz').value=String(hz);setLocalSmoke(step);previewGrid();
+ if(!allocate||subdiv===rate&&(!rate||U.plumeRate.value===plume)&&actualMB===layoutFor(rate,pool).mb)return true;
  return detailMode(rate,pool);
 }
 function fitWebPreset(p,level){
  const [grid,hull,windSteps,pressureIters]=tiers[level];
- const [rate,pool]=webLevels[level];
- return {...p,auto:true,quality:'auto',cap:'30',grid,hull,level,rate,pool,plume:8,
+ const [rate,pool,,step,hz,plume]=webLevels[level];
+ return {...p,auto:true,quality:profileIds[level],cap:'30',grid,hull,level,rate,pool,plume,step,hz,
   detail:!!rate,ranges:{...p.ranges,windSteps,pressureIters}};
 }
 let tracking=false,autoBudget=true,budgetLevel=3,localIterations=7,measurements=[],windowCosts=[],lowLoad=0,heavy=0,settle=2;
 let gpuTimer=gl.getExtension('EXT_disjoint_timer_query_webgl2'),query=null,pending=false,started=0,measureAt=-1,epoch=0;
-const tiers=[ // wheel grid, body scale, wheel iterations, wake iterations, raster, fog
- [0,1,4,10,1,.43],[1,1,4,14,1,.49],[1,2,5,16,2,.48],[1,2,7,24,2,.61],[rtxProfile?2:1,2,9,30,3,.78],[rtxProfile?2:1,rtxProfile?4:2,11,38,3,1]
-];
 function clearMeter(){
  epoch++;measurements=[];windowCosts=[];lowLoad=heavy=0;settle=2;
  for(const id of ['cost','spare','percentile'])$(id).textContent='…';
@@ -2032,8 +2049,9 @@ function toggleMeter(){
  $('meterToggle').setAttribute('aria-checked',tracking);
 }
 function showBudget(){
- $('autoInfo').hidden=!(webPlayer&&autoBudget);
- $('autoInfo').textContent='Poziom '+(budgetLevel+1)+'/6 · cel 30 FPS · dym '+cellLabel(subdiv);
+ $('autoInfo').textContent=liteMode?'Lite · dym cząsteczkowy bez solvera płynów':(autoBudget?'Auto · ':'')+'Dym '+cellLabel(40/smokeStep)+' / tor '+cellLabel(subdiv)+' · '+Math.max(+$('simHz').value,+$('cap').value)+' Hz · '+localIterations+' / '+U.pressureIters.value+' iter.';
+ $('autoInfo').title=adapterName;
+ $('fps').title='v24.7 · '+adapterName+' · '+$('quality').selectedOptions[0]?.textContent;
  $('budgetToggle').setAttribute('aria-checked',autoBudget);
  $('windGrid').value=String(windMode);$('hullGrid').value=String(U.wakeScale.value);
  $('gridNow').textContent=(autoBudget?'Auto '+(budgetLevel+1)+'/6':'Ręcznie')+' · '+['5 cm','2,5 cm koła','2,5 cm całość'][windMode]+' · '+cellLabel(4*U.wakeScale.value)+(subdiv?' · wiry '+cellLabel(U.plumeRate.value):'');
@@ -2044,47 +2062,60 @@ function changeWind(n){
  if(!$('windNote').hidden){autoBudget=false;setWind(0)}
 }
 function tune(level){
- if(webPlayer&&autoBudget&&gridReady&&!webGrid(level,true)){
+ setLite(false);
+ if(gridReady&&!webGrid(level,true)){
   webCeiling=Math.max(0,level-1);level=0;webGrid(0,true);
+  tip('Brak miejsca na wybrany profil · włączono minimalny');
  }
  budgetLevel=level;
+ $('quality').value=profileIds[level];
  const [w,b,it,body,res]=tiers[level];
- const adaptive=webPlayer&&autoBudget;
+ const adaptive=autoBudget;
  changeWind(w);
- if(adaptive&&windMode!==w){
-  autoBudget=true;webCeiling=0;return tune(0);
- }
+ if(windMode!==w){autoBudget=adaptive;webCeiling=0;return tune(0)}
  setBodyScale(b);autoLevel=res;
  for(const [id,n] of [['windSteps',it],['pressureIters',body]]){$(id).value=String(n);control($(id))}
  clearMeter();showBudget();resize();
 }
-function manual(){
- autoBudget=false;clearMeter();showBudget();resize()
+function chooseLite(){
+ autoBudget=false;tune(0);setLite(true);
+ $('quality').value='lite';$('cap').value='30';showBudget();resize();
+}
+function manual(custom=true){
+ if(custom)setLite(false);
+ if(custom)$('quality').value='auto';
+ autoBudget=false;clearMeter();showBudget();resize();
 }
 function setupBudget(){
  const startLevel=initialTier;
  $('rtxPreset').disabled=gpuLimit<8192;
- $('rtxPreset').onclick=()=>{
-  autoBudget=false;$('quality').value='3';tune(5);changeWind(2);setBodyScale(4);
-  $('cellSize').value='2,5';$('pool').value=String(Math.min(1536,+$('pool').lastElementChild.value));
-  $('plumeGrid').value='16';
-  $('applyGrid').click();manual();
- };
+ $('rtxPreset').onclick=()=>{autoBudget=false;tune(5)};
  $('budgetToggle').onclick=()=>{
-  if(autoBudget)return manual();
-  autoBudget=true;$('cap').value='30';$('quality').value='auto';tune(startLevel)
+  if(autoBudget)return manual(false);
+  autoBudget=true;$('cap').value='30';tune(Math.min(4,startLevel))
  };
  $('windGrid').onchange=()=>{changeWind(+$('windGrid').value);manual()};
  $('hullGrid').onchange=()=>{setBodyScale(+$('hullGrid').value);manual()};
+ $('smokeStep').onchange=()=>{setLocalSmoke(+$('smokeStep').value);manual()};
+ $('simHz').onchange=()=>manual();
  for(const id of ['windSteps','pressureIters'])$(id).oninput=()=>{control($(id));manual()};
- $('quality').onchange=$('cap').onchange=manual;
- tune(startLevel);
+ $('quality').onchange=()=>{
+  if($('quality').value==='lite')return chooseLite();
+  const level=profileIds.indexOf($('quality').value);
+  if(level<0)return manual();
+  autoBudget=false;tune(level);
+ };
+ $('cap').onchange=()=>manual(false);
+ tune(webPlayer?startLevel:Math.min(3,startLevel));
 }
 function adapt(fps){
  const sorted=windowCosts.sort((a,b)=>a-b);windowCosts=[];
  if(!autoBudget||document.hidden)return;
  if(settle>0){settle--;return}
- if(webPlayer){
+ if(webPlayer&&budgetLevel===0&&fps<17&&heavy>=1){
+  chooseLite();tip('Niski FPS · włączono tryb Lite');return;
+ }
+ {
   const cost=sorted.length>=3?sorted[Math.ceil(.9*sorted.length)-1]:0;
   const overloaded=fps<27||cost>(gpuTimer?31:37);
   heavy=overloaded?heavy+1:0;
@@ -2096,14 +2127,8 @@ function adapt(fps){
   }else if(lowLoad>=5&&budgetLevel<webCeiling&&performance.now()>retryAfter){
    tune(budgetLevel+1);
   }
-  return;
  }
- const p90=sorted.length>=3?sorted[Math.ceil(.9*sorted.length)-1]:0;
- const down=fps<27.7||p90>(gpuTimer?30.7:36);
- heavy=down?heavy+1:0;
- lowLoad=!down&&fps>=29&&p90>0&&p90<20&&U.tyreSource.value>.025?lowLoad+1:0;
- if(heavy>=2&&budgetLevel>0)tune(budgetLevel-1);
- else if(lowLoad>=5&&budgetLevel<tiers.length-1)tune(budgetLevel+1);
+
 }
 function recordCost(v,e){
  if(epoch!==e||document.hidden||paused||!Number.isFinite(v)||v<=0||v>500)return;
@@ -2638,21 +2663,23 @@ vec4 airAt(vec3 p){
 float sq(float t){return t*t;}
 float bell(vec3 p){return exp(-dot(p,p));}
 // The density grid has twice the linear resolution of the velocity grid.
-// 400 x 112 x 192 cells, 16 by 12 layers tiled into a 6400 x 1344 texture.
+// Local density atlas, 16 layers per row at all three resolutions.
 const vec3 fogLo=vec3(-6.9,0.,-2.4),fogHi=vec3(3.1,2.8,2.4);
-const float voxel=.025;
+uniform float voxel;
+uniform ivec3 fogCells;
 uniform sampler2D soot,predictor,meanSoot;
 uniform float timeStep,blocks;
 ivec3 fineCell(){
  ivec2 f=ivec2(gl_FragCoord.xy);
- return ivec3(f.x%400,f.y%112,(f.x/400)+16*(f.y/112));
+ return ivec3(f%fogCells.xy,f.x/fogCells.x+16*(f.y/fogCells.y));
 }
 vec3 centre(ivec3 c){return fogLo+voxel*(.5+vec3(c));}
-vec2 layerXY(float z){return vec2(mod(z,16.),floor(z/16.))*vec2(400,112);}
+vec2 layerXY(float z){return vec2(mod(z,16.),floor(z/16.))*vec2(fogCells.xy);}
 vec2 finePair(sampler2D tex,vec3 p){
- vec3 q=clamp((p-fogLo)*40.,vec3(.501),vec3(399.499,111.499,191.499));
+ vec3 q=clamp((p-fogLo)/voxel,vec3(.501),vec3(fogCells)-.501);
  float z=floor(q.z-.5);
- return mix(texture2D(tex,(q.xy+layerXY(z))/vec2(6400,1344)).rg,texture2D(tex,(q.xy+layerXY(z+1.))/vec2(6400,1344)).rg,q.z-.5-z);
+ vec2 size=vec2(textureSize(tex,0));
+ return mix(texture2D(tex,(q.xy+layerXY(z))/size).rg,texture2D(tex,(q.xy+layerXY(z+1.))/size).rg,q.z-.5-z);
 }
 float sampleFine(sampler2D tex,vec3 p){return finePair(tex,p).r;}
 // R is the current local field. G contains only the mass produced this
@@ -2663,8 +2690,8 @@ vec2 currentAndFresh(vec3 p){
  return finePair(soot,p);
 }
 float nearestFine(vec3 p){
- ivec3 q=clamp(ivec3((p-fogLo)*40.),ivec3(0),ivec3(399,111,191));
- return texelFetch(soot,q.xy+ivec2((q.z&15)*400,(q.z>>4)*112),0).r;
+ ivec3 q=clamp(ivec3((p-fogLo)/voxel),ivec3(0),fogCells-1);
+ return texelFetch(soot,q.xy+ivec2(q.z&15,q.z>>4)*fogCells.xy,0).r;
 }
 float border(vec3 p){
  // Rounded overlap around the two contact patches. Start handing off
@@ -3443,15 +3470,40 @@ function simulate(dt,iterations=4){
  }
  if(flowVisible)stepTraces();
 }
-function clearFluid(){U.wavePower.value=U.waveDelay.value=0;clearFire();resetPressure();resetWind();for(let target of [pr,tmp,field,next,heat,heatTmp]){renderer.setRenderTarget(target);renderer.setClearColor(0,0);renderer.clear()}U.field.value=field.texture;U.clock.value=0;resetGusts();U.heatMap.value=heat.texture;U.afterfire.value.set(10,0,1);U.firingPorts.value.set(0,0,0,0);U.jetSupply.value.set(1,1,110);clearTraces();clearDensity();clearTrack()}
+function clearFluid(){if(liteMode){liteCloud.clear();U.clock.value=0;return}U.wavePower.value=U.waveDelay.value=0;clearFire();resetPressure();resetWind();for(let target of [pr,tmp,field,next,heat,heatTmp]){renderer.setRenderTarget(target);renderer.setClearColor(0,0);renderer.clear()}U.field.value=field.texture;U.clock.value=0;resetGusts();U.heatMap.value=heat.texture;U.afterfire.value.set(10,0,1);U.firingPorts.value.set(0,0,0,0);U.jetSupply.value.set(1,1,110);clearTraces();clearDensity();clearTrack()}
 </script>
 <script>'use strict';
 // Passive scalar advection with a bounded MacCormack correction.
 // All four contact patches share the same source law.
-function scalarRT(format=T.RGFormat){return rt(6400,1344,{format})}
+let smokeStep=1;
+uniform('voxel',.025);uniform('fogCells',new Int32Array([400,112,192]));
+function scalarRT(format=T.RGFormat,k=smokeStep){return rt(6400/k,1344/(k*k),{format})}
 let density=scalarRT(),forecast=scalarRT(T.RedFormat),result=scalarRT(),meanDensity=atlas(T.RedFormat);
 uniform('soot',density.texture);uniform('predictor',forecast.texture);uniform('meanSoot',meanDensity.texture);
 uniform('timeStep',1/30);uniform('blocks',0);
+uniform('newStep',1);
+const resampleLocal=pass(volume+`
+uniform float newStep;
+void main(){
+ ivec2 f=ivec2(gl_FragCoord.xy),dim=ivec2(400,112)/int(newStep);
+ ivec3 c=ivec3(f%dim,f.x/dim.x+16*(f.y/dim.y));
+ vec3 p=fogLo+(vec3(c)+.5)*(.025*newStep);
+ gl_FragColor=vec4(sampleFine(soot,p),0.,0.,1.);
+}`);
+function setLocalSmoke(k){
+ $('smokeStep').value=String(k);
+ if(k===smokeStep)return;
+ const nextDensity=scalarRT(T.RGFormat,k);
+ U.newStep.value=k;
+ if(U.clock.value>0)resampleLocal(nextDensity);
+ else{renderer.setRenderTarget(nextDensity);renderer.setClearColor(0,0);renderer.clear()}
+ renderer.setRenderTarget(null);
+ for(const target of [density,result,forecast])target.dispose();
+ smokeStep=k;density=nextDensity;result=scalarRT();forecast=scalarRT(T.RedFormat);
+ U.voxel.value=.025*k;U.fogCells.value.set([400/k,112/k,192/k]);
+ U.soot.value=density.texture;U.predictor.value=forecast.texture;
+ $('scale').firstChild.textContent='Przy aucie · '+cellLabel(40/k)+'  ·  Rzadki ';
+}
 const predict=pass(volume+`
 void main(){
  vec3 p=centre(fineCell());
@@ -3466,11 +3518,11 @@ const correct=pass(volume+`
 // backtrace. A transported parcel cannot create a new concentration peak.
 vec2 donorRange(vec3 back){
  if(any(lessThan(back,fogLo))||any(greaterThan(back,fogHi)))return vec2(0.);
- ivec3 base=ivec3(floor(clamp((back-fogLo)/voxel,vec3(.501),vec3(399.499,111.499,191.499))-.5));
+ ivec3 base=ivec3(floor(clamp((back-fogLo)/voxel,vec3(.501),vec3(fogCells)-.501)-.5));
  vec2 bounds=vec2(6.,0.);
  for(int i=0;i<8;i++){
   ivec3 q=base+ivec3(i&1,(i>>1)&1,i>>2);
-  float d=texelFetch(soot,q.xy+ivec2((q.z&15)*400,(q.z>>4)*112),0).r;
+  float d=texelFetch(soot,q.xy+ivec2(q.z&15,q.z>>4)*fogCells.xy,0).r;
   bounds=vec2(min(bounds.x,d),max(bounds.y,d));
  }
  return bounds;
@@ -4882,10 +4934,10 @@ function setupGrid(){
  if(!Array.from(pool.options).some(o=>+o.value===ceiling))pool.add(new Option(String(ceiling),String(ceiling)));
  const plume=$('plumeGrid');
  if(gpuLimit<8192)plume.querySelector('[value="16"]').disabled=true;
- plume.onchange=()=>{if(webPlayer&&autoBudget)manual();if(!applyPlumeGrid())detailMode(0);showBudget();dirty=true};
+ plume.onchange=()=>{manual();if(!applyPlumeGrid())detailMode(0);showBudget();dirty=true};
  if(rtxProfile){input.value='2,5';plume.value='16'}
  pool.value=String(Math.min(rtxProfile?1536:384,ceiling));
- if(webPlayer)webGrid(initialTier,false);
+ if(webPlayer||forceLite)webGrid(initialTier,false);
  input.oninput=previewGrid;
  $('pool').onchange=previewGrid;
  for(const el of document.querySelectorAll('[data-cm]')){
@@ -4893,7 +4945,7 @@ function setupGrid(){
  }
  $('applyGrid').onclick=()=>{
   const rate=previewGrid();if(rate===null)return;
-  if(webPlayer&&autoBudget)manual();
+  manual();
   if(!detailMode(rate)){
    $('gridInfo').textContent='Brak miejsca na bufory. Zmniejsz pulę lub zwiększ woksel.';return;
   }
@@ -5887,12 +5939,13 @@ function view(i){
  passCamera=false;chase=i===5;overview=i===6;let [x,y,z,t,p,d]=views[i];focus.set(x,y,z);theta=t*rad;phi=p*rad;radius=d;dirty=true}
 view(0);
 function resize(){
- let w=innerWidth,h=innerHeight;quality=$('quality').value==='auto'?autoLevel:+$('quality').value;
- let scale=Math.min(devicePixelRatio,[1,1,1.35,2][quality],Math.sqrt((webPlayer&&autoBudget?webLevels[budgetLevel][2]:[1,1.34e6,2.3e6,4.6e6][quality])/(w*h)));
+ let w=innerWidth,h=innerHeight;quality=autoLevel;
+ const profiled=$('quality').value!=='auto';
+ let scale=Math.min(devicePixelRatio,[1,1,1.35,2][quality],Math.sqrt((liteMode?320000:profiled?webLevels[budgetLevel][2]:[1,1.34e6,2.3e6,4.6e6][quality])/(w*h)));
  renderer.setPixelRatio(scale);renderer.setSize(w,h);
  let W=renderer.domElement.width,H=renderer.domElement.height;
  sceneRT.setSize(W,H);
- let k=autoBudget?tiers[budgetLevel][5]:[1,.47,.61,1][quality];
+ let k=profiled?tiers[budgetLevel][5]:[1,.47,.61,1][quality];
  fogRT.setSize(Math.ceil(W*k),Math.ceil(H*k));blurRT.setSize(Math.ceil(W/6),Math.ceil(H/6));
  U.fogSize.value.set(fogRT.width,fogRT.height);U.stride.value=[1,.053,.033,.018][quality];
  camera.aspect=w/h;camera.fov=2/ rad*Math.atan(Math.tan(16*rad)*Math.max(1,1.67/camera.aspect));camera.updateProjectionMatrix();dirty=true
@@ -5936,6 +5989,9 @@ function draw(){
  skyDome.position.copy(camera.position);
  camera.lookAt(aimed);camera.updateMatrixWorld();carAudio.publish();
  camera.getWorldDirection(U.forward.value);U.raysToWorld.value.copy(camera.matrixWorld).setPosition(0,0,0).multiply(camera.projectionMatrixInverse);
+ if(liteMode){
+  renderer.setRenderTarget(sceneRT);renderer.render(world,camera);liteCompose(null);dirty=false;return;
+ }
  relight(lotLighting);illuminate(light);U.light.value=light.texture;
  renderer.setRenderTarget(sceneRT);renderer.render(world,camera);
  raymarch(fogRT);bloom(blurRT);compose(null);dirty=false
@@ -6415,13 +6471,13 @@ const defaultProfile={
  ranges:{carVolume:2,bangVolume:100,steerSpeed:100,steerReturn:100,windSteps:32,bodyForce:20,pressureIters:100,life:17,
   dispersion:60,loft:75,smokeLoading:200,thinMix:200,grip:160,exhaust:160,popRate:100,flameSize:100,popGain:100,suction:100,blastWave:100,alt:22,
   wind:2,gusts:200,airTemp:17,roadTemp:22,swirl:200,shedGain:200},
- grid:1,hull:4,plume:16,rate:40,pool:1536,layers:20,cap:'60',quality:'auto',
+ step:1,hz:60,grid:1,hull:4,plume:16,rate:40,pool:1536,layers:20,cap:'60',quality:'auto',
  auto:false,level:5,detail:true,inspect:false,voxels:false,wake:true,wheels:false,meter:false
 };
 function readTuning(){
  const ranges={};
  for(const id of Object.keys(defaultProfile.ranges))ranges[id]=+$(id).value;
- return {ranges,grid:windMode,hull:U.wakeScale.value,plume:+$('plumeGrid').value,
+ return {ranges,step:smokeStep,hz:+$('simHz').value,grid:windMode,hull:U.wakeScale.value,plume:+$('plumeGrid').value,
   rate:subdiv,pool:+$('pool').value,layers:U.gustLayers.value,cap:$('cap').value,
   quality:$('quality').value,auto:autoBudget,level:budgetLevel,detail:showDetail,
   inspect:!!U.inspectGrid.value,voxels:!!U.blocks.value,wake:!!U.wakePower.value,
@@ -6430,7 +6486,8 @@ function readTuning(){
 function applyTuning(p){
  const plan=layoutFor(p.rate,p.pool);
  if((p.plume===16&&gpuLimit<8192)||!plan)return false;
- autoBudget=false;
+ setLite(false);autoBudget=false;
+ setLocalSmoke(p.step??1);$('simHz').value=String(p.hz??60);
  $('cap').value=p.cap;$('quality').value=p.quality;
  budgetLevel=p.level;autoLevel=tiers[p.level][4];
  changeWind(p.grid);setBodyScale(p.hull);
@@ -6450,7 +6507,7 @@ function applyTuning(p){
  if(!!U.inspectGrid.value!==p.inspect)$('inspect').click();
  if(!!U.blocks.value!==p.voxels)$('voxels').click();
  showDetail=p.detail;syncDetail();
- autoBudget=p.auto;clearMeter();showBudget();resize();dirty=true;
+ setLite(p.quality==='lite');autoBudget=p.auto;clearMeter();showBudget();resize();dirty=true;
  return windMode===p.grid&&(!subdiv||U.plumeRate.value===p.plume);
 }
 function setupTuning(){
@@ -6479,7 +6536,7 @@ async function startPreferences(){
   const t=data.tuning;
   for(const [id,values] of Object.entries({grid:[0,1,2],hull:[1,2,4],plume:[8,16],
    pool:[96,192,384,768,1536,3072,6144],layers:[4,20],level:[0,1,2,3,4,5],
-   quality:['auto','1','2','3'],cap:['30','60']}))if(!values.includes(t[id]))invalid();
+   quality:['auto','lite',...profileIds],step:[1,2,4,undefined],hz:[30,60,90,undefined],cap:['30','60']}))if(!values.includes(t[id]))invalid();
   if(!Number.isFinite(t.rate)||(t.rate!==0&&t.rate<4)||!layoutFor(t.rate,t.pool))invalid();
   for(const id of ['auto','detail','inspect','voxels','wake','wheels','meter'])if(typeof t[id]!=='boolean')invalid();
   if(['shadow','night','lights'].some(id=>typeof data[id]!=='boolean')||!t.ranges)invalid();
@@ -6520,6 +6577,7 @@ async function startPreferences(){
  }
  function persist(force=false,synced=false){
   const data=snapshot(),text=JSON.stringify(data);
+  if(forceLite)return;
   if(!force&&text===last)return;
   last=text;
   const local=cache(data,synced);
@@ -6586,7 +6644,10 @@ async function startPreferences(){
   }
  }catch{status('Plik niedostępny · ustawienia lokalne')}
  try{
-  if(initial){
+  if(forceLite){
+   applyTuning(fitWebPreset(defaultProfile,0));chooseLite();indicate(false);
+   status('Tryb testowy Lite · bez autozapisu');
+  }else if(initial){
    if(webPlayer&&initial.tuning.auto){
     initial.tuning=fitWebPreset(initial.tuning,Math.min(initialTier,initial.tuning.level));
    }
@@ -6621,7 +6682,7 @@ async function startPreferences(){
    connect(linked,true,fileStamp);persist(true);
   }catch{status('Brak dostępu · wybierz „Zapisz plik”')}
  };
- toggle.hidden=!window.showSaveFilePicker;
+ toggle.hidden=forceLite||!window.showSaveFilePicker;
  $('savePrefs').onclick=async()=>{
   try{
    const json=JSON.stringify(snapshot(),null,2);
@@ -6774,7 +6835,82 @@ canvas.onwheel=e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.0011))};
 canvas.addEventListener('dblclick',()=>view(0));
 </script>
 <script>'use strict';
-let last=0,startFPS=0,frames=0,acc=0,nextDue=0;
+// World-space smoke parcels for adapters unable to run the volume solve.
+// One draw call. Age in simulation seconds, velocity in world metres/s.
+const liteCloud=(()=>{
+ const capacity=720,points=[],carry=[0,0,0,0];
+ const geo=new T.BufferGeometry();
+ const attr=()=>new T.BufferAttribute(new Float32Array(capacity*3),3).setUsage(T.DynamicDrawUsage);
+ const pos=attr(),shape=attr();
+ geo.setAttribute('position',pos);geo.setAttribute('shape',shape);geo.setDrawRange(0,0);
+ const material=new T.ShaderMaterial({transparent:true,depthWrite:false,
+  uniforms:{height:{value:1},opacityScale:U.opacityScale,twilight:U.twilight},
+  vertexShader:`
+   attribute vec3 shape;uniform float height;varying vec3 puff;
+   void main(){
+    vec4 p=modelViewMatrix*vec4(position,1.);
+    gl_Position=projectionMatrix*p;
+    gl_PointSize=clamp(height*projectionMatrix[1][1]*shape.x/max(.12,-p.z),1.,240.);
+    puff=shape;
+   }`,
+  fragmentShader:`
+   uniform float opacityScale,twilight;varying vec3 puff;
+   void main(){
+    vec2 p=gl_PointCoord*2.-1.;
+    float d=dot(p,p);if(d>1.)discard;
+    float w=.82+.18*sin(6.*p.x+puff.z)*cos(8.*p.y-puff.z);
+    float a=1.-exp(-puff.y*opacityScale*w*(1.-d)*(1.-d));
+    gl_FragColor=vec4(vec3(.58,.61,.66)*(1.-.4*p.y)*mix(1.,.2,twilight),a);
+   }`
+ });
+ const mesh=new T.Points(geo,material);mesh.frustumCulled=false;mesh.visible=false;
+ world.add(mesh);
+ function clear(){carry.fill(0);points.length=0;geo.setDrawRange(0,0);mesh.visible=false}
+ function tick(dt){
+  U.clock.value+=dt;const t=U.clock.value,c=Math.cos(driver.yaw),s=Math.sin(driver.yaw);
+  driver.wheels.forEach((wheel,i)=>{
+   if(wheel.rate<.0001)return;
+   carry[i]+=dt*(7+26*Math.min(1,wheel.rate));
+   while(carry[i]>=1){
+    carry[i]--;
+    const [x,z]=carToWorld(wheel.x-.11,wheel.z);
+    const kick=clamp(-wheel.slipX*.12,-5,5)*U.coupling.value;
+    if(points.length>=capacity)points.shift();
+    points.push({x,z,y:.13,t:0,seed:Math.random()*6.28,
+     vx:c*kick+Math.random()-.5,vz:-s*kick+Math.random()-.5,
+     strength:Math.min(1.6,wheel.rate*2.7)});
+   }
+  });
+  const drag=1-Math.exp(-dt*1.6);
+  for(let i=points.length-1;i>=0;i--){
+   const p=points[i];p.t+=dt;
+   const a=p.strength*Math.pow(.5,p.t/Math.max(.01,U.retention.value))/(1+p.t*(.25+U.dispersion.value*.38));
+   if(a<.003||p.t>24){points.splice(i,1);continue}
+   const phase=p.seed+t*1.4;
+   p.vx+=drag*(Math.sin(phase)*.6*U.turb.value-p.vx);
+   p.vz+=drag*(U.crosswind.value+.43*U.gustStrength.value*Math.sin(.84*t+.33*p.x)+.4*Math.cos(phase)-p.vz);
+   p.x+=dt*p.vx;p.z+=dt*p.vz;
+   p.y+=dt*(.32+.46*U.loft.value+.25*Math.sin(phase))/(1+p.t*.5);
+  }
+  points.forEach((p,i)=>{
+   const x=p.x-driver.x,z=p.z-driver.z;
+   pos.setXYZ(i,c*x-s*z,p.y,s*x+c*z);
+   shape.setXYZ(i,.22+Math.sqrt(p.t)*.67,
+    p.strength*Math.pow(.5,p.t/Math.max(.01,U.retention.value))/(1+p.t*(.25+.38*U.dispersion.value)),p.seed);
+  });
+  pos.needsUpdate=shape.needsUpdate=true;geo.setDrawRange(0,points.length);
+  material.uniforms.height.value=sceneRT.height;mesh.visible=points.length>0;
+ }
+ return {tick,clear,count:()=>points.length};
+})();
+const liteCompose=pass(depthGL+`
+void main(){
+ vec3 x=texture2D(sceneTex,uv0).rgb;
+ gl_FragColor=vec4(pow(clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.),vec3(.4545)),1.);
+}`);
+</script>
+<script>'use strict';
+let substepCarry=0,last=0,startFPS=0,frames=0,acc=0,nextDue=0;
 document.addEventListener('visibilitychange',()=>{
  last=startFPS=performance.now();acc=frames=nextDue=0;clearMeter()
 });
@@ -6787,14 +6923,23 @@ function frame(now){
  if(!nextDue||now-nextDue>period*.77)nextDue=now;
  nextDue+=period;
  beginSample(now);
- const count=webPlayer&&autoBudget&&budgetLevel<2?1:Math.max(1,Math.min(autoBudget?2:3,Math.round(acc*60)));
+ // Integrate at least once per frame. Alternate one/two steps for 90 Hz
+ // air at a 60 FPS cap, with bounded catch-up after a stall.
+ const hz=Math.max(+$('simHz').value,+$('cap').value);
+ const desired=acc*hz+substepCarry;
+ const count=Math.max(1,Math.min(Math.ceil(hz/30),Math.round(desired)));
+ substepCarry=clamp(desired-count,-.5,.5);
  stepDrive(Math.max(acc,.0001));
- for(let k=0;k<count;k++)simulate(acc/count,localIterations);
- advectDensity(acc);acc=0;dirty=true
+ if(liteMode)liteCloud.tick(acc);
+ else{
+  for(let k=0;k<count;k++)simulate(acc/count,localIterations);
+  advectDensity(acc);
+ }
+ acc=0;dirty=true
  }
  if(!acc&&dirty)frames++;
  if(now-startFPS>995){
- const fps=Math.round(1000*frames/(now-startFPS));$('fps').textContent=fps+' FPS';
+ const fps=Math.round(1000*frames/(now-startFPS));$('fps').textContent=fps+' FPS'+(liteMode?' · Lite':'');
  adapt(1000*frames/(now-startFPS));
  frames=0;startFPS=now;
  }
@@ -6807,7 +6952,7 @@ async function boot(){
  setupGrid();
  driverInput();carAudio.install();await startPreferences();resize();clearFluid();updateSun();sunDirty=false;
  // Initialise the fluid pipeline once at idle before accepting elapsed time.
- stepDrive(1/30);simulate(1/60,4);simulate(1/60,4);advectDensity(1/30);
+ stepDrive(1/30);if(!liteMode){simulate(1/60,4);simulate(1/60,4);advectDensity(1/30)}
  draw();if($('load').textContent.startsWith('Przygotowuję'))$('load').hidden=true;
  last=startFPS=performance.now();requestAnimationFrame(frame)
 }

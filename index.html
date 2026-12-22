@@ -162,6 +162,16 @@ footer .rangeRow label{gap:5px}
 #prefs .row,#prefs .switch{min-height:36px;margin:3px 0 8px;gap:8px}
 #prefs .row select{font-size:13px;max-width:56%}
 #prefs small{display:block;color:#b8bfca;line-height:1.55;font-size:12px}
+#pipePanel{padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid #ffffff19}
+#pipeChoice{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:4px;padding:4px;background:#0003;border-radius:11px}
+#pipeChoice.boxer{grid-template-columns:1fr 1fr}
+#pipeChoice button,#prefs #audition{height:34px;background:#ffffff0b;border-radius:8px;font-size:12px;font-weight:650;padding:0 4px;white-space:nowrap}
+#prefs #audition{flex:1}
+#pipeChoice button:hover,#prefs #audition:hover{background:#ffffff20}
+#pipeChoice button[aria-pressed=true],#prefs #audition[aria-pressed=true]{color:#1b1411;background:#ff9058}
+#prefs #pipeInfo{margin:8px 0;min-height:3.1em}
+#prefs #group2>.row+small{margin-bottom:14px}
+#prefs #bloomNote{margin:0 0 12px;padding-bottom:12px;border-bottom:1px solid #ffffff19}
 #prefs details{border-top:1px solid #ffffff15;margin-top:16px;padding-top:12px}
 #prefs summary{font-size:13px;cursor:pointer;color:#c7ccd5}
 #prefFiles{border-top:1px solid #ffffff16;background:#ffffff03;padding:11px 16px 15px}
@@ -172,6 +182,19 @@ footer .rangeRow label{gap:5px}
 #settings[aria-expanded=true]{color:#ff9a67;background:#fc72331f}
 @media(max-width:690px){#prefs{top:68px;right:12px;bottom:158px}}
 @media(max-height:650px){#prefs{top:8px;bottom:8px;right:10px}.prefHead{padding:6px 12px}#prefTabs{padding-bottom:6px}#prefFiles{padding:6px 12px}}
+/* Keep the vehicle selector reachable when all three lighting switches
+   are present on a laptop-sized screen. */
+@media(min-width:691px) and (max-width:1250px){
+ footer.ui{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 40px;width:min(94vw,730px);gap:4px 19px;padding:10px 18px;bottom:12px}
+ footer .control{width:100%}
+ footer .line{display:none}
+ footer .switch{justify-content:space-between;font-size:12px;padding:0;gap:4px}
+ footer #settings{grid-area:1/4/3/5;margin:0}
+}
+#awdPanel{padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--hair)}
+#awdPanel button{flex:1;background:#ffffff10;font-size:12px;height:32px}
+#awdPanel button[aria-pressed=true]{background:#ff9058;color:#181616}
+#prefs #splitReadout{color:#ffac80;margin:8px 0 14px}
 </style></head>
 <body><div id="load">Przygotowuję scenę 3D…</div>
 <header class="ui"><div class="brand"><svg viewBox="0 0 40 26" style="fill:#ff682d;stroke:none"><path d="M0 25 11 1h7L7 25zm11 0L22 1h7L18 25zm11 0L33 1h7L29 25z"/></svg><strong>BURNOUT</strong><span class="status"><i class="dot"></i><span id="fps">WEBGL 2</span></span></div>
@@ -180,7 +203,7 @@ footer .rangeRow label{gap:5px}
 <button id="drive" title="Pal gumę na postoju (B)" aria-label="Jazda i palenie gumy (B)" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2"/><path d="M3 10h7m4 0h7m-9 4v7"/></svg><span id="driveName">Pal gumę</span></button>
 <button id="sound" title="Wycisz auto (O)" aria-label="Wycisz auto (O)" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="waves" d="M15.5 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14"/><path class="muted" d="m16 9 6 6m0-6-6 6"/></svg></button>
 <button id="head" title="Reflektory (L)" aria-label="Reflektory" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M11 5q11-1 11 7t-11 7q-3-7 0-14M2 9l5-2m-5 7 5-2m-5 7 5-2"/></svg></button>
-<button id="night" title="Dzień lub zmierzch (N)" aria-pressed="false" aria-label="Zmierzch"><svg viewBox="0 0 24 24"><path d="M20.7 14.5A9 9 0 0 1 9.5 3.3a9 9 0 1 0 11.2 11.2Z"/></svg></button>
+<button id="night" title="Dzień, zmierzch lub noc (N)" aria-pressed="false" aria-label="Pora dnia"><svg viewBox="0 0 24 24"><path d="M20.7 14.5A9 9 0 0 1 9.5 3.3a9 9 0 1 0 11.2 11.2Z"/></svg></button>
 <button id="home" title="Powrót na start (X)" aria-label="Powrót na start"><svg viewBox="0 0 24 24"><path d="M5 22V3m0 1c5-5 9 4 15 0v10c-6 4-10-5-15 0"/></svg></button><button id="air" title="Tory przepływu (P)" aria-label="Tory przepływu" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 8h11c5 0 4-7 0-5M2 12h17c4 0 4-6 0-5M2 16h11c5 0 4 7 0 5"/></svg></button><button id="pause" title="Pauza (spacja)" aria-label="Pauza"><svg viewBox="0 0 24 24"><path d="M6 4h3v16H6zM15 4h3v16h-3z" fill="currentColor"/></svg></button>
 <button id="reset" title="Wyczyść dym (R)" aria-label="Wyczyść dym"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg></button>
 <button id="cam" title="Kamery (1–9)" aria-label="Kamery" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 6h4l2-3h6l2 3h4q1 0 1 2v10q0 2-2 2H4q-2 0-2-2V8q0-2 1-2"/><circle cx="12" cy="13" r="4"/></svg></button>
@@ -229,6 +252,8 @@ footer .rangeRow label{gap:5px}
 <div class="control" title="100% to standardowa widoczność dymu. Kolejne porcje dymu w tym samym miejscu zagęszczają chmurę."><label for="smoke"><svg viewBox="0 0 24 24"><path d="M2 8h11c5 0 4-7 0-5M2 12h17c4 0 4-6 0-5M2 16h11c5 0 4 7 0 5"/></svg>Gęstość dymu<output></output></label><input id="smoke" type="range" min="0" max="200" value="100" data-unit="%"></div>
 <div class="control"><label for="az"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg>Obrót słońca<output></output></label><input id="az" type="range" min="-180" max="180" value="17" data-unit="°"></div>
 <div class="line"></div><button id="shadow" role="switch" aria-checked="true" class="switch" title="Cień auta w dymie (C)">Cień w dymie<i></i></button>
+<button id="giToggle" role="switch" aria-checked="true" class="switch" title="Światło odbite od nawierzchni i auta oraz wielokrotne rozpraszanie w dymie (0)">GI i rozpraszanie (0)<i></i></button>
+<button id="reflections" role="switch" aria-checked="true" class="switch" title="Śledzenie promieni odbitych od lakieru (klawisz pod Esc)">Odbicia na lakierze<i></i></button>
 <button id="settings" title="Ustawienia" aria-label="Ustawienia" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 6h3m4 0h11M3 12h11m4 0h3M3 18h5m4 0h9"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg></button></footer>
 <div id="times" class="ui" hidden><div class="row">Klatka · średnia<b id="cost">…</b></div><div class="row">95. percentyl<b id="percentile">…</b></div><div class="row">Zapas<b id="spare">…</b></div><small id="meterKind"></small><small id="gridNow" style="display:block"></small></div>
 <div class="ui" id="passStatus" hidden><span id="passText"></span><span id="passEffect"></span></div>
@@ -248,6 +273,14 @@ footer .rangeRow label{gap:5px}
 <button id="passBtn" aria-pressed="false">Próba przejazdu przez dym (G)</button>
 </div>
 <div id="group1" hidden>
+<div id="pipePanel">
+<button id="alsToggle" role="switch" aria-checked="true" class="switch" hidden>Anti-lag · 2JZ<i></i></button>
+<div id="pipeChoice" role="group" aria-label="Układ wydechowy"></div>
+<small id="pipeInfo"></small>
+<div class="row"><button id="audition" aria-pressed="false">Odsłuch V8</button>
+<select id="listenRPM" aria-label="Obroty odsłuchu"><option value="900">900 obr./min</option><option value="3000" selected>3000 obr./min</option><option value="5500">5500 obr./min</option></select></div>
+<small id="listenInfo">Stałe obroty tylko w odsłuchu. Działa też na pauzie.</small>
+</div>
 <div class="control"><label for="carVolume">Głośność auta (O)<output></output></label><input id="carVolume" type="range" min="0" max="100" value="58" data-unit="%"></div>
 <div class="control"><label for="bangVolume">Głośność strzałów<output></output></label><input id="bangVolume" type="range" min="0" max="200" value="100" step="5" data-unit="%"></div>
 <div class="control"><label for="exhaust">Ciśnienie wydechu<output></output></label><input id="exhaust" type="range" min="0" max="160" value="100" data-unit="%"></div>
@@ -258,10 +291,24 @@ footer .rangeRow label{gap:5px}
 <div class="control" title="0% wyłącza płomień, światło i impuls strzału. Huk zostaje."><label for="popGain">Wpływ strzału na dym<output></output></label><input id="popGain" type="range" min="0" max="200" value="100" step="5" data-unit="%"></div>
 </div>
 <div id="group2" hidden>
+<div class="row"><label for="vehicleId">Samochód</label><select id="vehicleId"></select></div>
+<small id="vehicleHelp"></small>
+<div id="awdPanel" hidden>
+<div class="row"><button data-awd="stock">Seryjne</button><button data-awd="balanced">50/50</button><button data-awd="spin">Bączki</button></div>
+<small id="splitReadout"></small>
+<div class="control"><label for="awdFront">Moment na przód<output></output></label><input id="awdFront" type="range" min="20" max="80" value="50" data-unit="%"></div>
+<div class="control"><label for="awdLock">Blokada centralna<output></output></label><input id="awdLock" type="range" min="0" max="100" value="40" data-unit="%"></div>
+<div class="control"><label for="awdFrontLsd">Blokada przedniej osi<output></output></label><input id="awdFrontLsd" type="range" min="0" max="100" value="32" data-unit="%"></div>
+<div class="control"><label for="awdRearLsd">Blokada tylnej osi<output></output></label><input id="awdRearLsd" type="range" min="0" max="100" value="62" data-unit="%"></div>
+<div class="control"><label for="awdTorque">Moment z doładowaniem<output></output></label><input id="awdTorque" type="range" min="100" max="165" value="135" data-unit="%"></div>
+<div class="control"><label for="awdGrip">Przyczepność opon<output></output></label><input id="awdGrip" type="range" min="75" max="110" value="92" data-unit="%"></div>
+<div class="control"><label for="awdBrake">Hamulec zewnętrzny · bączki<output></output></label><input id="awdBrake" type="range" min="0" max="100" step="1" value="0" data-unit="%"></div>
+<small>Blokady regulują siłę sprzęgania. Przy 0% mechanizm jest otwarty. Rozdział momentu zmienia się przy uślizgu.</small>
+</div>
 <div class="control" title="Tempo skręcania i kontry podczas trzymania A lub D. Im szybciej jedziesz, tym wolniej skręcają koła. Maksymalny kąt pozostaje taki sam."><label for="steerSpeed">Szybkość skręcania<output></output></label><input id="steerSpeed" type="range" min="25" max="200" value="100" step="5" data-unit="%"></div>
 <div class="control" title="Tempo prostowania przednich kół po puszczeniu A lub D. Niższa wartość dłużej utrzymuje skręt."><label for="steerReturn">Powrót kierownicy<output></output></label><input id="steerReturn" type="range" min="25" max="200" value="100" step="5" data-unit="%"></div>
 <button id="gripToggle" role="switch" aria-checked="false" class="switch">Obciążenie kół (Z)<i></i></button>
-<div id="driveHelp"><b>Y</b> · automat / ręczna zmiana biegów<br><b>, / .</b> · niższy / wyższy bieg (R, N, 1–6)<br><b>U</b> · trzymaj, żeby wcisnąć sprzęgło. Przy zmianie biegu i ruszaniu sprzęgło działa też samoczynnie.<br>W trybie ręcznym wybierz R i dodaj gazu klawiszem W. S tylko hamuje.<br><b>Napęd na tył</b> · bez automatycznej kontry.<br><b>A / D</b> · skręt i kontra &nbsp; <b>Shift</b> · ręczny<br><b>W + E</b> · pełny gaz. Odpuść gaz, aby odzyskać przyczepność.<br><b>Z</b> · nacisk, ugięcie i wykorzystanie tarcia. Pomarańczowy pasek oznacza uślizg.</div>
+<div id="driveHelp"><b>Y</b> · automat / ręczna zmiana biegów<br><b>, / .</b> · niższy / wyższy bieg (R, N, 1–6)<br><b>U</b> · trzymaj, żeby wcisnąć sprzęgło. Przy zmianie biegu i ruszaniu sprzęgło działa też samoczynnie.<br>W trybie ręcznym wybierz R i dodaj gazu klawiszem W. S tylko hamuje.<br><b id="driveType">Napęd na tył</b> · bez automatycznej kontry.<br><b>A / D</b> · skręt i kontra &nbsp; <b>Shift</b> · ręczny<br><b>W + E</b> · pełny gaz. Odpuść gaz, aby odzyskać przyczepność.<br><b>Z</b> · nacisk, ugięcie i wykorzystanie tarcia. Pomarańczowy pasek oznacza uślizg.</div>
 </div>
 <div id="group3" hidden>
 <div class="control"><label for="alt">Wysokość słońca<output></output></label><input id="alt" type="range" min="5" max="85" value="14" data-unit="°"></div>
@@ -276,6 +323,10 @@ footer .rangeRow label{gap:5px}
 <div class="control"><label for="pressureIters">Ciśnienie nadwozia · iteracje<output></output></label><input id="pressureIters" type="range" min="1" max="100" step="1" value="20" data-unit=""></div>
 </div>
 <div id="group4" hidden>
+<div class="control" title="Wygładza schodki na gotowym obrazie. Przy 0% pozostaje samo MSAA sceny."><label for="edgeAA">Wygładzanie krawędzi · FXAA<output></output></label><input id="edgeAA" type="range" min="0" max="100" step="1" value="100" data-unit="%"></div>
+<div class="control"><label for="bloomIntensity">Bloom HDR · intensywność<output></output></label><input id="bloomIntensity" type="range" min="0" max="300" step="1" value="100" data-unit="%"></div>
+<div class="control"><label for="bloomRadius">Promień poświaty<output></output></label><input id="bloomRadius" type="range" min="10" max="300" step="1" value="100" data-unit="%"></div>
+<small id="bloomNote">Przy 0% intensywności poświata jest wyłączona. Większy promień rozciąga ją wokół lamp i płomieni.</small>
 <div class="row"><label for="quality">Jakość</label><select id="quality"><option value="lite">Lite · cząstki</option><option value="low">Minimalna</option><option value="1" selected>Wydajna</option><option value="mid">Zrównoważona</option><option value="2">Wysoka</option><option value="high">Bardzo wysoka</option><option value="3">Ultra</option><option value="auto">Własna</option></select></div>
 <div class="row"><label for="cap">Limit klatek</label><select id="cap"><option value="30">30 FPS</option><option value="60">60 FPS</option></select></div>
 <button id="budgetToggle" class="switch" aria-checked="true" role="switch">Automatyczna jakość · 30 FPS<i></i></button>
@@ -302,7 +353,7 @@ footer .rangeRow label{gap:5px}
 <button id="inspect" class="switch" aria-checked="false" role="switch">Kolory rozmiarów wokseli (I)<i></i></button>
 <button style="width:100%;margin-top:8px;justify-content:space-between;padding:0" id="voxels" class="switch" aria-checked="false" role="switch">Pokaż woksele (V)<i></i></button>
 </div>
-<details><summary>Skróty klawiszowe</summary><small>Przeciągnij, aby obrócić kamerę. Użyj kółka lub dwóch palców, aby przybliżyć.<br>O · dźwięk auta<br>Spacja · pauza &nbsp; C · cień &nbsp; H · ukryj panel<br>P · tory przepływu &nbsp; B · pal gumę w miejscu / zakończ<br>6 · za autem &nbsp; 7 · cały tor &nbsp; X · start<br>8 · kamera przy torze &nbsp; K · detal toru<br>N · zmierzch &nbsp; L · reflektory<br>Shift · hamulec ręczny<br>W + S · blokada przodu w ruchu, palenie na postoju<br>Dodaj A lub D · kręć bączki<br>9 · kamera do bączków<br>Puść S, trzymaj W · rusz z poślizgiem<br>W + E · pełny gaz, ryzyko obrotu<br>S · hamowanie i wsteczny w automacie<br>Y · tryb skrzyni &nbsp; , / . · biegi &nbsp; U · sprzęgło<br>T · pokaz &nbsp; Q · widok do tyłu</small></details>
+<details><summary>Skróty klawiszowe</summary><small>Przeciągnij, aby obrócić kamerę. Użyj kółka lub dwóch palców, aby przybliżyć.<br>O · dźwięk auta<br>Spacja · pauza &nbsp; C · cień &nbsp; H · ukryj panel<br>P · tory przepływu &nbsp; B · pal gumę w miejscu / zakończ<br>6 · za autem &nbsp; 7 · cały tor &nbsp; X · start<br>8 · kamera przy torze &nbsp; K · detal toru<br>N · dzień / zmierzch / noc &nbsp; L · reflektory<br>Shift · hamulec ręczny<br>W + S · V8 pali gumę, 4×4 przygotowuje start<br>Dodaj A lub D, by kręcić bączki<br>9 · kamera do bączków<br>Puść S, trzymaj W · rusz<br>W + E · pełny gaz, ryzyko obrotu<br>S · hamowanie i wsteczny w automacie<br>Y · tryb skrzyni &nbsp; , / . · biegi &nbsp; U · sprzęgło<br>T · pokaz &nbsp; Q · widok do tyłu</small></details>
 </div>
 <div id="prefFiles"><button id="autoFile" role="switch" aria-checked="false" class="switch" title="Wybierz plik JSON do automatycznego zapisu zmian">Autozapis do JSON<i></i></button><div id="saveStatus" role="status">Automatyczny zapis lokalny</div>
 <div id="profileRow"><button id="savePrefs">Zapisz plik</button><button id="loadPrefs">Wczytaj</button><button id="undoProfile" disabled>Cofnij</button></div>
@@ -354,6 +405,7 @@ const world=new T.Scene(),camera=new T.PerspectiveCamera(36,1,.045,900);
 let seed=322117;function rng(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
 const U={},uniform=(n,v)=>U[n]={value:v};
 uniform('suspensionInverse',new T.Matrix4());
+uniform('deepNight',0);
 uniform('suspensionRates',V());
 uniform('sun',V());uniform('clock',0);uniform('power',0);uniform('turb',1);uniform('crosswind',.2);uniform('opacityScale',1);uniform('castCar',1);
 const rt=(w,h,options={})=>new T.WebGLRenderTarget(w,h,{depthBuffer:false,type:T.HalfFloatType,...options});
@@ -389,8 +441,10 @@ uniform('braking',0);uniform('headlights',1);uniform('twilight',0);uniform('exit
 <script>'use strict';
 // Register before car materials take their shallow copy of the uniforms.
 uniform('fireOn',0);uniform('fireLights',null);uniform('fireMap',null);
+uniform('singleOutlet',0);uniform('alsFlash',0);
 const fireLightingGL=`
 uniform float fireOn;
+uniform float alsFlash;
 uniform sampler2D fireLights;
 uniform mat4 suspensionInverse;
 // One extended emitter per exhaust bank. RGB and the first moment of
@@ -398,6 +452,13 @@ uniform mat4 suspensionInverse;
 vec3 fireLightAt(vec3 p,vec3 n,vec3 reflection,float gloss){
  if(fireOn<.5||p.x> -1.68||p.x< -6.||p.y>2.6||abs(p.z)>3.)return vec3(0.);
  vec3 sum=vec3(0.);
+ // Fast initial flash before the advected flame fills the light atlas.
+ if(alsFlash>0.){
+  vec3 ray=vec3(-2.78,.258,-.704)-(suspensionInverse*vec4(p,1.)).xyz;
+  float rr=dot(ray,ray);
+  float incidence=dot(n,n)<.1?1.:max(0.,dot(n,transpose(mat3(suspensionInverse))*ray)*inversesqrt(max(rr,.0001)));
+  sum+=vec3(1.,.51,.19)*alsFlash*(.045+.53*incidence)*(1.-smoothstep(2.,6.,rr))/(.105+rr);
+ }
  for(int i=0;i<2;i++){
   vec4 light=texelFetch(fireLights,ivec2(0,i),0);
   if(light.a<.00001)continue;
@@ -415,6 +476,7 @@ vec3 fireLightAt(vec3 p,vec3 n,vec3 reflection,float gloss){
 `;
 const fireReadGL=`
 uniform sampler2D fireMap;
+uniform float singleOutlet;
 const float fireDx=.018;
 const vec3 fireLo=vec3(-4.536,0.,-1.152);
 const vec3 fireHi=fireLo+fireDx*vec3(128.,64.,128.);
@@ -433,11 +495,18 @@ vec3 fireEmission(vec4 f){
  float heat=clamp(f.g,0.,1.16);
  float glow=f.b*smoothstep(.22,.62,heat)*heat*heat;
  vec3 ember=mix(vec3(1.,.049,.003),vec3(1.,.46,.067),smoothstep(.41,1.13,heat));
- return vec3(.068,.27,1.)*f.a+ember*glow*2.7;
+ // A large open outlet has a longer optical path than a small tip.
+ // Keep the blue core and amber edges distinct in the shared light atlas.
+ vec3 radicals=vec3(.068,.27,1.)*f.a;
+ return singleOutlet>.5?radicals*.19+ember*glow*.84:radicals+ember*glow*2.7;
 }
 `;
 </script>
 <script>'use strict';
+// Neutral lens positions in the vehicle frame (+Z right).
+const ledMount={x:2.332,y:.564,z:.541};
+// Surface materials take a shallow copy of the shared uniforms at creation.
+uniform('giActive',0);uniform('giField',null);uniform('giRoad',null);
 const common=fireLightingGL+`
 uniform highp sampler3D bodyDistanceMap;
 uniform vec2 frontWheelAngles;
@@ -483,26 +552,55 @@ const vec2 span=vec2(5.36,5.36);
 uniform vec4 pose;
 uniform vec2 trackOffset,windowShift;
 uniform vec3 motion;
-uniform float headlights,twilight,braking,exitSpeed,tyreSource,spin;
+uniform float headlights,twilight,deepNight,braking,exitSpeed,tyreSource,spin;
+uniform float giActive;
+uniform sampler2D giField,giRoad;
 vec2 trackVec(vec2 p){return mat2(pose.z,-pose.w,pose.w,pose.z)*p;}
 vec2 bodyVec(vec2 p){return mat2(pose.z,pose.w,-pose.w,pose.z)*p;}
 vec3 trackPos(vec3 p){p.xz=trackVec(p.xz)+pose.xy;return p;}
 vec2 pavement(vec3 p){return trackPos(p).xz+trackOffset;}
 vec3 bodyPos(vec3 p){p.xz=bodyVec(p.xz-pose.xy);return p;}
-vec3 environmentGain(){return mix(vec3(1.),vec3(.085,.123,.212),twilight);}
-vec3 naturalLight(){return mix(vec3(1.),vec3(.105,.142,.222),twilight);}
-float beams(vec3 p){
- float x=p.x-2.31;
- if(x<=0.||x>24.||headlights<.5)return 0.;
- vec2 yz=vec2(p.y-.565+.054*x,abs(p.z)-.54-.023*x)/vec2(.115+.088*x,.215+.246*x);
- float cone=exp(-dot(yz,yz)*1.24);
- return cone*(1.-smoothstep(16.,24.,x))/(1.+.043*x*x);
+vec3 environmentGain(){return mix(mix(vec3(1.),vec3(.085,.123,.212),twilight),vec3(.019,.028,.052),deepNight);}
+vec3 naturalLight(){return mix(mix(vec3(1.),vec3(.105,.142,.222),twilight),vec3(.019,.027,.049),deepNight);}
+const vec3 ledTint=vec3(.82,.92,1.);
+vec3 projector(float side){
+ return vec3(${ledMount.x},${ledMount.y},side*${ledMount.z});
 }
-vec3 lampLight(vec3 p){
+// Beam position and aim follow vehicle translation and yaw only.
+// The visible housings remain part of the suspended body mesh.
+vec3 toProjector(vec3 p,float side){
+ return projector(side)-p;
+}
+float lowBeam(vec3 ray,float side){
+ float x=ray.x;
+ if(x<=0.||x>=44.||headlights<.5)return 0.;
+ // Right-hand traffic. A low horizontal shelf, a short diagonal
+ // transition, then a raised shoulder on the right of BOTH lamps.
+ // Converge the two elbows near 25 m. At neutral ride height the
+ // shelves intersect level pavement 24 m and 34 m from the lenses.
+ float lateral=ray.z+side*(.541/25.)*x;
+ float cut=-.0235*x+clamp(.268*(lateral-.008*x),0.,.007*x);
+ float penumbra=.0035+.00038*x;
+ float edge=1.-smoothstep(cut-penumbra,cut+penumbra,ray.y);
+ if(edge<=0.)return 0.;
+ float depth=cut-ray.y;
+ vec2 hotspot=vec2((lateral-.018*x)/(.10+.175*x),(depth-.009*x)/(.048+.043*x));
+ vec2 spread=vec2((ray.z-.035*x)/(.14+.52*x),(depth-.067*x)/(.072+.135*x));
+ float profile=exp(-dot(hotspot,hotspot))+.31*exp(-dot(spread,spread));
+ return edge*profile*(1.-smoothstep(36.,44.,x))*smoothstep(0.,.08,x)
+        *(1.45+.90*twilight)/(1.+.004*dot(ray,ray));
+}
+vec2 ledPair(vec3 p){
+ return vec2(lowBeam(-toProjector(p,-1.),-1.),lowBeam(-toProjector(p,1.),1.));
+}
+vec3 tailLight(vec3 p){
  float back=max(0.,-p.x-2.35);
  vec3 delta=p-vec3(-2.353,.707,sign(p.z)*.564);
  float tails=mix(.055,.93,twilight)*(.66+braking*2.85)*exp(-1.74*length(delta*vec3(.79,1.,1.24)))*smoothstep(0.,.26,back);
- return vec3(1.,.026,.007)*tails+vec3(.78,.89,1.)*beams(p)*(2.55+twilight*1.35);
+ return vec3(1.,.026,.007)*tails;
+}
+vec3 lampLight(vec3 p){
+ return tailLight(p)+ledTint*dot(ledPair(p),vec2(1.));
 }
 
 vec3 sunColor(){return mix(vec3(1.,.49,.21),vec3(1.,.94,.83),smoothstep(.06,.68,sun.y));}
@@ -520,7 +618,7 @@ vec3 sky(vec3 d){
  float y=max(d.y,0.),s=max(dot(d,sun),0.);
  vec3 sky=mix(vec3(1.05,.90,.77),vec3(.069,.167,.318),smoothstep(0.,.48,pow(y,.66)));
  sky+=sunColor()*(.58*pow(s,6.)+2.7*pow(s,90.)+9.*pow(s,1200.)+18.*smoothstep(.99991,.99997,s));
- return sky;
+ return mix(sky,mix(vec3(.32,.33,.41),vec3(.025,.055,.12),smoothstep(0.,.48,y)),deepNight);
 }
 `;
 </script>
@@ -530,6 +628,17 @@ void main(){P=(modelMatrix*vec4(position,1.)).xyz;N=normalize(vec3(vec4(normalMa
 const surface=`
 uniform vec3 pigment; uniform float kind,shine;uniform sampler2D decal;
 varying vec3 P,N;varying vec2 st;
+vec3 reflectedIrradiance(vec3 p){
+ vec3 q=(trackPos(p)+vec3(50.,0.,16.))*4.;
+ if(any(lessThan(q,vec3(0.)))||any(greaterThanEqual(q,vec3(400.,16.,128.))))return vec3(0.);
+ q=clamp(q,vec3(.5),vec3(399.5,15.5,127.499));
+ float z=floor(q.z-.5);
+ vec2 a=vec2(mod(z,8.),floor(z*.125));
+ vec2 b=vec2(mod(z+1.,8.),floor((z+1.)*.125));
+ vec2 uv=q.xy/vec2(3200.,256.);
+ return mix(texture2D(giField,uv+a/vec2(8.,16.)).rgb,
+            texture2D(giField,uv+b/vec2(8.,16.)).rgb,q.z-.5-z);
+}
 vec3 reflectWorld(vec3 d,vec3 p){
  float h=d.y+.035*sin(8.*d.x+3.*d.z)+.018*cos(15.*d.z);
  vec3 e=mix(vec3(.085,.075,.071),sky(d),smoothstep(.044,.075,h));
@@ -544,13 +653,17 @@ void main(){
  float ao=.4+.6*smoothstep(.02,.95,P.y);
  vec3 base=pigment,ref=reflect(-v,n);
  float fres=pow(1.-clamp(dot(n,v),0.,1.),4.);
- float sh=visibility(P+n*.009,.00083),spec=max(0.,dot(sun,ref));
- vec3 env=reflectWorld(ref,P);float lam=max(dot(n,sun),0.);
+ float sh=visibility(P+n*.009,.00083)*(1.-deepNight),spec=max(0.,dot(sun,ref));
+ vec3 env=reflectWorld(ref,P);float lam=max(dot(n,sun),0.)*(1.-deepNight);
  vec3 lit=vec3(.48,.56,.7)*(.48+.42*n.y)*ao+vec3(.075,.054,.04)+sunColor()*3.1*lam*sh;
  vec3 col=base*lit+env*shine*(.4+fres*.6)*ao;
  if(kind==1.){ // metallic lacquer and clear coat
   vec3 flake=base*(.65+.7*pow(1.-abs(n.y),3.));
+ #ifdef TRACED_COAT
+  col=flake*lit+sunColor()*pow(spec,42.)*sh*base*2.;
+ #else
   col=flake*(lit+.4*env)+env*(.038+.53*fres)*ao+sunColor()*pow(spec,42.)*sh*base*2.;
+ #endif
  }else if(kind==2.){col=base+env*(.078+fres*.39)*(.58+.42*ao);}
  else if(kind==3.){col=base*(.87+.13*cos(st.x*140.));}
  else if(kind==4.){col=texture2D(decal,st).rgb*lit;}
@@ -559,13 +672,21 @@ void main(){
  col+=sunColor()*sh*pow(spec,300.)*shine*9.;
  float dist=length(P-cameraPosition);
  if(kind==6. && cameraPosition.y<8. && dist<length(cameraPosition)-.35 && dot(P.xz,cameraPosition.xz)>0. && abs(P.y)<2.6 && (abs(pavement(P).y+68.)>95.5||abs(pavement(P).x)>159.5))discard;
- col=mix(col,vec3(.75,.72,.68),1.-exp(-.008*max(0.,dist-13.)*(1.-smoothstep(15.,43.,cameraPosition.y))));
+ col=mix(col,mix(vec3(.75,.72,.68),vec3(.08,.095,.13),deepNight),1.-exp(-.008*max(0.,dist-13.)*(1.-smoothstep(15.,43.,cameraPosition.y))));
  if(kind==3.){
   if(pigment.b>1.)col=mix(vec3(.048,.059,.069),col,headlights);
   else col*=.59+braking*1.12;
  }else col*=environmentGain();
  if(kind==6.)col+=base*lampLight(P)*.86;
+ if(giActive>.5&&kind!=3.&&kind!=6.)
+  col+=(base*.83+vec3(.035))*reflectedIrradiance(P+.14*n);
  if(kind!=3.&&fireOn>.5)col+=(base+.045)*fireLightAt(P,n,ref,1.8*shine);
+ #ifdef TRACED_COAT
+  // Reflected radiance already includes the current lighting and exposure.
+  float coat=.065+.86*pow(1.-clamp(dot(n,v),0.,1.),5.);
+  vec3 reflected=traceCoat(P,n,ref);
+  col=col*(1.-coat)+reflected*(coat+base*.115*(1.-coat));
+ #endif
  gl_FragColor=vec4(col,1.);
 }`;
 function mat(base,k=0,r=.02,map=null){
@@ -683,12 +804,13 @@ function disk(g,m,x,y,z,r,w,axis=0,n=48){
  let o=mesh(g,new T.CylinderGeometry(r,r,w,n),m,x,y,z);if(axis===0)o.rotation.z=PI/2;else o.rotation.x=PI/2;return o
 }
 function hoop(g,m,x,y,z,r,w,axis=0,n=56){let o=mesh(g,new T.TorusGeometry(r,w,8,n),m,x,y,z);if(axis===0)o.rotation.y=PI/2;return o}
+const quadTips=new T.Group();
 for(let s of [-1,1]){
  for(let i=0;i<2;i++){
  let z=s*(.682-i*.256),r=i?.092:.111;
  disk(car,trim,-2.327,.707,z,r+.016,.029);disk(car,ruby,-2.346,.707,z,r,.016);hoop(car,red,-2.358,.707,z,r-.018,.012);hoop(car,ruby,-2.357,.707,z,r-.044,.009);disk(car,black,-2.36,.707,z,.032,.012)
  }
- for(let z of [.54,.704]){disk(car,gun,-2.333,.197,s*z,.079,.189);disk(car,black,-2.432,.197,s*z,.066,.015);hoop(car,silver,-2.442,.197,s*z,.072,.005)}
+ for(let z of [.54,.704]){disk(quadTips,gun,-2.333,.197,s*z,.079,.189);disk(quadTips,black,-2.432,.197,s*z,.066,.015);hoop(quadTips,silver,-2.442,.197,s*z,.072,.005)}
  box(car,red,-2.319,.428,s*.747,.021,.022,.17,.008);
  box(car,ruby,-2.087,.58,s*.934,.176,.039,.033,.015);
 }
@@ -699,10 +821,74 @@ box(car,black,2.214,.157,0,.23,.095,1.806,.025);
 box(car,black,2.289,.32,0,.031,.204,1.002,.015);
 for(let s of [-1,1]){
  box(car,trim,2.265,.561,.541*s,.095,.171,.549,.046);
- for(let j=0;j<2;j++)box(car,led,2.313,.535+j*.058,.541*s,.018,.02,.435,.008);
+ const {x,y,z}=ledMount;
+ for(let row of [-1,1])box(car,led,x-.019,y+row*.052,z*s,.018,.014,.435,.006);
+ disk(car,black,x-.012,y,z*s,.045,.02);
+ hoop(car,silver,x-.005,y,z*s,.038,.004);
+ disk(car,led,x-.004,y,z*s,.032,.008);
  box(car,black,2.28,.306,.665*s,.046,.202,.233,.021);
 }
 batch(car);
+function vehicleParts(kit,visible){
+ batch(kit);
+ const parts=[...kit.children];
+ for(const o of parts){o.visible=visible;o.userData.optional=true;car.add(o)}
+ return parts;
+}
+const standardTips=vehicleParts(quadTips,true);
+const singleParts=(()=>{
+ const kit=new T.Group();
+ disk(kit,gun,-2.327,.197,-.704,.104,.209);
+ disk(kit,black,-2.433,.197,-.704,.095,.013);
+ hoop(kit,silver,-2.442,.197,-.704,.098,.006);
+ hoop(kit,gun,-2.441,.197,-.704,.089,.003);
+ box(kit,trim,-2.25,.99,0,.159,.048,1.708,.018).rotation.z=-.26;
+ for(const s of [-1,1]){
+  box(kit,gun,-2.206,.944,.61*s,.096,.088,.047,.01);
+  box(kit,trim,2.214,.146,s*.793,.185,.054,.23,.012);
+ }
+ return vehicleParts(kit,false);
+})();
+// The two cars share the base shell. Bake the rally parts separately in
+// the same body coordinates as the main meshes for shadows and ray hits.
+const rallyParts=(()=>{
+ const kit=new T.Group();
+ for(const s of [-1,1]){
+  box(kit,paint,-2.085,1.083,s*.702,.165,.404,.051,.016).rotation.z=.235;
+  box(kit,trim,-2.15,1.284,s*.827,.295,.131,.026,.01).rotation.z=-.12;
+  box(kit,paint,-2.055,.928,s*.702,.263,.059,.093,.017);
+  box(kit,trim,2.214,.146,s*.793,.185,.054,.23,.012);
+ }
+ box(kit,paint,-2.155,1.284,0,.261,.048,1.654,.021).rotation.z=-.126;
+ box(kit,black,-2.27,1.312,0,.031,.028,1.637,.01);
+ box(kit,trim,2.265,.127,0,.189,.044,1.825,.02);
+ // Taper the inlet to the bonnet, leaving the forward lip proud.
+ grid(kit,paint,16,24,(u,v)=>{
+  const x=.871+.59*u,t=2*v-1;
+  return [x,shoulder(x)+.062+.113*smooth(u)*(1-t**8),t*(.398-.086*u)];
+ });
+ box(kit,black,1.457,.93,0,.022,.097,.568,.01);
+ box(kit,paint,1.462,.99,0,.04,.021,.56,.008);
+ box(kit,gun,1.47,.93,0,.006,.009,.516);
+ return vehicleParts(kit,false);
+})();
+uniform('bouncePaint',V(.62,.085,.018));
+function showVehicleBody(){
+ const on=!!motor.frontShare,single=!!motor.single;
+ for(const o of standardTips)o.visible=!single;
+ for(const o of singleParts)o.visible=single;
+ for(const o of rallyParts)o.visible=on;
+ U.singleOutlet.value=+single;
+ paint.uniforms.pigment.value.set(...(single?[.042,.54,.42]:on?[.019,.138,.81]:[.94,.119,.016]));
+ rim.uniforms.pigment.value.set(...(on?[.67,.374,.081]:[.27,.28,.29]));
+ U.bouncePaint.value.set(...(single?[.032,.36,.28]:on?[.016,.098,.54]:[.62,.085,.018]));
+ selectBodyDistance(single?2:+on);
+ if(tracedPaint){
+  paintedPanel.material=paint;
+  tracedPaint.uniforms.rayTree.value.dispose();tracedPaint.dispose();tracedPaint=null;
+ }
+ dirty=sunDirty=true;
+}
 // Tyre carcass, tread, swept split spokes, brake rotors and fixed calipers
 for(let ax of [rear,front])for(let s of [-1,1]){
  const wheel=group(),spokes=group();wheel.position.set(ax,.355,s*.843);
@@ -737,18 +923,21 @@ const BINS=128,RES=1280,rays=rt(RES,RES,{format:T.RedFormat,type:T.FloatType,min
 U.intersections.value=rays.texture;
 let soup=[];
 const shadowParts=[];
+const optionalFaces=[];
 world.updateMatrixWorld(true);
 for(let obj of world.children){
  if(moving.includes(obj)||steering.some(pair=>pair[1]===obj))continue;
  const first=soup.length;
  obj.traverse(o=>{
  if(!o.isMesh)return;
+ const start=soup.length;
  const g=o.geometry,p=g.attributes.position,idx=g.index.array;
  for(let i=0;i<idx.length;i+=3){
  let a=V().fromBufferAttribute(p,idx[i]).applyMatrix4(o.matrixWorld),b=V().fromBufferAttribute(p,idx[i+1]).applyMatrix4(o.matrixWorld).sub(a),c=V().fromBufferAttribute(p,idx[i+2]).applyMatrix4(o.matrixWorld).sub(a);
  if(V().crossVectors(b,c).lengthSq()<1e-16)continue;
  soup.push(...a,0,...b,0,...c,0)
  }
+ if(o.userData.optional)optionalFaces.push([o,start,soup.length]);
  })
  if(obj===car||steering.some(pair=>pair[0]===obj)){
   shadowParts.push({obj,first,base:Float32Array.from(soup.slice(first)),inverse:obj.matrixWorld.clone().invert()});
@@ -777,6 +966,7 @@ function positionShadowMesh(){
    verts[first+i+2]=m[2]*x+m[6]*y+m[10]*z+point*m[14];
   }
  }
+ for(const [mesh,start,end] of optionalFaces)if(!mesh.visible)verts.fill(0,start,end);
  U.faces.value.needsUpdate=true;
 }
 </script>
@@ -791,11 +981,13 @@ function buildBodyDistance(){
  // Only the chassis meshes. Tyres are separate analytic moving boundaries,
  // so their rotation/steering cannot seal the wheel wells in a static map.
  const triangles=[];car.updateWorldMatrix(true,true);
- car.traverse(o=>{
+ const inverse=car.matrixWorld.clone().invert();
+ car.traverseVisible(o=>{
   if(!o.isMesh)return;
+  const local=new T.Matrix4().multiplyMatrices(inverse,o.matrixWorld);
   const positions=o.geometry.attributes.position,index=o.geometry.index;
   for(let k=0;k<(index?index.count:positions.count);k+=3){
-   for(let j=0;j<3;j++){p.fromBufferAttribute(positions,index?index.getX(k+j):k+j).applyMatrix4(o.matrixWorld);triangles.push(p.x,p.y,p.z);}
+   for(let j=0;j<3;j++){p.fromBufferAttribute(positions,index?index.getX(k+j):k+j).applyMatrix4(local);triangles.push(p.x,p.y,p.z);}
   }
  });
  for(let k=0;k<triangles.length;k+=9){
@@ -854,7 +1046,11 @@ function buildBodyDistance(){
  const tex=new T.Data3DTexture(data,nx,ny,nz);tex.format=T.RedFormat;tex.type=T.HalfFloatType;tex.minFilter=tex.magFilter=T.LinearFilter;tex.needsUpdate=true;
  return tex;
 }
-uniform('bodyDistanceMap',buildBodyDistance());
+const bodyMaps=[buildBodyDistance()];
+uniform('bodyDistanceMap',bodyMaps[0]);
+function selectBodyDistance(index){
+ U.bodyDistanceMap.value=bodyMaps[index]??=buildBodyDistance();
+}
 uniform('frontWheelAngles',new T.Vector2());
 
 </script>
@@ -1025,11 +1221,11 @@ function resetAxles(d){
  d.frontPatches=[newPatch(-1,true),newPatch(1,true)];
  d.wheels=[...d.frontPatches,...d.patches];
  for(const w of d.wheels)w.speed=d.v;
- Object.assign(d,{rearAngle:0,beta:0,slip:0,brake:false,steer:0,returnRate:0,throttle:0,
+ Object.assign(d,{rearAngle:0,beta:0,slip:0,brake:false,steer:0,returnRate:0,keyDirection:0,keyTime:0,throttle:0,
   camYaw:0,turn:0,side:0,ax:0,wheelSlip:0,camSlip:0,burst:0,hand:false,
   spinOut:0,treadSpeed:d.v,locking:false,burning:false,tyreHeat:weather.air,
   tyreWork:0,emission:0,heave:0,heaveRate:0,pitch:0,pitchRate:0,roll:0,
-  rollRate:0,diffTorque:0});
+  rollRate:0,diffTorque:0,awdSpin:false});
  resetPowertrain(d);
 }
 
@@ -1042,7 +1238,7 @@ function contactVelocity(w,d){
  // Compound calibration, not measured data. A hot flash at one spot
  // affects smoke, while grip follows the slower tread temperature.
  const warm=smooth((w.heat-15)/65),hot=smooth((w.heat-105)/135);
- const mu=(1.09+.105*warm-.225*hot)*w.surfaceGrip;
+ const mu=(1.09+.105*warm-.225*hot)*w.surfaceGrip*(motor.frontShare?awd.awdGrip/100:1);
  w.peak=w.normal*mu*Math.max(.7,1-.115*(w.load-1));
 }
 // Friction envelope in the wheel plane. The lateral spring relaxes
@@ -1065,12 +1261,15 @@ function rollWheel(w,dt,drive,brake){
  const speed=Math.max(velocity,Math.abs(w.speed)*.38);
  w.flex=lerp(w.flex,w.slipY/speed,1-Math.exp(-dt*speed/.265));
  const requestX=(pre-w.road)*k/(1+dt*inv*k);
- const requestY=-w.normal*10.4*w.flex;
+ // Slightly stiffer rear sidewalls give a small understeer gradient
+ // near centre. Both axes still share the same friction envelope.
+ const requestY=-w.normal*(w.front?10.4:11.65)*w.flex;
  const request=Math.hypot(requestX,requestY);
  const ratio=request/Math.max(1,w.peak);
  // Smooth transition from elastic grip to sliding friction.
  const elastic=ratio<.75?ratio:ratio<1.25?1-(1.25-ratio)**2:1;
- const sliding=1-.165*smooth((ratio-1.05)/1.9);
+ // Let rear grip taper across a wider slip range as power comes on.
+ const sliding=1-(w.front?.165:.13)*smooth((ratio-1.05)/(w.front?1.9:2.35));
  const scale=Math.min(1,w.peak*elastic*sliding/Math.max(.00001,request));
  w.fx=requestX*scale;w.fz=requestY*scale;
  const unbraked=free-dt*inv*w.fx;
@@ -1135,12 +1334,96 @@ function tyreTelemetry(d,dt){
 }
 </script>
 <script>'use strict';
-// Four strokes, firing order 1-8-4-3-6-5-7-2. Integrate every crossing
-// of 90 crank degrees, even when several cylinders fire in a substep.
-const firingBank=[0,1,1,0,1,0,0,1];
+// Four-stroke, evenly spaced firings. Cylinder IDs are zero-based, in
+// numerical order except for order[] which is indexed by firing event.
+const engineCatalog={
+ v8:{
+  layout:'V8',litres:5,inertia:.17,idle:900,cut:7200,resume:7000,
+  order:[0,7,3,2,5,4,6,1],banks:[0,1,0,1,0,1,0,1],
+  runners:[.79,.65,.58,.47,.51,.73,.68,.86],
+  strength:[1,.92,1.06,.96,.94,1.03,.96,1.01],
+  // Net crankshaft torque (rpm, N m).
+  curve:[[0,100],[900,164],[1800,236],[3000,307],[4300,350],
+         [5350,345],[6050,332],[6750,289],[7100,229],[7600,150]]
+ },
+ jz:{
+  layout:'R6',litres:2.997,inertia:.205,idle:900,cut:7600,resume:7380,
+  order:[0,4,2,5,1,3],banks:[0,0,0,0,0,0],
+  runners:[.69,.55,.42,.41,.54,.66],strength:[1,.986,1.012,.98,1.01,1],
+  turbo:true,single:true,
+  // Fictional large single conversion. The second map is off boost.
+  curve:[[0,100],[900,149],[1800,204],[2800,279],[3600,383],[4400,602],
+         [5100,680],[5900,668],[6600,635],[7200,556],[7600,471],[8000,370]],
+  offBoost:[[0,100],[900,149],[1800,204],[2800,248],[4000,285],[5500,291],[6800,267],[8000,207]]
+ },
+ boxer:{
+  layout:'B4',litres:2.457,inertia:.145,idle:900,cut:6800,resume:6610,
+  order:[0,2,1,3],banks:[1,0,1,0],
+  // Effective paths in metres to a common turbine, long left branch.
+  runners:[.56,1.76,.39,1.55],equal:[1.065,1.065,1.065,1.065],
+  strength:[1,.98,1.02,.99],turbo:true,
+  curve:[[0,90],[900,130],[1800,189],[2700,286],[3450,366],[4000,393],
+         [4900,384],[6000,362],[6500,313],[6800,267],[7200,183]]
+ }
+};
+const manualSix={ratios:[0,3.32,2.13,1.54,1.21,1,.82],reverse:-3.18,
+ efficiency:.94,clutchCapacity:540};
+const closeSix={ratios:[0,3.636,2.235,1.521,1.137,.971,.756],reverse:-3.545,
+ efficiency:.91,clutchCapacity:595};
+const vehicleCatalog={
+ jz:{label:'2JZ 3.0 T · RWD',engine:'jz',gearbox:{ratios:[0,3.83,2.36,1.68,1.31,1,.79],
+  reverse:-3.28,efficiency:.94,clutchCapacity:875},finalDrive:3.27},
+ stock:{label:'V8 5.0 · 3,73',engine:'v8',gearbox:manualSix,finalDrive:3.73},
+ short:{label:'V8 5.0 · 4,10',engine:'v8',gearbox:manualSix,finalDrive:4.10},
+ boxer:{label:'Boxer 2.5 T · 4×4',engine:'boxer',gearbox:closeSix,finalDrive:3.90,frontShare:.41}
+};
+const awdPresets={
+ stock:{awdFront:41,awdLock:50,awdFrontLsd:50,awdRearLsd:50,awdTorque:100,awdGrip:100,awdBrake:0},
+ balanced:{awdFront:50,awdLock:40,awdFrontLsd:32,awdRearLsd:62,awdTorque:135,awdGrip:92,awdBrake:0},
+ spin:{awdFront:45,awdLock:30,awdFrontLsd:22,awdRearLsd:85,awdTorque:155,awdGrip:82,awdBrake:60}
+};
+const awd={...awdPresets.balanced};
+let vehicleId='stock',motor;
+function selectVehicle(id){
+ const spec=vehicleCatalog[id];
+ const engine=engineCatalog[spec.engine];
+ motor={...engine,...spec.gearbox,finalDrive:spec.finalDrive,frontShare:spec.frontShare||0,
+  peakTorque:Math.max(...engine.curve.map(point=>point[1])),
+  firingBanks:engine.order.map(id=>engine.banks[id]),
+  pulsesPerRev:engine.order.length/2};
+ vehicleId=id;
+}
+selectVehicle(vehicleId);
+</script>
+<script>'use strict';
+// Approximate fraction of the bank flow reaching the opposite outlets.
+// The audio model also accounts for delays, reflections and bandwidth.
+const pipeCatalog={
+ x:{label:'X-pipe',share:.40,info:'Wspólne przewężenie. Równiejszy, jaśniejszy ton.'},
+ h:{label:'H-pipe',share:.13,info:'Łącznik między rurami. Głębszy, pulsujący bas.'},
+ straight:{label:'Straight pipe',share:0,info:'Dwa osobne przeloty bez tłumików. Surowe, wyraźne impulsy.'}
+};
+let exhaustLayout='h';
+const headerCatalog={
+ uel:{label:'UEL · nierówny',info:'Dłuższa lewa gałąź kolektora. Impulsy docierają do turbiny nierównomiernie.'},
+ el:{label:'EL · równy',info:'Cztery równe kanały. Ten sam zapłon, bardziej równomierny rytm.'}
+};
+let boxerHeader='uel';
+let antiLagEnabled=true;
+function activeRunners(){
+ return motor.equal&&boxerHeader==='el'?motor.equal:motor.runners;
+}
+function oppositeShare(){
+ if(motor.single)return 0;
+ return motor.turbo?.5:pipeCatalog[exhaustLayout].share;
+}
+function bankSupply(a,b,share){
+ return a+(b-a)*share;
+}
 const exhaustTuning={rate:1,wave:1,bang:1};
 function newExhaust(){
  return {phase:0,port:[1,1],integral:[0,0],elapsed:0,throttle:0,charge:0,
+  transit:motor.turbo?motor.order.map(()=>({delay:0,impulse:0})):null,
   delay:0,cooldown:0,serial:0,age:10,side:1,strength:0,pending:0,repeats:0,seed:Math.random()*4294967296>>>0,previous:null,
   kind:"",queued:"",ports:[0,0,0,0],shape:[0,0,0,0],wasCut:false,cutWait:0,gearEvent:null};
 }
@@ -1157,6 +1440,7 @@ function queueShot(e,kind,strength,delay,repeats=0){
 // Port order shared with GLSL: negative Z inner/outer, positive Z inner/outer.
 // Choose once per packet. Tuning flame size does not re-roll the firing order.
 function firingPorts(e){
+ if(motor.single)return [0,1,0,0];
  const ports=[0,0,0,0];
  const first=(e.side>0?2:0)+(popVariation(e)<.5?0:1);
  ports[first]=1;
@@ -1165,21 +1449,22 @@ function firingPorts(e){
   for(let i=0;i<4;i++)if(i!==first)ports[i]=.52+.46*popVariation(e);
  }else if(e.strength>.46+.20*popVariation(e)){
   // Most pairs share a collector, some cross over to the opposite bank.
-  const second=popVariation(e)<.63?first^1:first^(2+Number(popVariation(e)<.5));
+  const second=popVariation(e)<oppositeShare()?
+   first^(2+Number(popVariation(e)<.5)):first^1;
   ports[second]=.62+.36*popVariation(e);
  }
  return ports;
 }
 function igniteShot(e,rate){
- e.previous={age:e.age+e.delay,side:e.side,strength:e.strength,shape:e.shape,ports:e.ports};
+ e.previous={age:e.age+e.delay,side:e.side,strength:e.strength,shape:e.shape,ports:e.ports,kind:e.kind};
  e.age=-e.delay;e.serial++;e.kind=e.queued;e.strength=e.pending;
- e.side=firingBank[Math.floor(e.phase)]?1:-1;
+ e.side=motor.firingBanks[Math.floor(e.phase)]?1:-1;
  // Packet phase, lateral expansion, duration and imbalance. Hold the
  // same realization throughout all substeps of a single firing.
  const broad=popVariation(e);
  const width=e.kind==='cut'?.63*broad:broad;
  e.shape=[popVariation(e)*17,width,
-  (.7+.6*popVariation(e))*(e.kind==='lift'?1:e.kind==='shift'?.85:.66),
+  (.7+.6*popVariation(e))*(e.kind==='als'?.44:e.kind==='lift'?1:e.kind==='shift'?.85:.66),
   popVariation(e)*2-1];
  e.ports=firingPorts(e);
  if(e.repeats>0){
@@ -1188,9 +1473,14 @@ function igniteShot(e,rate){
   e.pending*=.53+.32*popVariation(e);
  }
 }
+function collectPulse(e,bank,impulse,age,tau){
+ const left=Math.exp(-Math.max(0,age)/tau);
+ e.port[bank]+=impulse*left/tau;
+ e.integral[bank]+=impulse*(1-left);
+}
 function stepExhaust(d,dt){
  const p=d.powertrain,e=p.exhaust,rpm=revs(d);
- const frequency=rpm/15,advance=frequency*dt;
+ const frequency=rpm*motor.pulsesPerRev/60,advance=frequency*dt;
  // A first-order collector stores the energy of each discharge. Its
  // exact integral, divided by elapsed time, drives the fluid solver.
  const tau=.014,decay=Math.exp(-dt/tau);
@@ -1198,14 +1488,26 @@ function stepExhaust(d,dt){
   e.integral[i]+=e.port[i]*tau*(1-decay);
   e.port[i]*=decay;
  }
- for(let n=Math.floor(e.phase)+1;n<=e.phase+advance;n++){
-  const bank=firingBank[(n-1)&7];
-  const impulse=(p.cut?.12:1)*2/Math.max(45,frequency);
-  const left=Math.exp(-Math.max(0,dt-(n-e.phase)/frequency)/tau);
-  e.port[bank]+=impulse*left/tau;
-  e.integral[bank]+=impulse*(1-left);
+ // The longest runner takes <4 ms, far less than a cylinder cycle.
+ // Carry arrivals across physics boundaries without losing their mass.
+ if(e.transit)for(let i=0;i<e.transit.length;i++){
+  const event=e.transit[i];
+  if(event.impulse&&(event.delay-=dt)<=0){
+   collectPulse(e,motor.firingBanks[i],event.impulse,-event.delay,tau);
+   event.impulse=0;
+  }
  }
- e.phase=(e.phase+advance)%8;e.elapsed+=dt;
+ for(let n=Math.floor(e.phase)+1;n<=e.phase+advance;n++){
+  const i=(n-1)%motor.firingBanks.length;
+  const impulse=(p.cut?.12:1)*2/Math.max(45,frequency);
+  let age=dt-(n-e.phase)/frequency;
+  if(e.transit){
+   age-=activeRunners()[motor.order[i]]/(458+79*p.load+36*sat((rpm-motor.idle)/(motor.cut-motor.idle)));
+   if(age<0){e.transit[i].delay=-age;e.transit[i].impulse=impulse;continue}
+  }
+  collectPulse(e,motor.firingBanks[i],impulse,age,tau);
+ }
+ e.phase=(e.phase+advance)%motor.firingBanks.length;e.elapsed+=dt;
 
  // A hard lift after sustained load can light residual fuel in a bank.
  // The delayed event belongs to the engine. Audio only consumes its id.
@@ -1214,7 +1516,19 @@ function stepExhaust(d,dt){
  const rate=exhaustTuning.rate,gear=e.gearEvent;
  const cut=p.cut&&!e.wasCut;
  e.wasCut=p.cut;e.gearEvent=null;e.cutWait=Math.max(0,e.cutWait-dt);
- if(rate===0){
+ if(motor.single&&p.als>0&&rate>0){
+  // Keep the crank limiter and ordinary lift/shift pops out of an ALS
+  // burst. Independent gaps let pressure fronts expand before the next.
+  e.delay=e.repeats=0;
+  p.alsTimer-=dt;
+  if(p.alsTimer<=0&&e.age>=.103){
+   e.queued='als';
+   e.pending=(.77+.68*popVariation(e))*(.62+.58*p.alsEnergy)*(.68+.32*sat(p.als/.26));
+   e.delay=Math.max(-dt,p.alsTimer);
+   igniteShot(e,rate);
+   p.alsTimer=Math.max(.116,(.13+.113*popVariation(e))/Math.sqrt(rate));
+  }
+ }else if(rate===0){
   e.delay=e.repeats=0;
  }else{
   // Use real limiter entries. The minimum gap prevents rapid cut/resume
@@ -1249,17 +1563,20 @@ function stepExhaust(d,dt){
 }
 function publishExhaust(d){
  const p=d.powertrain,e=p.exhaust;
- const rpm=revs(d),load=p.audioLoad*(1-p.cutFraction);
- // Approximate 5 L engine, four 86 mm effective bores behind the trim.
+ const rpm=revs(d),load=(p.audioLoad??p.load)*(1-(p.cutFraction??Number(p.cut)));
+ // Four 86 mm effective bores behind the trim.
  // Scale ambient intake volume by charge and thermal expansion. Pressure
  // gain scales speed with its square root, not the number of outlets.
- const area=4*Math.PI*.043**2;
- const excess=72+345*load+36*sat(rpm/motor.cut);
- const volume=.005*rpm/120*(.17+.83*load)*(1+excess/(273.15+weather.air));
+ const area=motor.single?Math.PI*.073**2:4*Math.PI*.043**2;
+ const burn=p.als>0?p.alsEnergy:0;
+ const excess=72+345*load+36*sat(rpm/motor.cut)+285*burn;
+ const volume=motor.litres*.001*rpm/120*(.17+.83*load+.28*burn)*(1+excess/(273.15+weather.air))*(1+(motor.single?1.55:.87)*p.boost*load);
  const speed=volume/area*Math.sqrt(U.pipes.value)*(1+.26*d.burst);
  U.exitSpeed.value=Math.min(64,speed);
- const bank=i=>Math.sqrt(.35+.65*e.integral[i]/Math.max(1e-8,e.elapsed));
- U.jetSupply.value.set(bank(0),bank(1),excess);
+ const share=oppositeShare();
+ const bank=i=>Math.sqrt(.35+.65*bankSupply(e.integral[i],e.integral[1-i],share)/Math.max(1e-8,e.elapsed));
+ if(motor.single)U.jetSupply.value.set(Math.sqrt(.35+.325*e.integral[0]/Math.max(1e-8,e.elapsed)),0,excess);
+ else U.jetSupply.value.set(bank(0),bank(1),excess);
  e.remaining=e.elapsed;
  e.integral.fill(0);e.elapsed=0;
  // A finite impulse travels for a fraction of a second. Resetting the
@@ -1269,37 +1586,36 @@ function publishExhaust(d){
 function publishShot(e,age){
  const shot=age<0&&e.previous?e.previous:e;
  if(shot!==e)age+=shot.age;
- const blast=age>=0&&age<.52?shot.strength*Math.sqrt(U.pipes.value/1.6)*U.popGain.value:0;
+ const als=shot.kind==='als';
+ const blast=age>=0&&age<.52?shot.strength*Math.sqrt(U.pipes.value/1.6)*U.popGain.value*(als?1.42:1):0;
  // Trigger on combustion energy, independently of the visual flame size.
- const k=sat((shot.strength-.67)/.23),strong=k*k*(3-2*k);
+ const k=sat((shot.strength-(als?.44:.67))/.23),strong=k*k*(3-2*k);
  const wave=Math.min(2.4,blast)*strong*exhaustTuning.wave;
  U.wavePower.value=wave;
  U.waveDelay.value=.082*Math.min(1,wave*3);
  U.afterfire.value.set(age,Math.min(blast,2.4),shot.side);
+ U.alsFlash.value=als&&age>=0&&age<.095?Math.min(2,blast)*Math.exp(-age*38)*Math.min(1,U.flameSize.value):0;
  U.flameShape.value.fromArray(shot.shape);
  U.firingPorts.value.fromArray(shot.ports);
 }
 </script>
 <script>'use strict';
-// Illustrative naturally aspirated engine. SI units inside the solver.
-// The full-load curve is net crankshaft torque (rpm, N m).
-const motor={
- inertia:.17, idle:900, cut:7200, resume:7000,
- curve:[[0,100],[900,164],[1800,236],[3000,307],[4300,350],
-        [5350,345],[6050,332],[6750,289],[7100,229],[7600,150]],
- finalDrive:3.73, ratios:[0,3.32,2.13,1.54,1.21,1,.82], reverse:-3.18,
- efficiency:.94, clutchCapacity:540
-};
 const rpmPerRad=30/Math.PI;
 function overallRatio(gear){
  return motor.finalDrive*(gear<0?motor.reverse:motor.ratios[gear]);
 }
 function shaftSpeed(d,gear){
- return (d.patches[0].speed+d.patches[1].speed)*.5*overallRatio(gear)/tyreRadius;
+ const rear=(d.patches[0].speed+d.patches[1].speed)*.5;
+ const front=(d.frontPatches[0].speed+d.frontPatches[1].speed)*.5;
+ return lerp(rear,front,drivenFront(d))*overallRatio(gear)/tyreRadius;
+}
+// B and G are stationary rear-tyre smoke demonstrations. The test
+// stand disconnects the front axle only for their line-lock phase.
+function drivenFront(d){
+ return motor.frontShare&&!(d.locking&&d.powertrain?.scripted)?awd.awdFront/100:0;
 }
 function revs(d){return d.powertrain.omega*rpmPerRad}
-function fullTorque(rpm){
- const map=motor.curve;
+function fullTorque(rpm,map=motor.curve){
  for(let i=1;i<map.length;i++){
   const [hi,b]=map[i];
   if(rpm<=hi){
@@ -1316,7 +1632,8 @@ function resetPowertrain(d){
   manual:d.powertrain?.manual??false,scripted:false,clutchPedal:false,exhaust:newExhaust(),
   gear,target:gear,shift:0,cooldown:0,directionWait:0,cut:false,
   omega:Math.max(motor.idle/rpmPerRad,shaftSpeed(d,gear)),
-  engagement:Math.abs(d.v)>3?1:0,torque:0,clutchTorque:0,slip:0,load:0
+  engagement:Math.abs(d.v)>3?1:0,torque:0,clutchTorque:0,slip:0,load:0,boost:0,
+  staged:false,spool:0,als:0,armed:0,alsTimer:0,alsEnergy:0
  };
 }
 function safeGear(d,gear){
@@ -1381,13 +1698,48 @@ function chooseGear(d,dt,pedal,line){
   requestGear(d,p.gear-1);
  }
 }
-function engineTorque(d,rpm,gas){
+// Rotor speed survives a throttle closure. Manifold pressure falls until
+// the throttle reopens. ALS burns energy downstream, never at the crank.
+function singleTurbo(p,rpm,gas,dt,wide){
+ const speed=smooth((rpm-1850)/2500);
+ const demand=smooth((gas-.08)/.82);
+ const able=antiLagEnabled&&rpm>2650&&!p.clutchPedal&&(p.gear>0||p.shift>0);
+ if(!able){p.armed=p.als=0}
+ else if(gas>.58&&!p.shift){
+  p.als=0;
+  p.armed=p.spool>.42&&rpm>3400?Math.min(.12,p.armed+dt):0;
+ }else if(p.armed>=.12&&(gas<.32||p.shift>.18)){
+  p.alsEnergy=p.spool;
+  p.als=p.shift?.24:.52+.38*p.spool;
+  p.armed=0;p.alsTimer=.016;
+ }else if(gas<.32)p.armed=0;
+ if(gas>.45&&!p.shift)p.als=0;
+ p.als=Math.max(0,p.als-dt);
+ const hold=p.als>0?p.alsEnergy*(.81+.15*sat(p.als/.34)):0;
+ const target=Math.max(hold,speed*demand);
+ const tau=target>p.spool?.49-.21*speed:.225;
+ p.spool=lerp(p.spool,target,1-Math.exp(-dt/tau));
+ p.boost=lerp(p.boost,p.spool*p.spool*demand,1-Math.exp(-dt/.059));
+ const base=fullTorque(rpm,motor.offBoost);
+ return lerp(base,wide,sat(p.boost/Math.max(.15,speed*speed)));
+}
+function engineTorque(d,rpm,gas,dt){
  const p=d.powertrain;
- if(rpm>=motor.cut)p.cut=true;
- else if(rpm<=motor.resume)p.cut=false;
+ if(rpm>=(p.staged?4350:motor.cut))p.cut=true;
+ else if(rpm<=(p.staged?4180:motor.resume))p.cut=false;
  const drag=22+.006*rpm;
  const idle=clamp(drag+.39*(motor.idle-rpm),0,100);
- const wide=fullTorque(rpm);
+ let wide=fullTorque(rpm);
+ if(motor.single)wide=singleTurbo(p,rpm,gas,dt,wide);
+ else if(motor.turbo){
+  // Steady-state torque already includes boost. Only subtract the
+  // missing charge while the turbine spins up after a throttle step.
+  const potential=smooth((rpm-1550)/1950);
+  const target=potential*smooth((gas-.08)/.82)*(p.staged?.72:1);
+  p.boost=lerp(p.boost,target,1-Math.exp(-dt/(target>p.boost?.29:.16)));
+  wide*=1-.41*Math.max(0,potential-p.boost);
+  wide*=1+(awd.awdTorque/100-1)*p.boost;
+ }
  const lowSpeed=1-smooth((rpm-motor.idle)/850);
  const demand=lerp((wide+drag)*gas**1.8,drag+wide*gas,lowSpeed);
  const firing=p.cut?0:Math.max(idle,demand);
@@ -1407,27 +1759,30 @@ function driveDemand(d,dt,pedal,line){
  const input=shaftSpeed(d,p.gear);
  const shiftGrip=p.shift?clamp(Math.max((p.shift-.23)/.06,1-p.shift/.14),0,1):1;
  const gas=p.clutchPedal?d.throttle:d.throttle*shiftGrip;
- p.torque=engineTorque(d,rpm,gas);
+ p.staged=!!drivenFront(d)&&line&&!d.awdSpin&&pedal>0&&p.gear===1;
+ p.torque=engineTorque(d,rpm,gas,dt);
  // Assisted take-up prevents stalls. W+S lets the engine build torque
  // before biting against the front brakes. No commanded wheel speed.
  const launch=line&&pedal>0;
  const bite=launch?smooth((rpm-4650)/1150):smooth((rpm-900)/1450);
  const rolling=smooth((input*rpmPerRad-950)/500);
- const grip=(!ratio||d.hand||p.clutchPedal)?0:
+ const grip=(!ratio||d.hand||p.clutchPedal||p.staged)?0:
   Math.min(p.shift>.23?p.engagement:1,shiftGrip,Math.max(rolling,stop||!pedal?0:bite));
  p.engagement+=clamp(grip-p.engagement,-dt*22,dt*(launch||p.engagement<.1?16:10));
  // Synchronising impulse at the crank. Predict tyre reaction from the
- // previous substep. Reflect the two equal wheel inertias through G².
+ // previous substep. Reflect both axles through their speed weights.
  // With negative slip the axle drives the engine (overrun losses).
  const [left,right]=d.patches;
- const wheelI=left.inertia+right.inertia;
+ const [fl,fr]=d.frontPatches,front=drivenFront(d),rear=1-front;
+ const rearI=left.inertia+right.inertia,frontI=fl.inertia+fr.inertia;
+ const inverseAxle=rear*rear/rearI+front*front/frontI;
  const invI=1/motor.inertia;
- const resistance=(left.fx+right.fx)*tyreRadius;
+ const resistance=tyreRadius*(rear*(left.fx+right.fx)/rearI+front*(fl.fx+fr.fx)/frontI);
  p.slip=ratio?p.omega-input:0;
- const accel=p.slip/dt+p.torque*invI+ratio*resistance/wheelI;
+ const accel=p.slip/dt+p.torque*invI+ratio*resistance;
  const efficiency=accel>=0?motor.efficiency:1/motor.efficiency;
- const sync=accel/(invI+ratio*ratio*efficiency/wheelI);
- const capacity=ratio?motor.clutchCapacity*p.engagement:0;
+ const sync=accel/(invI+ratio*ratio*efficiency*inverseAxle);
+ const capacity=ratio?motor.clutchCapacity*p.engagement*(motor.frontShare?Math.max(1,awd.awdTorque/120):1):0;
  p.clutchTorque=clamp(sync,-capacity,capacity);
  p.omega=Math.max(0,p.omega+dt*(p.torque-p.clutchTorque)*invI);
  stepExhaust(d,dt);
@@ -1438,17 +1793,52 @@ function driveDemand(d,dt,pedal,line){
 // Four-wheel rigid body. Local +X forward, +Z right, positive yaw left.
 // Wheel forces are in N, torques in N m. No requested drift angle,
 // corrective steering, yaw controller or stability brake.
-function differential(d,drive,dt){
- const [left,right]=d.patches;
+function differential(d,drive,dt,front=false){
+ const [left,right]=front?d.frontPatches:d.patches;
  const delta=(right.speed-left.speed)/tyreRadius;
  // A preloaded clutch resists relative rotation. Torque on the two
  // shafts is equal and opposite, limited to what can match their speeds.
- const capacity=42+.185*Math.abs(drive*tyreRadius);
+ const capacity=front?14+.09*Math.abs(drive*tyreRadius):42+.185*Math.abs(drive*tyreRadius);
  const match=Math.abs(delta)/(dt*(1/left.inertia+1/right.inertia));
- d.diffTorque=Math.sign(delta)*Math.min(capacity,match,Math.abs(delta)*45);
- return d.diffTorque/tyreRadius;
+ const lock=motor.frontShare?(front?awd.awdFrontLsd:awd.awdRearLsd)/50:1;
+ const torque=Math.sign(delta)*Math.min(capacity*lock,match,Math.abs(delta)*(front?24:45)*lock);
+ if(front)d.frontDiffTorque=torque;else d.diffTorque=torque;
+ return torque/tyreRadius;
+}
+function centreTransfer(d,drive,dt){
+ const [fl,fr]=d.frontPatches,[rl,rr]=d.patches;
+ const delta=(rl.speed+rr.speed-fl.speed-fr.speed)*.5/tyreRadius;
+ // Limited-slip coupling opposes relative rotation, never overshoots
+ // synchronism. Release with the handbrake for a free rear lock.
+ const match=Math.abs(delta)/(dt*(1/(fl.inertia+fr.inertia)+1/(rl.inertia+rr.inertia)));
+ const lock=awd.awdLock/50;
+ return Math.sign(delta)*Math.min(match,Math.abs(delta)*64*lock,(75+.18*Math.abs(drive*tyreRadius))*lock);
 }
 let steeringSpeed=1,steeringReturn=1;
+// Digital input is a request for rack speed. Build speed progressively
+// from neutral, keeping a quick unwind and the full mechanical lock.
+// No key means no steering command, including during a spin.
+function keyboardForces(d,dt,pedal,key,hand){
+ if(key!==d.keyDirection){d.keyTime=0;d.keyDirection=key}
+ const speed=Math.hypot(d.v,d.side);
+ const reversing=key*d.steer<0;
+ if(key&&!reversing)d.keyTime+=dt;
+ else d.keyTime=0;
+ const road=smooth((speed-1.5)/7);
+ const initial=lerp(1,.105+.16/(1+(speed/13)**2),road);
+ const build=smooth((d.keyTime-.065)/(.26+.21*smooth((speed-9)/20)));
+ const rate=lerp(initial,1,build);
+ // A handbrake entry or existing rear slip calls for faster hands.
+ // The driver still chooses the direction and when to stop.
+ const slide=smooth((Math.abs(d.rearAngle)-.045)/.17)*road;
+ // Once the rack points near the direction of travel, give the driver
+ // more time to release the countersteer key. Holding it still adds lock.
+ const counter=smooth((-key*d.rearAngle-.03)/.12);
+ const nearTravel=smooth((key*(d.beta+d.steer)+.09)/.09);
+ const response=hand?1:lerp(rate,1,slide)*(1-.9*counter*nearTravel);
+ const unwind=lerp(.39,1,Math.max(slide,smooth(Math.abs(d.steer)/.13)));
+ forces(d,dt,pedal,key,hand,false,steeringSpeed*(reversing?unwind:response));
+}
 function stepSteering(d,dt,input,scale=steeringSpeed){
  if(input!==0){
   // Use chassis speed in m/s, including sideways travel. Wheelspin
@@ -1486,7 +1876,17 @@ function stepSteering(d,dt,input,scale=steeringSpeed){
  // torque near centre so that a slide cannot command opposite lock.
  // Effective inertia, damping and spring are tuned for keyboard input.
  const feedback=clamp(-sign*moment*.34,-60*angle,90*angle);
- const h=dt*steeringReturn*(.38+.82*rolling);
+ // Take up the last few degrees faster on a rolling tyre. Fade this
+ // out at large rack angles and in a slide so the driver can hold lock.
+ const smallAngle=.055+.07*smooth((Math.abs(d.v)-14)/6);
+ const trim=(1-smooth(angle/smallAngle))*smooth((Math.abs(d.v)-3)/12)
+  *(1-smooth(Math.abs(d.rearAngle)/.16));
+ // More caster feedback when the front contact is heavily loaded.
+ // As the rear comes back, unload excess opposite lock before it
+ // can start a second slide. Only unwind, never cross rack centre.
+ const caster=smooth((-sign*moment-15)/90)*smooth(angle/.12)*smooth((Math.abs(d.v)-3)/10);
+ const excess=smooth((sign*(d.beta+d.steer)+.01)/.08)*smooth((-sign*d.beta-.009)/.07)*smooth((Math.abs(d.v)-3)/7);
+ const h=dt*steeringReturn*(.38+.82*rolling)*(1+.92*trim)*(1+.32*caster+1.6*excess);
  d.returnRate+=(h/6)*(120*angle+feedback-72*d.returnRate);
  const remaining=angle-h*d.returnRate;
  if(remaining<.0008){d.steer=0;d.returnRate=0}
@@ -1496,8 +1896,13 @@ function forces(d,dt,pedal,steeringInput,hand,line=false,steerScale=steeringSpee
  const steering=clamp(steeringInput,-1,1);
  stepSteering(d,dt,steering,steerScale);
  d.hand=hand;d.locking=line;
+ d.awdSpin=!!(line&&drivenFront(d)&&pedal>0&&steering&&d.powertrain.gear===1);
  const drive=driveDemand(d,dt,pedal,line);
- const diff=differential(d,drive,dt);
+ const front=drivenFront(d);
+ d.centreTorque=front&&!hand&&(!line||d.awdSpin)?centreTransfer(d,drive,dt):0;
+ const driveFront=drive*front+d.centreTorque/tyreRadius,driveRear=drive-driveFront;
+ const diff=differential(d,driveRear,dt);
+ const frontDiff=front?differential(d,driveFront,dt,true):0;
  cornerLoads(d);
  const speed=Math.hypot(d.v,d.side);
  const drag=chassis.mass*(.17/Math.max(.5,speed)+.00043*speed);
@@ -1505,9 +1910,14 @@ function forces(d,dt,pedal,steeringInput,hand,line=false,steerScale=steeringSpee
  let locked=false;
  for(const w of d.wheels){
   contactVelocity(w,d);
-  const torqueForce=w.front?0:drive*.5-w.side*diff;
+  const torqueForce=w.front?driveFront*.5-w.side*frontDiff:driveRear*.5-w.side*diff;
   let brake=0;
-  if(w.front&&line){
+  if(d.awdSpin){
+   // Hold the inside front and optionally drag the outer brake.
+   // Both axles remain driven; no yaw or pivot is imposed.
+   if(w.front)brake=steering*w.side<0?9800:50*awd.awdBrake*pedal;
+  }else if(line&&front)brake=12500;
+  else if(w.front&&line){
    // During a burnout the driver can hold the inner front brake with
    // W+S+A/D. The other wheel can roll. The contact forces decide yaw.
    brake=pedal>0&&steering*w.side>0?0:15000;
@@ -1541,6 +1951,7 @@ function forces(d,dt,pedal,steeringInput,hand,line=false,steerScale=steeringSpee
  d.camSlip=lerp(d.camSlip+dyaw,camTarget,1-Math.exp(-dt*9.5));
 }
 function frontLock(d,dt,level,steeringInput=0){
+ d.keyDirection=d.keyTime=0;
  // W+S while moving first clamps the front brakes. Once stopped the
  // same pedal combination can spin the driven wheels against them.
  if(!d.locking&&Math.hypot(d.v,d.side)>.65){
@@ -1703,7 +2114,7 @@ function setHud(){
  $('jetValue').textContent=U.exitSpeed.value.toFixed(1).replace('.',',')+' m/s';
  const p=d.powertrain;
  $('loadBar').style.width=100*sat(revs(d)/motor.cut)+'%';
- $('speedHud').classList.toggle('redline',p.cut||revs(d)>6700);
+ $('speedHud').classList.toggle('redline',p.cut||revs(d)>motor.cut-500);
  const manual=p.manual&&!automatic&&!passage&&d.active;
  $('shiftMode').textContent=manual?'Ręczna':'Auto';
  $('shiftMode').setAttribute('aria-pressed',String(manual));
@@ -1729,8 +2140,10 @@ function setHud(){
  const spinning=d.spinOut>.5&&Math.abs(d.beta)>.69;
  const displayAngle=Math.abs(d.v)<.1&&Math.abs(d.side)<.1?0:Math.atan2(d.side,d.v<0&&d.spinOut<.08?Math.abs(d.v):d.v);
  $('gear').textContent=p.gear===-1?'R':p.gear===0?'N':p.gear;
- $('state').textContent=d.locking?(Math.abs(d.turn)>.12?'Bączek':'Burnout'):spinning?'Obrót':drifting?'Drift':d.hand?'Ręczny':d.brake?'Hamowanie':d.burning&&d.slip>.035?'Buksowanie':d.slip>.035?'Poślizg':km?'Jazda':'Postój';
+ $('state').textContent=p.staged?(revs(d)>4000?'Start · puść S':'Doładowanie'):d.locking&&drivenFront(d)?'Hamowanie':d.locking?(Math.abs(d.turn)>.12?'Bączek':'Burnout'):spinning?'Obrót':drifting?'Drift':d.hand?'Ręczny':d.brake?'Hamowanie':d.burning&&d.slip>.035?'Buksowanie':d.slip>.035?'Poślizg':km?'Jazda':'Postój';
  $('state').classList.toggle('sliding',drifting||d.burning||d.locking);
+ if(d.awdSpin)$('state').textContent='Bączek 4×4';
+ if(motor.single&&p.als>0)$('state').textContent='Anti-lag';
  const steerDeg=Math.round(Math.abs(d.steer)*180/PI);
  $('steerAngle').textContent=(steerDeg?(d.steer>0?'L ':'P '):'')+steerDeg+'°';
  $('slipAngle').textContent=Math.round(Math.abs(displayAngle)*180/PI)+'°';
@@ -1836,8 +2249,10 @@ function stepDrive(dt){
   else if(!d.active||(!automatic&&held('KeyW','ArrowUp')&&held('KeyS','ArrowDown'))){
    frontLock(d,h,limit,steer);
   }else{
-   // Keep the demonstration driver's response independent of keyboard tuning.
-   forces(d,h,pedal,steer,!automatic&&!passage&&held('ShiftLeft','ShiftRight'),false,automatic?1:steeringSpeed);
+   if(automatic||passage){
+    d.keyDirection=d.keyTime=0;
+    forces(d,h,pedal,steer,false,false,1);
+   }else keyboardForces(d,h,pedal,steer,held('ShiftLeft','ShiftRight'));
   }
   // A 30 Hz display can miss an entire limiter cut between two frames.
   if(p.cut)missed++;else firing+=p.load;
@@ -1902,9 +2317,17 @@ function lamps(){
  U.headlights.value=1-U.headlights.value;$('head').setAttribute('aria-pressed',!!U.headlights.value);
  dirty=true;tip(U.headlights.value?'Reflektory włączone':'Reflektory wyłączone');
 }
+function setDaylight(mode,notify=false){
+ const names=['Dzień','Zmierzch','Noc'];
+ U.twilight.value=+(mode!==0);U.deepNight.value=+(mode===2);
+ const button=$('night');
+ button.setAttribute('aria-pressed',mode===1?'mixed':String(mode===2));
+ button.title=names[mode]+' · N → '+names[(mode+1)%3];
+ button.setAttribute('aria-label',button.title);
+ dirty=true;if(notify)tip(names[mode]);
+}
 function twilight(){
- U.twilight.value=1-U.twilight.value;$('night').setAttribute('aria-pressed',!!U.twilight.value);
- dirty=true;tip(U.twilight.value?'Zmierzch':'Dzień');
+ setDaylight((U.twilight.value+U.deepNight.value+1)%3,true);
 }
 function driverInput(){
  $('gripToggle').onclick=$('modeButton').onclick=toggleWheelLoads;
@@ -1940,6 +2363,7 @@ function driverInput(){
  function up(code){keys.delete(code);if(code==='KeyQ'){lookBack=false;dirty=true}}
  window.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
+  if(e.target.tagName==='SELECT'&&e.code.startsWith('Arrow'))return;
   if(e.code.startsWith('Arrow')){e.preventDefault();document.activeElement?.blur()}
   if(e.code==='KeyB')driveMode(!driver.active);
   if(e.code==='KeyL')lamps();if(e.code==='KeyN')twilight();
@@ -2000,6 +2424,10 @@ let liteMode=false;
 function setLite(active){
  if(active===liteMode)return;
  liteMode=active;liteCloud.clear();
+ $('giToggle').disabled=active;
+ $('reflections').disabled=active;
+ $('reflections').setAttribute('aria-checked',String(!active&&reflectionsEnabled));
+ $('giToggle').setAttribute('aria-checked',String(!active&&giEnabled));
  if(active){
   U.fireOn.value=0;renderer.setClearColor(0,0);
   for(const t of [meanDensity,lotA]){renderer.setRenderTarget(t);renderer.clear()}
@@ -2389,8 +2817,8 @@ float buoyancy(float excess){
 // the effective excess mass in a packed core. No per-particle fall speed.
 // Two scales from v19.3, phased in world space so the car cannot
 // drag the pattern along. Gate the forcing by moving, visible smoke.
-vec3 loftEddies(vec3 w,float rho,float speed){
- float level=loft*smoothstep(.004,.15,rho)*smoothstep(.08,1.3,speed);
+vec3 loftEddies(vec3 w,float rho,float speed,float excess){
+ float level=loft*smoothstep(0.,12.,excess)*smoothstep(.004,.15,rho)*smoothstep(.08,1.3,speed);
  if(level<=0.)return vec3(0.);
  w.xz+=trackOffset;
  vec3 n=texture(noiseTex,w*.167+vec3(.145,-.073,.049)*clock).xyz-.5;
@@ -2401,8 +2829,9 @@ float particleLoad(float soot){
  return smokeLoading*smoothstep(.012,.065,soot)*soot/(.16+soot);
 }
 float smokeBuoyancy(float excess,float soot){
- return buoyancy(excess)-.135*particleLoad(soot)*(1.-.84*loft)
-       +loft*(.34*min(soot,1.)+.10*min(1.,soot*5.));
+ // Cold soot has no positive thermal lift. Clear exhaust still rises.
+ float thermalGain=mix(1.,loft,smoothstep(.0,.04,soot));
+ return thermalGain*buoyancy(excess)-.135*particleLoad(soot);
 }
 float worldHeatAt(vec3 w){
  if(any(lessThan(w,lotLo))||any(greaterThanEqual(w,lotHi)))return 0.;
@@ -2518,7 +2947,7 @@ vec3 rearCirculation(vec3 v,vec3 p,vec2 wind,float dt,float gain){
 vec3 exhaustCoords(vec3 p){
  p=(suspensionInverse*vec4(p,1.)).xyz;
  float dz=abs(p.z)-.622;
- return vec3(-2.442-p.x,p.y-.197,abs(dz)-.082);
+ return vec3(-2.442-p.x,p.y-.197,singleOutlet>.5?p.z+.704:abs(dz)-.082);
 }
 float portSupply(float side){return side<0.?jetSupply.x:jetSupply.y;}
 bool jetRegion(vec3 p){
@@ -2565,6 +2994,10 @@ vec4 nozzle(vec3 p){
  float bank=sign(p.z),dz=abs(p.z)-.622,merge=smoothstep(.15,.83,x);
  float width=.065+.104*x+.039*merge;
  vec2 r=vec2(p.y-.197-.027*x,bank*(dz-sign(dz)*.082*(1.-merge)-.021*x))/width;
+ if(singleOutlet>.5){
+  bank=-1.;
+  r=vec2(p.y-.197-.027*x,p.z+.704+.021*x)/(.089+.116*x);
+ }
  float rr=dot(r,r);
  float speed=exitSpeed*mix(portSupply(bank),1.,merge)/(1.+1.35*x);
  float axis=exp(-rr*.92),spread=exp(-rr*.46);
@@ -2589,14 +3022,14 @@ vec4 exhaustBurst(vec3 p){
   if(t<0.||power<=0.)continue;
   float bank=id<2?-1.:1.,z=bank*((id%2)==0?.540:.704);
   float c=14.+14.*min(1.5,power),front=(sqrt(1.+3.*c*t)-1.)/1.5;
-  float radius=.069+.133*front;
+  float radius=.069+.022*singleOutlet+.133*front;
   float len=.148+.135*front+.32*delta*c/(1.+1.5*front);
   float dx=x-front;
   float bend=crossSpeed*t*(1.-exp(-front*2.7))*.83;
   vec2 radial=vec2(p.y-.197-.045*x,p.z-z-bank*.021*x-bend);
   float rr=dot(radial,radial)/(radius*radius);
   // Keep the pressure inlet inside its own pipe before the rings merge.
-  float inlet=1.-smoothstep(.056,.082,abs(p.z-z));
+  float inlet=1.-smoothstep(.056+.02*singleOutlet,.082+.021*singleOutlet,abs(p.z-z));
   float envelope=exp(-rr-dx*dx/(len*len))*fade*power*mix(inlet,1.,smoothstep(.06,.24,x));
   vec3 impulse=vec3(rr-1.,radial*dx/(len*len))*envelope*42./((1.+1.15*front)*(1.+.62*front));
   sum+=vec4(impulse,envelope);
@@ -2746,6 +3179,14 @@ uniform('flameSize',1);uniform('flameShape',new T.Vector4());
 uniform('burnDt',0);uniform('firePartial',null);
 const reactFire=pass(volume+`
 uniform float burnDt,flameSize;
+// The lip feeds a finite packet. Size changes its cross-section, never
+// the length of the fuel pulse. Keep weak pops longer than a substep.
+float fuelTime(){
+ return clamp((.014+.007*min(1.4,afterfire.y))*sqrt(flameShape.z),.010,.023);
+}
+int nearestLip(vec3 p){
+ return singleOutlet>.5?1:(p.z>0.?2:0)+(abs(p.z)>.622?1:0);
+}
 vec3 fireFlow(vec3 p){
  vec3 v=relativeAir(p,airAt(p).xyz);
  // Expand burning pockets along their local temperature gradient.
@@ -2771,6 +3212,40 @@ vec3 fireFlow(vec3 p){
   float expansion=mix(2.4,1.3+6.6*flameShape.y,nearPort)*sqrt(flameSize);
   vec3 twist=cross(grad,v/max(length(v),.01));
   v+=(grad*expansion+twist*1.65*sign(p.z))*min(1.,gas.g+gas.a);
+  // Shear rolls the edges into uneven lobes. Use a packet-relative
+  // coordinate so the disturbance travels with the outgoing gas.
+  float drift=afterfire.x*21./(1.+6.*max(0.,afterfire.x));
+  vec3 q=p+vec3(drift,0.,0.);
+  vec3 eddy=texture(noiseTex,q*1.56+flameShape.x).xyz-.5;
+  float rim=min(1.,3.*length(grad)+.36*gas.a);
+  v+=eddy*rim*min(12.,3.+.54*length(v))+
+     vec3(0.,2.8*gas.g,0.)*smoothstep(.15,.83,distanceOut);
+ }
+ // The ambient velocity grid cannot resolve the pipe bore. Follow the
+ // pressure impulse with a short slug of unfuelled exhaust. This also
+ // moves empty cells in the backtrace, clearing the throat behind it.
+ if(afterfire.y>0.&&afterfire.x<.14&&distanceOut<1.6){
+  vec3 lip=(suspensionInverse*vec4(p,1.)).xyz;
+  int id=nearestLip(lip);
+  float t=afterfire.x-portDelay(id);
+  float power=afterfire.y*firingPorts[id];
+  if(power>0.&&t>=0.){
+   float z=(id<2?-1.:1.)*((id%2)==0?.54:.704);
+   float width=.11+.035*singleOutlet+.26*distanceOut;
+   vec2 r=(lip.yz-vec2(.197+.06*distanceOut,z))/width;
+   float envelope=(1.-smoothstep(.5,1.52,dot(r,r)))*
+                  (1.-smoothstep(.039,.108,t));
+   vec3 axis=transpose(mat3(suspensionInverse))*vec3(-1.,0.,0.);
+   // Lower momentum at the lip after cutoff stretches the tail.
+   // A narrow fast core and slower flanks roll up at the shear layer.
+   float head=clamp(distanceOut/(.025+19.*t),0.,1.);
+   float purge=smoothstep(fuelTime()*.66,fuelTime()+.011,t);
+   float tail=mix(1.,.43+.64*head,purge);
+   vec2 offset=r+.22*vec2(sin(flameShape.x),cos(flameShape.x));
+   float core=exp(-5.*dot(offset,offset));
+   float speed=(14.+10.*min(1.4,power))*tail*(.69+.51*core)/(1.+1.18*distanceOut);
+   v+=axis*max(0.,speed-dot(v,axis))*envelope;
+  }
  }
  return v;
 }
@@ -2785,53 +3260,62 @@ void main(){
  vec3 mid=fireFlow(p-.5*burnDt*v);
  vec4 f=fireAt(p-burnDt*mid);
  float shear=min(10.,length(mid-v));
- float mixRate=3.7+.63*shear;
+ float mixRate=4.8+.62*shear+9.*smoothstep(.048,.108,afterfire.x);
+ // Cold scavenging gas mixes into the slow recirculating layer at the
+ // rim. Quench dilute residue between adjacent pipes after injection.
+ float sinceCut=afterfire.x-portDelay(nearestLip(tip))-fuelTime();
+ float dilute=1.-smoothstep(.08,.38,f.r+f.a);
+ mixRate+=98.*dilute*smoothstep(.0,.012,sinceCut)*(1.-smoothstep(.065,.24,x));
  f*=exp(-burnDt*vec4(mixRate,mixRate+2.7,mixRate+1.,123.));
  // Inject at four moving lips. Cover the swept interval to prevent
  // fast flow from skipping the source during a single backtrace.
  float age=afterfire.x,g=afterfire.y;
  float scale=sqrt(flameSize);
- float duration=(.035+.058*min(g,1.4))*flameShape.z*(.44+.56*scale);
- if(age>=0.&&age<duration&&g>0.&&x>-.008&&x<.34){
+ float duration=fuelTime();
+ if(age>=0.&&age<duration+.010+burnDt&&g>0.&&x>=0.&&x<.34){
   float bank=sign(tip.z),dz=abs(tip.z)-.622,outer=sign(dz);
-  int index=(bank>0.?2:0)+(dz>0.?1:0);
+  int index=nearestLip(tip);
   float port=float(index);
   float phase=flameShape.x+port*3.71;
   float broad=flameShape.y;
   float lag=portDelay(index);
   float localTime=age-lag;
-  float progress=clamp(localTime/duration,0.,1.);
-  float reach=.044+burnDt*max(0.,-mid.x);
-  float radius=(.041+(.062+.21*broad)*max(0.,x))*(.48+.52*scale);
+  float reach=burnDt*max(2.,-mid.x);
+  float sweep=clamp(x/max(2.,-mid.x),0.,burnDt);
+  float progress=clamp((localTime-sweep)/duration,0.,1.);
+  float radius=(.041+.017*singleOutlet+(.062+.21*broad)*max(0.,x))*(.48+.52*scale);
   // A rich packet can occupy only one lip. Its centre wanders as it
   // passes, and a smaller adjacent tongue has its own arrival time.
-  float sweep=clamp(x/max(2.,-mid.x),0.,burnDt);
   vec2 r=(vec2(tip.y-.197-.027*x,bank*(dz-outer*.082))-mid.yz*sweep)/radius;
+  if(singleOutlet>.5){
+   bank=-1.;outer=1.;
+   r.y=(tip.z+.704-mid.z*sweep)/radius;
+  }
   float angle=phase+progress*(3.3+2.9*outer)+1.4*flameShape.w;
   vec2 axis=vec2(cos(angle),sin(angle));
   vec2 off=vec2(dot(r,axis),dot(r,vec2(-axis.y,axis.x)));
-  off-=vec2(.22+.35*broad,.22*sin(phase+progress*9.));
-  vec2 branch=off+vec2(1.17,.54*cos(angle*1.8));
-  float tongue=exp(-dot(off*off,vec2(.68,1.84)));
-  float split=exp(-dot(branch*branch,vec2(2.35,1.24)));
   // Sample a coherent mixture variation following the gas through
   // the outlet. Do not animate texture coordinates in the renderer.
   vec3 parcel=vec3(x-localTime*max(3.,-mid.x),tip.yz);
-  float fuel=texture(noiseTex,parcel*1.26+vec3(phase,.23,.57)).r;
-  float jet=(tongue+split*(.12+.92*broad))*smoothstep(.18,.67,fuel);
-  jet*=1.-smoothstep(.42*reach,reach+.047,x);
-  float pulse=step(0.,localTime)*(1.-smoothstep(.34,1.,progress))*min(1.45,g);
+  vec3 eddies=texture(noiseTex,parcel*1.83+vec3(.14,phase,.78)).rgb;
+  off+=(eddies.yz-.5)*1.6-vec2(.27+.48*broad,.34*sin(phase+progress*9.));
+  vec2 branch=off+vec2(1.68,.74*cos(angle*1.8));
+  float tongue=exp(-dot(off*off,vec2(.69,2.1)));
+  float split=exp(-dot(branch*branch,vec2(2.35,1.12)));
+  float jet=(tongue+split*(.55+.72*broad))*(.18+smoothstep(.31,.67,eddies.x));
+  jet*=1.-smoothstep(reach-.012,reach+.014,x);
+  float pulse=step(sweep,localTime)*(1.-smoothstep(.55,1.,progress))*min(1.45,g);
   pulse*=firingPorts[index];
   pulse*=clamp(1.+outer*(.35*flameShape.w+.42*sin(phase+progress*8.)),.51,1.5);
   pulse*=clamp(portSupply(bank),.65,1.28);
-  float feed=1.-exp(-burnDt*680.*jet*pulse*scale);
+  float feed=1.-exp(-burnDt*920.*jet*pulse*scale);
   f=mix(f,vec4(.94,.58,.0,.0),feed);
  }
  // Single-step finite-rate reaction. A fuel-rich core is air-limited;
  // entrainment supplies oxidizer at the edge. Soot burns out in lean gas.
  float oxygen=clamp(1.-.84*f.r-.23*f.b+.027*shear,.08,1.);
  float ignition=smoothstep(.19,.42,f.g);
- float reacted=f.r*(1.-exp(-burnDt*112.*ignition*oxygen));
+ float reacted=f.r*(1.-exp(-burnDt*138.*ignition*oxygen));
  f.r-=reacted;
  f.g=min(1.23,f.g+1.04*reacted);
  f.b=min(1.,f.b*exp(-burnDt*9.*oxygen*ignition)+reacted*(.56+.86*(1.-oxygen)));
@@ -2870,6 +3354,7 @@ void main(){
  gl_FragColor=sum;
 }`);
 function clearFire(){
+ U.alsFlash.value=0;
  U.fireOn.value=0;
  renderer.setClearColor(0,0);
  for(const t of [flameFront,flameBack,bankLights]){
@@ -2938,8 +3423,9 @@ void main(){
   float reach=clamp(speed*delta,.08,.72);
   if(e.x>-.021&&e.x<reach+.12){
    vec3 lip=(suspensionInverse*vec4(p,1.)).xyz;
-   e.z=abs(abs(lip.z-jetDrift(max(0.,e.x),crossFlow(p)))-.622)-.082;
-   float core=exp(-dot(e.yz,e.yz)/.0038)*(1.-smoothstep(.55*reach,reach+.12,e.x));
+   float z=lip.z-jetDrift(max(0.,e.x),crossFlow(p));
+   e.z=singleOutlet>.5?z+.704:abs(abs(z)-.622)-.082;
+   float core=exp(-dot(e.yz,e.yz)/(.0038+.003*singleOutlet))*(1.-smoothstep(.55*reach,reach+.12,e.x));
    float feed=1.-exp(-delta*speed*core/.088);
    clean=mix(clean,1.,feed);
    h=mix(h,jetSupply.z,feed);
@@ -3101,7 +3587,7 @@ void main(){
   v=mix(v,wakeAir,1.-exp(-delta*share*(4.6+6.8*detached)));
  }
  v.y+=delta*smokeBuoyancy(hot,rho);
- vec3 flutter=loftEddies(world,rho,length(v-wind));
+ vec3 flutter=loftEddies(world,rho,length(v-wind),hot);
  flutter.xz=bodyVec(flutter.xz);
  v+=delta*(fineSolve?.60:1.)*flutter;
  // Slip speed based on the same angular velocity as the visible rim.
@@ -3179,7 +3665,7 @@ void main(){
  }
  if(c.y==0)v.y=max(v.y,0.);
  if(back.x>hi.x||abs(back.z)>hi.z||back.y>hi.y)rho=0.;
- float vmax=22.+54.*jetWeight(p);
+ float vmax=max(22.,min(68.,length(motion.xy)+6.))+54.*jetWeight(p);
  gl_FragColor=vec4(clamp(v,vec3(-vmax),vec3(vmax)),min(rho,4.));
 }`);
 </script>
@@ -3326,9 +3812,15 @@ void main(){
   vec3 dyv=fetchAir(adv,c+r*Y).xyz-fetchAir(adv,c-r*Y).xyz;
   vec3 dzv=fetchAir(adv,c+r*Z).xyz-fetchAir(adv,c-r*Z).xyz;
   vec3 wide=.5*vec3(dyv.z-dzv.y,dzv.x-dxv.z,dxv.y-dyv.x);
-  vec3 small=cross(g/(length(g)+.003),omega.xyz);
   vec3 rolling=cross(outer/(length(outer)+.005),wide);
-  vec3 boost=turb*strength*((fineSolve?37.:21.)*small+19.*rolling);
+  // The wide stencil already contains the coherent part of the curl.
+  // Confine only the remaining short waves near the contact patch.
+  vec3 residual=omega.xyz-wide/float(r);
+  vec3 small=cross(g/(length(g)+.003),residual);
+  float breakup=length(residual)/(.01+length(residual)+length(wide)/float(r));
+  float fineShare=clamp(.18+.34*nearPatch+.26*breakup,.18,.72);
+  vec3 boost=turb*strength*((fineSolve?36.:24.)*sqrt(fineShare)*small+
+                            22.*sqrt(1.-fineShare)*rolling);
   // Confinement should restore transverse motion, not brake the jet.
   // Limit opposing work only where fast slip feeds the near-wheel flow.
   vec3 wind=ambientFlow(trackPos(p));wind.xz=bodyVec(wind.xz);
@@ -3429,7 +3921,7 @@ void main(){
    a.xyz-=normal*min(0.,dot(a.xyz-wall,normal))*(1.-smoothstep(.0125,.075,distance));
   }
   if(c.y==0)a.y=max(a.y,0.);
- float vmax=22.+54.*jetWeight(p);
+ float vmax=max(22.,min(68.,length(motion.xy)+6.))+54.*jetWeight(p);
  gl_FragColor=vec4(clamp(a.xyz,vec3(-vmax),vec3(vmax)),a.w);
 }`);
 // Restrict the full solve for the thermal field and for a seamless return
@@ -3539,9 +4031,10 @@ void main(){
    vec3 forward=departure(p,v,-timeStep);
    if(all(greaterThanEqual(forward,fogLo))&&all(lessThanEqual(forward,fogHi))){
     float roundtrip=sampleFine(predictor,forward);
-    float corr=min(.47,14.1*timeStep)*(old-roundtrip);
+    // Interpolation error occurs per backtrace, even on a short air tick.
+    float corr=.48*(old-roundtrip);
     vec2 bounds=donorRange(departure(p,v,timeStep));
-    d=clamp(d+clamp(corr,-.64*d,.18*d),bounds.x,bounds.y);
+    d=clamp(d+clamp(corr,-.64*d,.38*d),bounds.x,bounds.y);
    }
   }
   // Follow the absolute velocity to last frame's track position. A
@@ -3551,7 +4044,8 @@ void main(){
   float age=prior.x/max(1e-8,prior.z);
   // Hand a diluted tuft to the already mixed track field a little
   // earlier. This only changes local detail, never the track mass.
-  d=min(d,4.*prior.z)*exp(-timeStep*dispersion*thinExposure(prior.w,age));
+  float freshCore=1.-smoothstep(.10,.85,age);
+  d=min(d,(4.+3.*freshCore)*prior.z)*exp(-timeStep*dispersion*thinExposure(prior.w,age));
  }
  // Apply the handoff even to faint residues. The track independently
  // carries the original mass and its user-selected half-life.
@@ -3659,6 +4153,11 @@ function clearDensity(){
 const smokeLightGL=`
 const float extinction=4.1;
 const float albedo=.94;
+// Optical calibration only. Reduce the veil formed by low concentrations
+// without a hard cutoff or a second decay of the simulated mass.
+float opticalDensity(float d){
+ return d*mix(.56,1.04,smoothstep(.002,.095,d));
+}
 float transmission(float column){
  return exp(-extinction*opacityScale*max(0.,column));
 }
@@ -3667,7 +4166,7 @@ float hg(float mu,float g){
  return (1.-g*g)/(s*sqrt(s));
 }
 float smokePhase(float mu){
- return .46+.40*hg(mu,.56)+.14*hg(mu,-.24);
+ return .32+.50*hg(mu,.59)+.18*hg(mu,-.26);
 }
 vec3 sunTint(){return mix(sunColor(),vec3(1.),.42);}
 // Approximate higher scattering orders on two progressively wider
@@ -3675,10 +4174,13 @@ vec3 sunTint(){return mix(sunColor(),vec3(1.),.42);}
 vec3 indirectSmoke(float y,float sunT,float skyT,float sideT,float visibilitySun){
  float wide=pow(max(1.e-6,sunT),.32);
  float broad=pow(max(1.e-6,sunT),.105);
- float bounce=albedo*(.46*(wide-sunT)+.29*albedo*(broad-wide));
- bounce*=mix(.48,1.,sideT)*mix(.32,1.,visibilitySun);
- vec3 sky=vec3(.18,.226,.30)*mix(.55,1.,smoothstep(.0,1.35,y))*mix(.32,1.,skyT);
- return naturalLight()*albedo*(sky+sunTint()*bounce);
+ float bounce=albedo*(.38*(wide-sunT)+.20*albedo*(broad-wide));
+ bounce*=mix(.25,1.,sideT)*mix(.27,1.,visibilitySun);
+ float exposure=.68*skyT+.32*sideT;
+ vec3 sky=vec3(.19,.235,.30)*mix(.62,1.,smoothstep(.0,1.35,y))*mix(.12,1.,exposure);
+ vec3 horizon=twilight*vec3(.055,.078,.115)*exposure;
+ // Explicit transport replaces the analytical higher orders when enabled.
+ return naturalLight()*albedo*(sky+(1.-giActive)*(1.-deepNight)*sunTint()*bounce+horizon);
 }
 `;
 </script>
@@ -3690,19 +4192,19 @@ void main(){
  ivec3 c=cell();vec3 p=worldPos(c);
  float d=fetch3(meanSoot,c).r;
  if(d<.00002){gl_FragColor=vec4(0.);return;}
- float tau=.024*d;
+ float tau=.024*opticalDensity(d);
  float t=.024;
  for(int i=0;i<15;i++){
    float stepLen=.051+.016*float(i);
    vec3 q=p+sun*(t+stepLen*.5);
    if(any(greaterThan(q,fogHi))||any(lessThan(q,fogLo)))break;
-   tau+=sample3(meanSoot,q).r*stepLen;
+   tau+=opticalDensity(sample3(meanSoot,q).r)*stepLen;
    t+=stepLen;
  }
- float skyDepth=.025*d;
+ float skyDepth=.025*opticalDensity(d);
  for(int i=0;i<6;i++){
   float f=float(i);
-  skyDepth+=sample3(meanSoot,p+vec3(0.,.065+.066*f+.026*f*f,0.)).r*(.065+.052*f);
+  skyDepth+=opticalDensity(sample3(meanSoot,p+vec3(0.,.065+.066*f+.026*f*f,0.)).r)*(.065+.052*f);
  }
  float direct=transmission(tau);
  float ambient=transmission(skyDepth);
@@ -3950,7 +4452,8 @@ void main(){
  ivec3 c=wakeId();vec4 a=readPressureGrid(hull,c);
  float own=h(c);vec3 dp=vec3(facePressure(c+X,own),facePressure(c+Y,own),facePressure(c+Z,own))-own;
  a.xyz-=dp*(1.-a.w);
- float lim=min(15.,2.15+.66*length(motion.xy)+.12*max(abs(rubber.z),abs(rubber.w)));
+ float speedLimit=length(motion.xy);
+ float lim=min(68.,2.15+mix(.66,1.04,smoothstep(8.,24.,speedLimit))*speedLimit+.12*max(abs(rubber.z),abs(rubber.w)));
  a.xyz*=mix(min(1.,lim/max(.001,length(a.xyz))),1.,a.w);
  // The pressure correction and the speed limit can reintroduce inward flow.
  // Constrain the relative normal component only, preserving tangential slip.
@@ -3998,7 +4501,7 @@ void main(){
 function wakeStep(){
  const enabled=U.wakePower.value>0&&U.bodyGain.value>0;
  U.pressureOn.value=+enabled;
- if(!enabled){U.priorWake.value.w=0;return}
+ if(!enabled){U.priorWake.value.w=0;remap();return}
  U.hull.value=obstacle.texture;
  hullPass(obstacle);
  if(U.turb.value>0){
@@ -4014,43 +4517,53 @@ function wakeStep(){
 }
 </script>
 <script>'use strict';
-// Forward remap of mass in the moving patch. For each old voxel split its
+// Forward remap of mass and momentum over the entire track. Split each
 // carried density among its eight destination neighbours (weights sum to 1).
 // Unlike a backward read inside a moving hull this does not erase the parcel.
 // Store deposits in world coordinates, including parcels leaving the patch.
 // Several parcels can reach the same cell. Accumulate in FP32 where
 // additive blending supports it, keeping the half-float fallback.
 const pushed=rt(3200,256,{
+ count:2,
  type:gl.getExtension('EXT_float_blend')?T.FloatType:T.HalfFloatType,
  minFilter:T.NearestFilter,magFilter:T.NearestFilter
 });
 uniform('remapped',pushed.texture);
+uniform('parcelMomentum',pushed.textures[1]);
 const parcelGeo=new T.BufferGeometry();
-parcelGeo.setAttribute('position',new T.BufferAttribute(new Float32Array(65536*8*3),3));
+// Only gl_VertexID is needed. Avoid allocating a vec3 for every corner.
+parcelGeo.setAttribute('position',new T.BufferAttribute(new Uint8Array(400*16*128*8),1));
+parcelGeo.boundingSphere=new T.Sphere(new T.Vector3(),64);
 const parcelProgram=new T.ShaderMaterial({
  uniforms:U,transparent:true,blending:T.CustomBlending,blendEquation:T.AddEquation,
  blendSrc:T.OneFactor,blendDst:T.OneFactor,depthTest:false,depthWrite:false,
  vertexShader:'precision highp sampler3D;\n'+wakeGL.replace(/ivec3 (wakeId|cell|fineCell)\(\)\{[^}]*\}/g,'').replace(/vec3 lotCell\(\)\{[^}]*\}/g,'')+`
  varying vec4 mass;
+ varying vec3 momentum;
  void main(){
   int n=gl_VertexID>>3;
-  ivec3 id=ivec3(n&63,(n>>6)&15,n>>10);
-  vec3 w=wakePos(id);
+  ivec2 uv=ivec2(n%3200,n/3200);
+  momentum=vec3(0.);
   gl_PointSize=1.;gl_Position=vec4(3.,3.,1.,1.);mass=vec4(0.);
-  if(any(lessThan(w,lotLo))||any(greaterThanEqual(w,lotHi)))return;
-  ivec3 cellId=ivec3((w-lotLo)*4.);
-  ivec2 uv=cellId.xy+ivec2(cellId.z&7,cellId.z>>3)*ivec2(400,16);
   vec4 moments=texelFetch(historyLot,uv,0);
   if(moments.z<1e-9)return;
-   float extent=max(abs(float(id.x)+.5-32.),abs(float(id.z)+.5-32.));
-   float ownership=min(1.,wakePower)*(1.-smoothstep(20.,28.,extent));
-   if(ownership<=0.)return;
-  vec4 a=getWake(projected,id);
-  vec3 v=a.xyz*(1.-a.w*.81)+ambientFlow(w);
-  vec3 dest=bodyPos(w+v*timeStep);
+  ivec3 cellId=ivec3(uv.x%400,uv.y%16,uv.x/400+8*(uv.y/16));
+  vec3 w=lotLo+(vec3(cellId)+.5)*.25;
+  vec3 grid=(w-wakeMin())*4.;
+  float extent=max(abs(grid.x-32.),abs(grid.z-32.));
+  vec3 v=texelFetch(trail,uv,0).xyz;
+  if(pressureOn>.5&&extent<28.){
+   vec4 a=getWake(projected,ivec3(grid));
+   float weight=min(1.,wakePower)*(1.-smoothstep(20.,28.,extent));
+   v=mix(v,a.xyz*(1.-a.w*.81),weight);
+  }
+  v+=ambientFlow(w);
+  vec3 endPoint=w+v*timeStep;
+  if(pressureOn>.5&&extent<32.){
+  vec3 dest=bodyPos(endPoint);
   // The lowest 25 cm cell also contains the gap under the floor. Trace
   // its lower air layer instead of treating its centre as solid chassis.
-  if(id.y==0&&dest.y<.2&&bodyDistance(dest)<.045&&bodyDistance(vec3(dest.x,.05,dest.z))>0.)
+  if(cellId.y==0&&dest.y<.2&&bodyDistance(dest)<.045&&bodyDistance(vec3(dest.x,.05,dest.z))>0.)
    dest.y=.05;
   // Project penetrated parcels to the closest actual surface, not the
   // flank or roof of an extruded silhouette. Preserve each parcel's mass.
@@ -4058,18 +4571,24 @@ const parcelProgram=new T.ShaderMaterial({
    float distance=bodyDistance(dest);if(distance>=.045)break;
    dest+=bodyNormal(dest)*(.045-distance);
   }
-   vec3 f=(trackPos(dest)-lotLo)*4.-.5;
+  endPoint=trackPos(dest);
+  }
+  vec3 f=(endPoint-lotLo)*4.-.5;
   f.y=max(f.y,0.);
   int j=gl_VertexID&7;
   ivec3 off=ivec3(j&1,(j>>1)&1,j>>2);
   ivec3 b=ivec3(floor(f))+off;
    if(any(lessThan(b,ivec3(0)))||any(greaterThan(b,ivec3(399,15,127))))return;
   vec3 frac=mix(1.-fract(f),fract(f),vec3(off));
-   mass=moments.zxyw*ownership*frac.x*frac.y*frac.z;
+   mass=moments.zxyw*frac.x*frac.y*frac.z;
+   momentum=mass.x*v;
    ivec2 xy=b.xy+ivec2(b.z&7,b.z>>3)*ivec2(400,16);
    gl_Position=vec4((vec2(xy)+.5)/vec2(3200.,256.)*2.-1.,0.,1.);
  }`,
- fragmentShader:`varying vec4 mass;void main(){gl_FragColor=mass;}`
+ fragmentShader:`varying vec4 mass;
+ varying vec3 momentum;
+ layout(location=1) out vec4 transportedMomentum;
+ void main(){gl_FragColor=mass;transportedMomentum=vec4(momentum,0.);}`
 });
 const parcels=new T.Points(parcelGeo,parcelProgram);parcels.frustumCulled=false;
 function remap(){
@@ -4082,6 +4601,8 @@ function remap(){
 // The two history buffers are independent of the sparse density pages.
 let spinA=rt(3200,256),spinB=rt(3200,256);
 const rollVelocity=rt(3200,256);
+const eddyPotential=rt(3200,256);
+uniform('eddyMap',eddyPotential.texture);
 uniform('spinHistory',spinA.texture);
 uniform('rollField',rollVelocity.texture);
 const transportSpin=pass(wakeGL+`
@@ -4135,14 +4656,34 @@ void main(){
  spin*=min(1.,14./max(.001,length(spin)));
  gl_FragColor=vec4(spin,energy);
 }`);
-// Curl of a vector potential. Use the same signed differences on all three
-// axes so the added interior velocity has zero discrete divergence.
-const resolveSpin=pass(volume+`
+// Split measured rotation into a coherent neighbourhood and a residual.
+// Opposite spins cancel in the broad band. Partition a single energy
+// budget before taking the curl, never multiply the resulting curl by
+// a spatial mask (that would introduce divergence).
+const splitSpin=pass(volume+`
 uniform sampler2D spinHistory;
+void main(){
+ vec3 w=lotCell();
+ vec4 s=texelFetch(spinHistory,ivec2(gl_FragCoord.xy),0);
+ const vec2 h=vec2(.375,0.);
+ vec4 avg=(readLot(spinHistory,w+h.xyy)+readLot(spinHistory,w-h.xyy)
+          +readLot(spinHistory,w+h.yxy)+readLot(spinHistory,w-h.yxy)
+          +readLot(spinHistory,w+h.yyx)+readLot(spinHistory,w-h.yyx))/6.;
+ vec3 broad=mix(avg.xyz,s.xyz,.22);
+ vec3 fine=s.xyz-broad;
+ float large=length(broad),small=length(fine);
+ float coherence=large/(.3+large+small);
+ float breakup=smoothstep(.04,.40,s.w)*small/(.5+small+large);
+ float share=clamp(.53+.37*coherence-.29*breakup,.28,.90);
+ float budget=max(0.,mix(s.w,avg.w,.28));
+ vec3 A=.76*sqrt(budget*share)*broad/(1.45+large)
+       +.29*sqrt(budget*(1.-share))*fine/(1.45+small);
+ gl_FragColor=vec4(A,s.w);
+}`);
+const resolveSpin=pass(volume+`
+uniform sampler2D eddyMap;
 vec3 potential(vec3 p){
- vec4 s=readLot(spinHistory,p);
- float magnitude=length(s.xyz);
- return s.xyz*(.52*sqrt(max(0.,s.w))/(1.45+magnitude));
+ return readLot(eddyMap,p).xyz;
 }
 void main(){
  vec3 w=lotCell();const vec2 h=vec2(.25,0.);
@@ -4150,12 +4691,12 @@ void main(){
  vec3 b=potential(w+h.yxy)-potential(w-h.yxy);
  vec3 c=potential(w+h.yyx)-potential(w-h.yyx);
  vec3 roll=2.*vec3(b.z-c.y,c.x-a.z,a.y-b.x);
- gl_FragColor=vec4(roll,texelFetch(spinHistory,ivec2(gl_FragCoord.xy),0).w);
+ gl_FragColor=vec4(roll,texelFetch(eddyMap,ivec2(gl_FragCoord.xy),0).w);
 }`);
 function stepVortices(){
  transportSpin(spinB);
  [spinA,spinB]=[spinB,spinA];U.spinHistory.value=spinA.texture;
- resolveSpin(rollVelocity);
+ splitSpin(eddyPotential);resolveSpin(rollVelocity);
 }
 </script>
 <script>'use strict';
@@ -4208,8 +4749,14 @@ void main(){
   // tilt it and shear energy to limit the transferred angular impulse.
   vec2 lean=trackVec(dir*(side*.48)+across*(1.45*shedShape.z-1.42));
   vec3 axis=vec3(lean.x,side*.88,lean.y)+.65*local.xyz/(1.+length(local.xyz));
-  float energy=.46+.54*smoothstep(.02,.36,sqrt(max(0.,local.w)));
-  spin=vec4(normalize(axis)*shedShape.w*energy,0.);
+  // Sample the separating shear layer as well as the new centre. A
+  // passing vehicle can leave that centre in nearly still air.
+  vec2 arm=trackVec(across*shedShape.x);
+  vec3 edge=rear+vec3(arm.x,0.,arm.y);
+  vec4 source=readLot(spinHistory,edge);
+  float energy=smoothstep(.025,.48,sqrt(max(0.,max(local.w,source.w))));
+  axis+=.55*source.xyz/(1.+length(source.xyz));
+  spin=vec4(axis/max(.001,length(axis))*shedShape.w*energy,0.);
  }else if(centre.w>0.){
   vec3 w=centre.xyz;
   vec3 axis=spin.xyz/max(.0001,length(spin.xyz));
@@ -4386,7 +4933,7 @@ void main(){
   vec3 deltaV=local-mean;
   float limit=plumeRate>8?2.8:1.8;
   deltaV*=min(1.,limit/max(.001,length(deltaV)));
-  float follow=1.-smoothstep(1.,9.,length(motion.xy));
+  float follow=mix(.35,1.,smoothstep(.0001,.02,bulk.w));
   float rate=24.*overlap*plume*follow;
   residual=mix(residual,deltaV,1.-exp(-timeStep*rate));
  }
@@ -4674,8 +5221,9 @@ function highPass(final){
    vec3 localFlow=airAt(p).xyz;
    localFlow.xz=trackVec(localFlow.xz);
    vec3 h=wheelOffset(p)/vec3(1.33,.81,.82);
-   float handover=(1.-sweep*(1.-young*exp(-dot(h,h))))*smoothstep(.0003,.052,source);
-   float lim=4.+sweep*8.+young*exp(-dot(h,h))*min(5.,.25*abs(slipSpeed(wheelId(p))));
+   float nearWheel=exp(-dot(h,h));
+   float handover=mix(.18,1.,young*(.45+.55*nearWheel))*smoothstep(.0003,.052,source);
+   float lim=max(4.+sweep*8.,min(68.,length(motion.xy)+4.))+young*exp(-dot(h,h))*min(5.,.25*abs(slipSpeed(wheelId(p))));
    v=mix(v,clamp(localFlow,vec3(-lim),vec3(lim)),.86*handover*border(p));
   }
   if(wakeScale>1&&pressureOn>.5){
@@ -4706,7 +5254,10 @@ function highPass(final){
   float old=readBrick(detailTex,historyMap,w);
   float rev=readHD(detailPredict,w+shift);
   float fix=.5*(old-rev)*(1.-.81*oldness)*(1.-.9*stirring);
-  d+=clamp(fix,-.52*d,min(.28*d,max(old,d)*.185));
+  // Recover fresh peaks subject to the donor extrema below. Relax this
+  // correction as the parcel mixes or loses high-resolution support.
+  float resolved=young*(1.-stirring)*(1.-oldness);
+  d+=clamp(fix,-.52*d,min((.28+.17*resolved)*d,max(old,d)*(.185+.19*resolved)));
   // Counteract numerical spreading of *young* wisps. Sample the
   // advected concentration on opposite sides of its local curl axis.
   // Limit each correction by local mass and the surrounding bulk.
@@ -4729,9 +5280,9 @@ function highPass(final){
   // can travel many fine cells in one frame at speed, even at 30 Hz.
   float motionRate=length(motion.xy);
   float drive=(1.-.979*young)*hull*min(39.,motionRate*3.)*wakePower*min(1.6,bodyGain);
-  float exchange=.018+.052*min(1.,length(a.xyz)*.55)+drive+
-    2.1*oldness*oldness*oldness+stirring*11.+shake*.43+1.35*wisps;
-  float limit=mix(4.5+young*1.35,1.08,max(oldness*oldness,stirring));
+  float exchange=drive+2.1*oldness*oldness*oldness+1.35*wisps+
+    (1.-.65*resolved)*(.018+.052*min(1.,length(a.xyz)*.55)+stirring*11.+shake*.43);
+  float limit=mix(4.5+young*1.35+1.65*resolved,1.08,max(oldness*oldness,stirring));
   d=mix(min(d,a.w*limit),a.w,1.-exp(-timeStep*exchange));
   gl_FragColor=vec4(min(16.,d),0.,0.,1.);
   `:`
@@ -4813,12 +5364,20 @@ void main(){
   float support=seamWeight(b,ivec3(direction.x,0,0),edge.x,rate)
                *seamWeight(b,ivec3(0,direction.y,0),edge.y,rate)
                *seamWeight(b,ivec3(0,0,direction.z),edge.z,rate);
-  float local=texelFetch(opticalHistory,f,0).g;
+  // Follow the same parcel for both detail confidence and density.
+  float local=prev.y;
   target=mix(bulk.w,fine,support*youth);
   alpha=min(support*youth,(changed?0.:local)+timeStep*3.6);
   // Let previously resolved curls reappear gradually as the new
   // sampling lattice becomes stable. Keep the low pass close to fresh HD.
   speed=mix(3.2,24.,smoothstep(.0,.75,alpha));
+  // On stable HD pages the spatial filter has already suppressed aliasing.
+  // Shorten temporal persistence for young smoke away from page seams.
+  if(!changed){
+   vec4 state=readLot(historyLot,w);
+   float fresh=1.-smoothstep(.12,1.,state.x/max(.00001,state.z));
+   speed=mix(speed,70.,support*fresh*smoothstep(.04,.40,alpha));
+  }
  }
  float density=mix(old,target,1.-exp(-timeStep*speed));
  if(prev.x<.00001)density=target;
@@ -4973,7 +5532,8 @@ function setupGrid(){
 // and a reference concentration before half-life loss. The first
 // attachment holds velocity and either diffusivity (B) or soot (A).
 let lotA=rt(3200,256,{count:2}),lotB=rt(3200,256,{count:2}),lotLighting=rt(3200,256,{count:2});
-lotLighting.textures[1].format=T.RGFormat;
+// Sun visibility and independent left/right lamp transmissions.
+lotLighting.textures[1].format=T.RGBAFormat;
 uniform('directionalLightMap',lotLighting.textures[1]);
 // Roundoff in the two per-frame mass transfers compounds at high FPS.
 // Keep authoritative mass and its moments in FP32, not the render copy.
@@ -5019,47 +5579,9 @@ uniform sampler2D lastAmbient,airColumn;
 uniform sampler2D remapped;
 layout(location=1) out vec4 memo;
 uniform sampler2D rollField;
-// Outside the car patch, transfer mass and moments with the same bounded
-// outgoing fluxes. A voxel can never export more mass than it contains.
+// Mass and absolute momentum share a single forward remap.
+uniform sampler2D parcelMomentum;
 ivec2 addr(ivec3 q){return q.xy+ivec2((q.z&7)*400,(q.z>>3)*16);}
-// Use the wind on the actual faces. Evaluate the same outgoing fraction
-// at the donor for both the debit and the credit, including the CFL cap.
-float outgoing(vec3 v,ivec3 cellId,ivec3 direction){
- vec4 wind=windAtFaces(lotLo+(vec3(cellId)+.5)*.25);
- vec3 positive=max(vec3(0.),v+vec3(wind.x,0.,wind.y));
- vec3 negative=max(vec3(0.),-v-vec3(wind.z,0.,wind.w));
- if(cellId.y==0)negative.y=0.;
- float total=dot(positive+negative,vec3(1.));
- float scale=4.*timeStep/max(1.,4.*timeStep*total);
- if(all(equal(direction,ivec3(0))))return min(1.,total*scale);
- vec3 axis=vec3(direction);
- return (dot(positive,max(axis,vec3(0.)))+dot(negative,max(-axis,vec3(0.))))*scale;
-}
-// Partition at the SOURCE. Mixing destination densities loses or duplicates
-// mass whenever a parcel crosses the moving patch's blending shoulder.
-float bulkOwnership(ivec3 q){
- if(pressureOn<.5)return 1.;
- vec3 w=lotLo+(vec3(q)+.5)*.25;
- vec3 c=(w-wakeMin())*4.;
- float extent=max(abs(c.x-32.),abs(c.z-32.));
- return 1.-min(1.,wakePower)*(1.-smoothstep(20.,28.,extent));
-}
-vec4 incoming(ivec3 q,ivec3 axis){
- ivec3 n=q+axis;
- if(any(lessThan(n,ivec3(0)))||any(greaterThan(n,ivec3(399,15,127))))return vec4(0.);
- ivec2 src=addr(n);
- vec4 state=texelFetch(historyLot,src,0);
- if(state.z<1e-9)return vec4(0.);
- vec3 speed=texelFetch(trail,src,0).xyz;
- return state*bulkOwnership(n)*outgoing(speed,n,-axis);
-}
-vec4 carry(vec4 last){
- ivec2 uv=ivec2(gl_FragCoord.xy);
- ivec3 q=ivec3(uv.x%400,uv.y%16,uv.x/400+8*(uv.y/16));
- vec4 state=texelFetch(historyLot,uv,0);
- float stay=1.-outgoing(last.xyz,q,ivec3(0));
-  return state*bulkOwnership(q)*stay+incoming(q,X)+incoming(q,-X)+incoming(q,Y)+incoming(q,-Y)+incoming(q,Z)+incoming(q,-Z);
-}
 void main(){
  vec3 w=lotCell(),p=bodyPos(w);
  vec4 last=texelFetch(trail,ivec2(gl_FragCoord.xy),0);
@@ -5075,8 +5597,9 @@ void main(){
  vec3 back=w-timeStep*(advectV+drift);
  vec4 a=readLot(trail,back);
  float loss=smokeSurvival(timeStep);
- vec4 moved=carry(last);
- if(pressureOn>.5)moved+=texelFetch(remapped,ivec2(gl_FragCoord.xy),0).yzxw;
+ ivec2 pixel=ivec2(gl_FragCoord.xy);
+ vec4 moved=texelFetch(remapped,pixel,0).yzxw;
+ float deposited=moved.z;
  moved.xyz*=loss;
  vec2 memory=moved.xy;
  float activity=0.;
@@ -5093,6 +5616,15 @@ void main(){
  }
  // Retain the pressure-induced change in fluid momentum across frames.
  v+=(boundary.xyz-last.xyz)*(1.-boundary.w*.87);
+ // Follow arriving smoke through fast, multi-cell displacements. The
+ // remap already includes pressure, so do not add it again to that part.
+ float ageIn=memory.x/max(rho,1e-8);
+ float youth=1.-smoothstep(.15,1.45,ageIn);
+ if(deposited>1e-6){
+  vec3 carried=texelFetch(parcelMomentum,pixel,0).xyz/deposited-drift;
+  float weight=smoothstep(.00001,.004,deposited)*(.22+.68*youth)*(1.-boundary.w);
+  v=mix(v,carried*exp(-timeStep*mix(.82,.36,youth)),weight);
+ }
  if(pressureOn>.5){
 
    if(extent<28.){
@@ -5111,7 +5643,7 @@ void main(){
  }
  float warm=worldHeatAt(back);
  v.y+=timeStep*smokeBuoyancy(warm,rho)*(1.-boundary.w);
- v+=timeStep*.55*loftEddies(w,rho,length(v))*(1.-boundary.w);
+ v+=timeStep*.55*loftEddies(w,rho,length(v),warm)*(1.-boundary.w);
  if(w.y<.85&&smokeLoading>0.){
   // Cold material spreads along the surface. The pressure gradient,
   // rather than the location of the car, sets its outward direction.
@@ -5135,27 +5667,41 @@ void main(){
   // Restrict only new source mass. The 3x3x3 quadrature follows both
   // swept contact patches as the car yaws relative to the world grid.
   float born=0.;
+  vec3 bornMomentum=vec3(0.);
   if(tyreSource>.00001&&p.y<.65&&abs(abs(p.x)-1.38)<1.86&&abs(p.z)<2.18){
    vec2 bx=bodyVec(vec2(1./12.,0.)),bz=bodyVec(vec2(0.,1./12.));
    for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){
     vec2 shift=bx*float(i)+bz*float(j);
     vec3 q=p+vec3(shift.x,0.,shift.y);
-    for(int k=-1;k<=1;k++)born+=currentAndFresh(q+vec3(0.,float(k)/12.,0.)).g;
+    for(int k=-1;k<=1;k++){
+     vec3 sampleAt=q+vec3(0.,float(k)/12.,0.);
+     float dm=currentAndFresh(sampleAt).g;
+     born+=dm;
+     if(dm>0.)bornMomentum+=dm*airAt(sampleAt).xyz;
+    }
    }
    born*=trackYield/27.;
+   bornMomentum*=trackYield/27.;
+   bornMomentum.xz=trackVec(bornMomentum.xz);
   }
   float local=sample3(meanSoot,p).r;
   if(local>.0002||born>.00001){
    vec3 flow=airAt(p).xyz;
    flow.xz=trackVec(flow.xz);
    float sweep=smoothstep(.7,12.,length(motion.xy));
-   vec3 impulse=(flow-drift)*mix(vec3(.67,.75,.75),vec3(.34,.52,.52),sweep);
-   float share=max(border(p)*smoothstep(.0002,.028,local)*(1.-.86*smoothstep(.57,1.58,p.y)),step(.00001,born));
-   // Downstream the track drives the wheel grid. Do not mix the
-   // attenuated copy straight back into the large rolling wake.
+   float share=border(p)*smoothstep(.0002,.028,local)*(1.-.86*smoothstep(.57,1.58,p.y));
+   // Match the young puff across both grids without feeding old
+   // downstream motion straight back into the large rolling wake.
    float freeWake=smoothstep(3.25,5.1,-p.x)*min(1.,sheddingStrength(bodyGain)*wakePower);
-   float couplingRate=1.-exp(-timeStep*share*(1.-.89*freeWake)*(8.+17.*smoothstep(.0,.4,local)));
-   v=mix(v,clamp(impulse,vec3(-2.8),vec3(2.8)),couplingRate);
+   float support=max(youth,smoothstep(.00001,.005,born));
+   float couplingRate=1.-exp(-timeStep*share*(1.-.89*freeWake)*mix(.25,1.,support)*(8.+17.*smoothstep(.0,.4,local)));
+   v+=(flow-drift-v)*couplingRate*(1.-boundary.w);
+   if(born>0.){
+    // Both momenta must be expressed relative to the same ambient wind.
+    // Avoid accelerating an empty air cell with a trace of numerical soot.
+    float airFloor=max(0.,.001-rho-born);
+    v=((rho+airFloor)*v+bornMomentum-born*drift)/(rho+airFloor+born);
+   }
    v.y+=sweep*min(.51,born*.67);
    if(born>.00001){
     vec3 burst=releaseField(wheelId(p));
@@ -5220,7 +5766,12 @@ void main(){
  float settle=smoothstep(.15,1.25,age);
  float k=dispersion*(.003+.045*dose*settle+.165*activity*(.33+.67*settle));
  memo=vec4(rho*age,rho*dose,rho,reference);
- float limit=10.+32.*gas;
+ // Let fast parcels retain their speed after the car brakes or leaves.
+ // The previous upstream flow supplies the bound outside the car patch.
+ float nearCar=1.-smoothstep(16.,30.,extent);
+ float incomingSpeed=length(a.xyz)*exp(-timeStep*.36);
+ if(deposited>.00001)incomingSpeed=max(incomingSpeed,length(texelFetch(parcelMomentum,pixel,0).xyz/deposited-drift));
+ float limit=clamp(max(incomingSpeed,nearCar*length(motion.xy)+5.),10.,68.)+32.*gas;
  gl_FragColor=vec4(clamp(v,vec3(-limit),vec3(limit)),k);
 }`);
 // Symmetric finite-volume fluxes exchange mass and its moments through
@@ -5267,7 +5818,7 @@ float occluder(vec3 q){
  if(any(lessThan(q,lotLo))||any(greaterThanEqual(q,lotHi)))return 0.;
  float d=readLot(trail,q).w;
  if(detailMix>.5&&d>.00015)d=mix(d,resolvedSoot(q),.9);
- return d;
+ return opticalDensity(d);
 }
 void main(){
  vec3 w=lotCell(),p=bodyPos(w);
@@ -5277,10 +5828,10 @@ void main(){
  vec3 dir=sun;dir.xz=trackVec(dir.xz);
  // Resolve the near interval separately so the raymarch can replace
  // its coarse optical depth with the actual detail along the sun ray.
- float column=.36*readLot(trail,w+dir*.18).w;
+ float column=.36*opticalDensity(readLot(trail,w+dir*.18).w);
  float t=.36;
  for(int i=0;i<16;i++){
-  float ds=.17+.066*float(i);
+  float ds=.115+.006*float(i*i);
   vec3 q=w+dir*(t+.5*ds);
   if(q.y>=lotHi.y||column*opacityScale>8.)break;
   column+=ds*occluder(q);t+=ds;
@@ -5292,18 +5843,32 @@ void main(){
   float ds=.16+.134*float(i);
   vec3 q=w+vec3(0.,t+.5*ds,0.);
   if(q.y>=lotHi.y)break;
-  skyColumn+=ds*readLot(trail,q).w;t+=ds;
+  skyColumn+=ds*occluder(q);t+=ds;
  }
- vec3 across=normalize(vec3(dir.z,0.,-dir.x));
- float sides=.5*(transmission(.55*occluder(w+across*.42))+
-                 transmission(.55*occluder(w-across*.42)));
+ vec3 across=normalize(vec3(dir.z,0.,-dir.x)+vec3(.00001,0.,0.));
+ vec3 nearSide=across*.17,farSide=across*.59;
+ float sides=.5*(transmission(.34*occluder(w+nearSide)+.50*occluder(w+farSide))+
+                 transmission(.34*occluder(w-nearSide)+.50*occluder(w-farSide)));
  vec3 fill=indirectSmoke(p.y,direct,transmission(skyColumn),sides,vis);
- float lamp=0.;
- if(p.x<0.)fill+=lampLight(p);
+ vec2 lamp=vec2(0.);
+ float tailEnergy=0.;
+ if(p.x<0.){
+  vec3 tail=vec3(-2.353,.707,sign(p.z)*.564);
+  vec3 deltaTail=trackPos(tail)-w;
+  float path=length(deltaTail);
+  if(path<5.){
+   float depth=.333333*path*(occluder(w+deltaTail*.167)+occluder(w+deltaTail*.5)+occluder(w+deltaTail*.833));
+   // A wider, weaker path keeps the brake light visible through the
+   // first few scattering events without illuminating the entire plume.
+   tailEnergy=tailLight(p).r*mix(.74*transmission(depth)+.26*transmission(.18*depth),transmission(depth),giActive);
+   fill+=vec3(1.,.026,.007)*tailEnergy;
+  }
+ }
  else if(headlights>.5){
-  float cone=beams(p);
-  if(cone>.0001){
-   vec3 path=p-vec3(2.31,.565,sign(p.z)*.54);
+  // Cache only attenuation. A 25 cm lattice cannot resolve the LED edge.
+  for(int side=0;side<2;side++){
+   vec3 path=-toProjector(p,float(side)*2.-1.);
+   if(path.x<-.5||path.y>1.+.18*path.x)continue;
    float distanceToLamp=length(path);
    int steps=int(clamp(ceil(distanceToLamp*4.),4.,24.));
    vec3 stepVec=path/float(steps);
@@ -5312,11 +5877,11 @@ void main(){
     if(k>=steps)break;
     tau+=occluder(trackPos(p-stepVec*(float(k)+.5)));
    }
-   lamp=cone*(2.55+twilight*1.35)*transmission(tau*length(stepVec));
+   lamp[side]=transmission(tau*length(stepVec));
   }
  }
  gl_FragColor=vec4(fill*d,d);
- directional=vec4(vec2(direct*vis,lamp)*d,0.,0.);
+ directional=vec4(direct*vis,lamp,tailEnergy)*d;
 }`);
 </script>
 <script>'use strict';
@@ -5503,6 +6068,7 @@ void main(){
    p=vec3(2.6-a*5.6,1.43+1.05*b,side*1.52*c);
   }else{
    p=vec3(-2.463,.197+.078*(a-.5),side*(((id.x&2)==0?.54:.704)+.078*(b-.5)));
+   if(singleOutlet>.5)p.z=-.704+.12*(b-.5);
   }
   h.w=h.w==0.?life*hash(k+1.):.0001;
  }else{
@@ -5552,26 +6118,39 @@ function toggleFlow(){
 </script>
 <script>'use strict';
 // Runway, distant hills, crash barriers, pit buildings and floodlights
-const groundFS=volume+`
+const roadLightGL=`
+vec3 pavementLights(vec3 p){
+ if(headlights<.5||p.x<1.8)return tailLight(p);
+ vec2 powerPair=ledPair(p);
+ for(int i=0;i<2;i++){
+  if(powerPair[i]<.0001)continue;
+  vec3 path=toProjector(p,2.*float(i)-1.);
+  float dist=length(path);
+  int n=int(clamp(ceil(dist*2.),4.,24.));
+  float column=0.;
+  for(int j=0;j<24;j++){
+   if(j>=n)break;
+   vec3 w=trackPos(p+path*((float(j)+.5)/float(n)));
+   if(all(greaterThanEqual(w,lotLo))&&all(lessThan(w,lotHi)))column+=readLot(trail,w).w;
+  }
+  powerPair[i]*=exp(-4.1*opacityScale*column*dist/float(n));
+ }
+ return ledTint*dot(powerPair,vec2(1.));
+}
+`;
+const pavementGL=roadLightGL+`
 uniform sampler2D skidTex;
-varying vec3 P;
-#ifdef ROAD
-varying vec2 st;
-varying float bend;
-#endif
 float grit(vec2 p){return texture(noiseTex,vec3(p,.317)).r;}
 float band(float x,float w,float e){return 1.-smoothstep(w,w+e,abs(x));}
-void main(){
- vec2 p=pavement(P);vec3 view=normalize(cameraPosition-P);
- float dist=length(cameraPosition-P);
- float e=max(.003,length(fwidth(p))*.48);
+vec3 roadRadiance(vec3 P,vec3 view,float dist,float e,bool onRoad,vec2 st,float bend){
+ vec2 p=pavement(P);
  float a=grit(p*.038),b=grit(p*.25),c=grit(p*1.35),f=hash(floor(p*246.));
  float grain=(c-.5)*.48+(b-.5)*.32+(a-.5)*.4+(f-.5)*.42;
  float cracks=band(abs(fract((p.x+.5)/6.)-.5)*6.+.009*b,.009,e)+band(abs(fract((p.y+.8)/5.)-.5)*5.+.008*c,.011,e);
  vec2 coord=(p-vec2(0.,-68.))/vec2(320.,192.)+.5;
  float rubber=texture2D(skidTex,coord).a;
  vec3 base=vec3(.081,.091,.11)*max(.31,1.+grain)*max(.26,1.-.38*cracks-.74*rubber);
-#ifdef ROAD
+ if(onRoad){
  float arc=st.x,r=abs(st.y);
  float ink=smoothstep(.04,.5,b+.18*(f-.5));
  float line=band(r-5.96,.07,e);
@@ -5584,7 +6163,7 @@ void main(){
  base=mix(base,vec3(.85,.55,.105),line*ink);
  base=mix(base,vec3(.65),dash*ink);base=mix(base,redWhite,curb*ink);
  base=mix(base,check,startLine);
-#endif
+ }
  base*=1.-.24*rubber;
  p=P.xz;
  float sh=visibility(P,.0021);
@@ -5602,13 +6181,34 @@ void main(){
   atten=max(atten,cover*2.);
  }
  sh*=exp(-atten*opacityScale*.49);
+ sh*=1.-deepNight;
  vec3 light0=vec3(.35,.405,.495)*ao+sunColor()*sun.y*2.35*sh;
  vec3 refl=reflect(-view,vec3(0.,1.,0.));
  vec3 col=base*light0+sunColor()*.13*sh*pow(max(dot(refl,sun),0.),14.)*(.65+grain);
- col+=mix(.085,1.,twilight)*vec3(.33,.006,.001)*(.5+1.6*braking)*exp(-sq((p.x+2.56)*2.65)-sq((abs(p.y)-.57)*3.5))*(.5+c);
- col=mix(col,vec3(.49,.49,.5),1.-exp(-.007*max(dist-13.,0.)*(1.-smoothstep(15.,43.,cameraPosition.y))));
- gl_FragColor=vec4(col*naturalLight()+base*lampLight(P)*1.9+
-  base*fireLightAt(P,vec3(0.,1.,0.),refl,.7+grain),1.);
+ vec3 brakeGlow=mix(.085,1.,twilight)*vec3(.33,.006,.001)*(.5+1.6*braking)*exp(-sq((p.x+2.56)*2.65)-sq((abs(p.y)-.57)*3.5))*(.5+c);
+ col=mix(col,mix(vec3(.49,.49,.5),vec3(.08,.095,.13),deepNight),1.-exp(-.007*max(dist-13.,0.)*(1.-smoothstep(15.,43.,cameraPosition.y))));
+ vec3 indirect=vec3(0.);
+ if(giActive>.5){
+  float fade=smoothstep(0.,2.,min(50.-abs(w.x),16.-abs(w.z)));
+  indirect=fade*texture2D(giRoad,(w.xz-lotLo.xz)/vec2(100.,32.)).rgb;
+ }
+ return col*naturalLight()+brakeGlow*mix(naturalLight(),vec3(.34),deepNight)+base*(pavementLights(P)*1.9+indirect)+
+  base*fireLightAt(P,vec3(0.,1.,0.),refl,.7+grain);
+}`;
+const groundFS=volume+pavementGL+`
+varying vec3 P;
+#ifdef ROAD
+varying vec2 st;
+varying float bend;
+#endif
+void main(){
+ float e=max(.003,length(fwidth(pavement(P)))*.48);
+ vec3 v=cameraPosition-P;
+ #ifdef ROAD
+ gl_FragColor=vec4(roadRadiance(P,normalize(v),length(v),e,true,st,bend),1.);
+ #else
+ gl_FragColor=vec4(roadRadiance(P,normalize(v),length(v),e,false,vec2(0.),0.),1.);
+ #endif
 }`;
 mesh(world,new T.PlaneGeometry(1100,1100).rotateX(-PI/2),new T.ShaderMaterial({vertexShader:bodyVS,fragmentShader:groundFS,uniforms:U}));
 let circuitMesh;
@@ -5634,23 +6234,33 @@ let circuitMesh;
  circuitMesh=mesh(scenery,road,new T.ShaderMaterial({vertexShader:vs,fragmentShader:groundFS,defines:{ROAD:1},
   uniforms:U,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}));circuitMesh.renderOrder=1;scenery.remove(circuitMesh);
 }
-const skyMat=new T.ShaderMaterial({vertexShader:bodyVS,uniforms:U,side:T.BackSide,depthWrite:false,fragmentShader:common+`
-varying vec3 P;
-void main(){
- vec3 d=normalize(P-cameraPosition);vec3 col=sky(d); vec3 dir=d; d.xz=trackVec(d.xz);
+const skyRadianceGL=`
+vec3 skyRadiance(vec3 d){
+ vec3 col=sky(d); vec3 dir=d; d.xz=trackVec(d.xz);
  float h=max(.01,d.y);
  vec3 n=texture(noiseTex,vec3(d.xz/(h+.08)*.029,.13)).rgb;
  float clouds=smoothstep(.5,.8,n.r*.75+.29*n.b);
- col=mix(col,vec3(1.11,1.065,1.04),clouds*.51);
+ col=mix(col,mix(vec3(1.11,1.065,1.04),vec3(.17,.18,.22),deepNight),clouds*.51);
+ // World-locked stars, occluded by cloud and the existing ridge silhouettes.
+ vec2 starUV=d.xz/(1.+max(0.,d.y))*185.;
+ float seed=hash(floor(starUV));
+ vec2 centre=.24+.52*vec2(hash(floor(starUV)+17.),hash(floor(starUV)+61.));
+ float stars=smoothstep(.991,1.,seed)*(1.-smoothstep(.025,.17,length(fract(starUV)-centre)));
+ col+=deepNight*stars*(1.-clouds)*smoothstep(.09,.28,d.y)*vec3(6.,5.,4.);
  for(int j=0;j<3;j++){
  float i=float(j);
  vec3 q=vec3(d.x,.28*i,d.z);
  float ridge=.026+.12*texture(noiseTex,q*.47).g+.028*texture(noiseTex,q*2.75).x+.012*texture(noiseTex,q*8.).z-.027*i;
  vec3 m=mix(vec3(.41,.44,.49),vec3(.082,.104,.144),i*.5)+.19*pow(max(0.,dot(dir,sun)),5.)*sunColor();
- col=mix(col,m,1.-smoothstep(ridge-.001,ridge+.001,d.y));
+ col=mix(col,mix(m,vec3(.12-.046*i),deepNight),1.-smoothstep(ridge-.001,ridge+.001,d.y));
  }
- col+=sunColor()*.36*pow(max(0.,dot(dir,sun)),15.);
- gl_FragColor=vec4(col*environmentGain()*mix(1.,.51,twilight),1.);
+ col+=(1.-deepNight)*sunColor()*.36*pow(max(0.,dot(dir,sun)),15.);
+ return col*environmentGain()*mix(1.,.51,twilight);
+}`;
+const skyMat=new T.ShaderMaterial({vertexShader:bodyVS,uniforms:U,side:T.BackSide,depthWrite:false,fragmentShader:common+skyRadianceGL+`
+varying vec3 P;
+void main(){
+ gl_FragColor=vec4(skyRadiance(normalize(P-cameraPosition)),1.);
 }`});
 const skyDome=mesh(world,new T.SphereGeometry(770,40,28),skyMat);
 skyDome.renderOrder=-10;
@@ -5691,10 +6301,393 @@ for(const piece of circuit.pieces)if(piece.k){
 batch(scenery);scenery.add(circuitMesh);
 </script>
 <script>'use strict';
+// Local diffuse transport on the 25 cm world lattice. RGB is linear HDR.
+// No temporal feedback: moving the grid or pausing never leaves a light trail.
+let giEnabled=true;
+function setGI(enabled){
+ giEnabled=enabled;
+ $('giToggle').setAttribute('aria-checked',String(enabled&&!liteMode));
+ dirty=true;
+}
+function toggleGI(){
+ if(liteMode){tip('GI wymaga trybu objętościowego');return}
+ setGI(!giEnabled);
+ tip(giEnabled?'GI i rozpraszanie włączone':'GI i rozpraszanie wyłączone');
+}
+const giSeed=rt(3200,256,{count:2}),giA=rt(3200,256,{count:2}),giB=rt(3200,256,{count:2});
+const giFloor=rt(400,128),giReturn=rt(400,128),giLit=rt(3200,256);
+uniform('floorSeed',giFloor.texture);uniform('sourceGI',giSeed.texture);
+uniform('responseGI',giSeed.textures[1]);uniform('previousGI',null);
+U.giRoad.value=giReturn.texture;
+
+// Boundary condition below the lowest voxel. Use the same headlight
+// paths as the road, including extinction through smoke and the LED edge.
+const lightFloor=pass(volume+smokeLightGL+roadLightGL+`
+uniform sampler2D skidTex;
+void main(){
+ vec3 w=lotLo+vec3(gl_FragCoord.x*.25,0.,gl_FragCoord.y*.25);
+ vec3 p=bodyPos(w),ray=sun;ray.xz=trackVec(ray.xz);
+ float shadow=(1.-deepNight)*visibility(p,.0021);
+ float column=0.;
+ if(shadow>0.){
+  for(int j=0;j<12;j++){
+   vec3 q=w+ray*(.2+.4*float(j));
+   if(any(lessThan(q,lotLo))||any(greaterThanEqual(q,lotHi)))break;
+   column+=.4*opticalDensity(readLot(trail,q).w);
+  }
+ }
+ float marks=texture2D(skidTex,(pavement(p)-vec2(0.,-68.))/vec2(320.,192.)+.5).a;
+ vec3 pigment=vec3(.081,.091,.11)*(1.-.77*marks);
+ vec3 sunLit=sunColor()*sun.y*2.35*shadow*transmission(column);
+ vec3 light=naturalLight()*(vec3(.35,.405,.495)+sunLit)+1.9*pavementLights(p);
+ light+=fireLightAt(p,vec3(0.,1.,0.),vec3(0.),0.);
+ gl_FragColor=vec4(pigment*light,1.);
+}`);
+
+// Split outgoing light into a direct source and a bounded RGB response
+// to incident diffuse radiance. Opaque chassis cells terminate light paths.
+const seedIndirect=pass(volume+smokeLightGL+`
+uniform vec3 bouncePaint;
+uniform sampler2D directionalLightMap;
+layout(location=1) out vec4 response;
+void main(){
+ ivec2 uv=ivec2(gl_FragCoord.xy);
+ vec3 w=lotCell(),p=bodyPos(w);
+ vec4 lit=texelFetch(trailLit,uv,0);
+ float solid=0.;
+ vec3 paint=vec3(0.),surfaceLight=vec3(0.);
+ if(abs(p.x)<2.8&&abs(p.z)<1.4&&p.y<2.){
+  float sdf=bodyDistance(p);
+  solid=1.-smoothstep(-.09,.09,sdf);
+  if(solid>0.&&sdf>-.23){
+   vec3 normal=bodyNormal(p);
+   float dark=max(1.-smoothstep(.17,.52,p.y),smoothstep(.82,1.05,p.y));
+   paint=mix(bouncePaint,vec3(.039,.043,.05),dark);
+   vec3 samplePos=p+normal*max(.035,.05-sdf);
+   float sunVis=visibility(samplePos,.004)*max(0.,dot(normal,sun))*(1.-deepNight);
+   vec3 light=naturalLight()*(vec3(.24,.28,.35)+2.4*sunColor()*sunVis);
+   light+=fireLightAt(samplePos,normal,vec3(0.),0.)+tailLight(samplePos);
+   surfaceLight=paint*light;
+  }
+ }
+ float opacity=1.-transmission(.25*opticalDensity(lit.a));
+ vec3 radiance=vec3(0.);
+ if(opacity>.000001){
+  vec4 direct=texelFetch(directionalLightMap,uv,0)/lit.a;
+  vec3 sunBeam=(1.-deepNight)*sunTint()*naturalLight()*direct.x;
+  vec3 lamps=ledTint*dot(ledPair(p),direct.yz);
+  vec3 flash=.32*fireLightAt(p,vec3(0.),vec3(0.),0.);
+  // The sky cache already includes diffuse fill. Only its incident
+  // hemisphere and the diffuse part of the directional lobe enter GI.
+  vec3 tail=vec3(1.,.026,.007)*direct.a;
+  vec3 skyFill=max(vec3(0.),lit.rgb/lit.a-tail);
+  radiance=.31*skyFill+tail+albedo*(.48*sunBeam+lamps+flash);
+ }
+ float smoke=(1.-solid)*opacity;
+ gl_FragColor=vec4(solid*surfaceLight+smoke*radiance,solid+smoke);
+ response=vec4(solid*paint+smoke*albedo*.78,smoke);
+}`);
+
+// Angular quadrature over the six faces and eight corners of a cube.
+// Diagonals traverse longer chords. RGB already includes opacity, so
+// rescale emission and absorption together. Outside the lattice is open.
+const gatherGI=volume+`
+uniform sampler2D previousGI,floorSeed,sourceGI,responseGI;
+ivec2 lightUV(ivec3 cellId){
+ return cellId.xy+ivec2((cellId.z&7)*400,(cellId.z>>3)*16);
+}
+const ivec3 directions[14]=ivec3[14](
+ ivec3(1,0,0),ivec3(-1,0,0),ivec3(0,1,0),ivec3(0,-1,0),ivec3(0,0,1),ivec3(0,0,-1),
+ ivec3(1,1,1),ivec3(-1,1,1),ivec3(1,1,-1),ivec3(-1,1,-1),
+ ivec3(1,-1,1),ivec3(-1,-1,1),ivec3(1,-1,-1),ivec3(-1,-1,-1));
+vec3 traceDiffuse(ivec3 q,ivec3 dir,bool diagonal){
+ vec3 result=vec3(0.);
+ float through=1.;
+ for(int j=0;j<7;j++){
+  q+=dir;
+  if(q.x<0||q.x>=400||q.z<0||q.z>=128||q.y>=16)break;
+  if(q.y<0){
+   result+=through*texelFetch(floorSeed,q.xz,0).rgb;
+   break;
+  }
+  vec4 s=texelFetch(previousGI,lightUV(q),0);
+  if(s.a<=0.)continue;
+  float opacity=diagonal?1.-pow(max(0.,1.-s.a),1.73205):s.a;
+  result+=through*s.rgb*(opacity/max(.000001,s.a));
+  through*=1.-opacity;
+  if(through<.012)break;
+ }
+ return result;
+}
+`;
+const bounceGI=pass(gatherGI+`
+layout(location=1) out vec4 incident;
+void main(){
+ ivec2 uv=ivec2(gl_FragCoord.xy);
+ ivec3 q=ivec3(uv.x%400,uv.y%16,uv.x/400+8*(uv.y/16));
+ vec4 base=texelFetch(sourceGI,uv,0);
+ vec4 response=texelFetch(responseGI,uv,0);
+ vec3 p=bodyPos(lotCell());
+ gl_FragColor=base;incident=vec4(0.);
+ // Empty cells need irradiance only in the surface sampling shell.
+ if(base.a<.00001&&(abs(p.x)>2.9||abs(p.z)>1.55||p.y>2.))return;
+ vec3 incoming=vec3(0.);
+ for(int i=0;i<14;i++){
+  incoming+=traceDiffuse(q,directions[i],i>=6)*(i<6?.08:.065);
+ }
+ // Half a cell to its centre. Include scattering within an optically
+ // thick voxel, but never let a solid surface illuminate itself.
+ float halfT=sqrt(max(0.,1.-response.a));
+ vec3 self=texelFetch(previousGI,uv,0).rgb;
+ incoming=halfT*incoming+self*(response.a/max(.00001,base.a))/(1.+halfT);
+ incident=vec4(incoming,1.);
+ // Fixed source + previous order. Do not accumulate the same source
+ // repeatedly or feed the output of the last rendered frame back in.
+ gl_FragColor=vec4(base.rgb+response.rgb*incoming,base.a);
+}`);
+const illuminateRoad=pass(gatherGI+`
+void main(){
+ ivec3 q=ivec3(int(gl_FragCoord.x),-1,int(gl_FragCoord.y));
+ vec3 sum=.30*traceDiffuse(q,ivec3(0,1,0),false);
+ for(int i=6;i<10;i++)sum+=.175*traceDiffuse(q,directions[i],true);
+ gl_FragColor=vec4(sum,1.);
+}`);
+// Cache the result in the existing mass-weighted representation so the
+// camera samples a single light field even on texture-unit-limited GPUs.
+const finishGI=pass(volume+smokeLightGL+`
+void main(){
+ ivec2 uv=ivec2(gl_FragCoord.xy);
+ vec4 lit=texelFetch(trailLit,uv,0);
+ vec3 w=lotCell();
+ float fade=smoothstep(0.,1.75,min(50.-abs(w.x),16.-abs(w.z)));
+ vec3 light=texelFetch(giField,uv,0).rgb;
+ gl_FragColor=vec4(lit.rgb+lit.a*fade*albedo*light,lit.a);
+}`);
+function solveIndirect(){
+ lightFloor(giFloor);
+ seedIndirect(giSeed);
+ let previous=giSeed;
+ for(let i=0;i<3;i++){
+  const target=i%2?giB:giA;
+  U.previousGI.value=previous.texture;
+  bounceGI(target);
+  previous=target;
+ }
+ U.previousGI.value=previous.texture;
+ U.giField.value=previous.textures[1];
+ illuminateRoad(giReturn);
+ finishGI(giLit);
+ U.trailLit.value=giLit.texture;
+}
+</script>
+<script>'use strict';
+// Single-bounce software rays for the painted mesh. Two independent
+// stackless BVHs keep track geometry in world space and bodywork in
+// suspension space. Neither tree needs rebuilding when the car moves.
+let reflectionsEnabled=true,tracedPaint=null;
+const paintedPanel=car.children.find(o=>o.material===paint);
+function setReflections(on){
+ reflectionsEnabled=on;
+ $('reflections').setAttribute('aria-checked',String(on&&!liteMode));
+ dirty=true;
+}
+function prepareReflections(){
+ if(!reflectionsEnabled||liteMode){paintedPanel.material=paint;return}
+ if(!tracedPaint){
+  const {texture,roots}=packReflectionTrees();
+  tracedPaint=new T.ShaderMaterial({
+   vertexShader:bodyVS,side:T.DoubleSide,defines:{TRACED_COAT:1},
+   uniforms:{...U,...paint.uniforms,rayTree:{value:texture},treeRoots:{value:roots}},
+   fragmentShader:volume+highRead+opticalRead+smokeLightGL+pavementGL+skyRadianceGL+reflectionGL+surface
+  });
+ }
+ paintedPanel.material=tracedPaint;
+}
+
+function packReflectionTrees(){
+ // Each node starts with two RGBA texels: min / escape address, max /
+ // triangle count. A failed box test jumps past the entire subtree.
+ const data=[];
+ function tree(group){
+  const triangles=[];
+  for(const mesh of group.children){
+   if(!mesh.isMesh||!mesh.visible)continue;
+   const g=mesh.geometry,pos=g.attributes.position,idx=g.index.array;
+   const road=mesh===circuitMesh,m=mesh.material.uniforms;
+   const kind=road?-1:m.kind.value;
+   const uv=g.attributes.uv;
+   for(let i=0;i<idx.length;i+=3){
+    const a=idx[i],b=idx[i+1],c=idx[i+2];
+    const A=V().fromBufferAttribute(pos,a),B=V().fromBufferAttribute(pos,b),C=V().fromBufferAttribute(pos,c);
+    const low=A.clone().min(B).min(C),high=A.clone().max(B).max(C);
+    B.sub(A);C.sub(A);
+    if(V().crossVectors(B,C).lengthSq()<1e-16)continue;
+    const attr=road?[uv.getX(a),uv.getY(a),uv.getX(b)-uv.getX(a),uv.getY(b)-uv.getY(a),
+       uv.getX(c)-uv.getX(a),uv.getY(c)-uv.getY(a)]:[0,0,...m.pigment.value,0];
+    triangles.push({low,high,A,B,C,kind,attr});
+   }
+  }
+  function build(begin,end){
+   const start=data.length,low=V(Infinity,Infinity,Infinity),high=V(-Infinity,-Infinity,-Infinity);
+   for(let j=begin;j<end;j++){low.min(triangles[j].low);high.max(triangles[j].high)}
+   const count=end-begin;
+   data.push(...low,0,...high,count<=5?count:0);
+   if(count<=5){
+    for(let j=begin;j<end;j++){
+     const {A,B,C,kind,attr}=triangles[j];
+     data.push(...A,kind,...B,attr[0],...C,attr[1],attr[2],attr[3],attr[4],attr[5]);
+    }
+   }else{
+    const size=high.clone().sub(low);
+    const axis=size.x>=size.y&&size.x>=size.z?'x':size.y>=size.z?'y':'z';
+    const pivot=low[axis]+high[axis];
+    let mid=begin;
+    for(let j=begin;j<end;j++){
+     const item=triangles[j];
+     if(item.low[axis]+item.high[axis]<pivot){
+      triangles[j]=triangles[mid];triangles[mid++]=item;
+     }
+    }
+    if(Math.min(mid-begin,end-mid)<count*.08)mid=begin+(count>>1);
+    build(begin,mid);build(mid,end);
+   }
+   data[start+3]=data.length/4;
+   return start/4;
+  }
+  return build(0,triangles.length);
+ }
+ const roots=new T.Vector2(tree(car),tree(scenery));
+ const height=Math.ceil(data.length/4096),packed=new Float32Array(height*4096);
+ packed.set(data);
+ const texture=new T.DataTexture(packed,1024,height,T.RGBAFormat,T.FloatType);
+ texture.minFilter=texture.magFilter=T.NearestFilter;texture.needsUpdate=true;
+ return {texture,roots};
+}
+
+const reflectionGL=`
+uniform sampler2D rayTree,directionalLightMap,paddedColumns;
+uniform vec2 treeRoots;
+vec4 treeData(int at){return texelFetch(rayTree,ivec2(at&1023,at>>10),0);}
+struct CoatHit{float t;float kind;vec3 normal;vec3 color;vec2 uv;};
+vec3 safeInverse(vec3 v){return mix(vec3(-1.),vec3(1.),step(vec3(0.),v))/max(abs(v),vec3(.0000001));}
+void intersectTree(vec3 origin,vec3 dir,int root,bool chassis,inout CoatHit hit){
+ vec3 inv=safeInverse(dir);
+ int at=root,stop=int(treeData(root).w);
+ for(int visit=0;visit<768&&at<stop;visit++){
+  vec4 loBox=treeData(at),hiBox=treeData(at+1);
+  vec3 a=(loBox.xyz-origin-.0001)*inv,b=(hiBox.xyz-origin+.0001)*inv;
+  vec3 nearT=min(a,b),farT=max(a,b);
+  float entry=max(max(nearT.x,nearT.y),max(.002,nearT.z));
+  float exitT=min(min(farT.x,farT.y),min(hit.t,farT.z));
+  if(entry>exitT){at=int(loBox.w);continue;}
+  at+=2;
+  for(int j=0;j<int(hiBox.w);j++){
+   vec4 A=treeData(at),B=treeData(at+1),C=treeData(at+2);
+   at+=4;
+   vec3 h=cross(dir,C.xyz);
+   float det=dot(B.xyz,h);
+   if(abs(det)<1.e-10)continue;
+   vec3 deltaP=origin-A.xyz;
+   float u=dot(deltaP,h)/det;
+   if(u<0.||u>1.)continue;
+   vec3 k=cross(deltaP,B.xyz);
+   float v=dot(dir,k)/det;
+   if(v<0.||u+v>1.)continue;
+   float t=dot(C.xyz,k)/det;
+   if(t<.002||t>hit.t)continue;
+   vec4 attr=treeData(at-1);
+   hit.t=t;hit.kind=A.w;hit.color=attr.rgb;
+   hit.uv=vec2(B.w,C.w)+u*attr.xy+v*attr.zw;
+   vec3 n=normalize(cross(B.xyz,C.xyz))*sign(det);
+   if(chassis)n=transpose(mat3(suspensionInverse))*n;
+   else n.xz=bodyVec(n.xz);
+   hit.normal=n;
+  }
+ }
+}
+vec3 shadeHit(vec3 origin,vec3 dir,CoatHit hit){
+ if(hit.kind< -2.5)return skyRadiance(dir);
+ vec3 p=origin+dir*hit.t;
+ if(hit.kind<0.){
+  float footprint=clamp(.004+.002*hit.t,.004,.20);
+  return roadRadiance(p,-dir,hit.t,footprint,hit.kind== -1.,hit.uv,0.);
+ }
+ if(hit.kind==3.)return hit.color.b>1.?hit.color*headlights:hit.color*(.59+braking*1.12);
+ float ndl=max(0.,dot(hit.normal,sun))*(1.-deepNight);
+ vec3 lighting=environmentGain()*(vec3(.45+.28*hit.normal.y)+sunColor()*2.5*ndl);
+ vec3 bounce=lampLight(p)+fireLightAt(p,hit.normal,vec3(0.),0.);
+ vec3 color=hit.color*(lighting+bounce);
+ return mix(color,environmentGain()*mix(vec3(.74),vec3(.09),deepNight),
+            1.-exp(-.008*max(0.,hit.t-13.)));
+}
+// Integrate the illuminated field only along the segment before the
+// nearest surface. Both GI modes publish the same premultiplied atlas.
+vec3 coatMedium(vec3 p,vec3 d,float distanceToHit,vec3 background){
+ vec3 w=trackPos(p),dir=d;dir.xz=trackVec(d.xz);
+ vec3 exitT=(mix(lotLo,lotHi,step(vec3(0.),dir))-w)*safeInverse(dir);
+ float endT=min(distanceToHit,min(exitT.x,min(exitT.y,exitT.z)));
+ float through=1.,t=.018;
+ vec3 result=vec3(0.);
+ vec3 beam=albedo*sunTint()*naturalLight()*(1.-deepNight)*smokePhase(dot(d,sun));
+ for(int i=0;i<128&&t<endT&&through>.01;i++){
+  vec3 point=w+t*dir;
+  vec2 xz=point.xz-lotLo.xz;
+  ivec2 tile=clamp(ivec2(xz),ivec2(0),ivec2(99,31));
+  if(fireOn<.5&&texelFetch(paddedColumns,tile,0).r<.00004){
+   vec2 gap=(floor(xz)+step(vec2(0.),dir.xz)-xz)*safeInverse(dir).xz;
+   t+=max(.01,min(gap.x,gap.y)+.001);continue;
+  }
+  float ds=min(endT-t,clamp(.071+.029*t,.071,.48));
+  vec3 q=p+d*(t+.5*ds);
+  if(fireOn>.5&&all(greaterThan(q,fireLo))&&all(lessThan(q,fireHi))){
+   ds=min(ds,.024);q=p+d*(t+.5*ds);
+   vec4 flame=fireAt(q);
+   result+=through*ds*49.*fireEmission(flame);
+   through*=exp(-flame.b*ds*1.6);
+  }
+  vec3 wp=w+dir*(t+.5*ds);
+  t+=ds;
+  vec4 lit=readLot(trailLit,wp);
+  if(lit.a<.00004||opacityScale<=0.)continue;
+  vec3 lightPaths=readLot(directionalLightMap,wp).xyz/lit.a;
+  vec3 scatter=lit.rgb/lit.a+beam*lightPaths.x;
+  if(headlights>.5&&q.x>1.8){
+   vec2 lamp=ledPair(q)*lightPaths.yz;
+   for(int side=0;side<2;side++){
+    vec3 toward=toProjector(q,2.*float(side)-1.);
+    scatter+=albedo*ledTint*lamp[side]*smokePhase(dot(d,toward)/max(.001,length(toward)));
+   }
+  }
+  if(fireOn>.5)scatter+=.32*albedo*fireLightAt(q,vec3(0.),vec3(0.),0.);
+  // Keep the 12.5 cm reconstruction close to the paint; fade to the
+  // filtered track field as the projected footprint of a ray grows.
+  float density=lit.a;
+  if(detailMix>.5&&t<7.){
+   float fine=optical(wp).r;
+   density=mix(density,min(5.*density,fine),.91*(1.-smoothstep(2.,7.,t)));
+  }
+  float alpha=1.-transmission(opticalDensity(density)*ds);
+  result+=through*alpha*scatter;through*=1.-alpha;
+ }
+ return result+background*through;
+}
+vec3 traceCoat(vec3 p,vec3 n,vec3 dir){
+ vec3 origin=p+.004*n;
+ float floorT=dir.y<-.00001?-origin.y/dir.y:1.e5;
+ CoatHit hit=CoatHit(min(700.,floorT+.001),floorT<700.?-2.:-3.,vec3(0.,1.,0.),vec3(0.),vec2(0.));
+ intersectTree((suspensionInverse*vec4(origin,1.)).xyz,mat3(suspensionInverse)*dir,int(treeRoots.x),true,hit);
+ vec3 roadDir=dir;roadDir.xz=trackVec(dir.xz);
+ vec3 worldOrigin=trackPos(origin);worldOrigin.xz+=trackOffset;
+ intersectTree(worldOrigin,roadDir,int(treeRoots.y),false,hit);
+ return coatMedium(origin,dir,hit.t,shadeHit(origin,dir,hit));
+}
+`;
+</script>
+<script>'use strict';
 // Render in linear HDR, terminate view rays at opaque scene depth.
 const sceneRT=rt(1,1,{depthTexture:new T.DepthTexture(1,1,T.UnsignedIntType),depthBuffer:true,samples:Math.min(4,gl.getParameter(gl.MAX_SAMPLES))});
-const fogRT=rt(1,1),blurRT=rt(1,1);
-uniform('depthTex',sceneRT.depthTexture);uniform('sceneTex',sceneRT.texture);uniform('fogTex',fogRT.texture);uniform('blurTex',blurRT.texture);
+const fogRT=rt(1,1);
+uniform('depthTex',sceneRT.depthTexture);uniform('sceneTex',sceneRT.texture);uniform('fogTex',fogRT.texture);
 uniform('raysToWorld',new T.Matrix4());uniform('eye',camera.position);uniform('forward',V());uniform('stride',.065);uniform('fogSize',new T.Vector2());
 const depthGL=`
 uniform sampler2D depthTex,sceneTex,fogTex,blurTex;uniform mat4 raysToWorld;uniform vec3 eye,forward;uniform float stride;uniform vec2 fogSize;
@@ -5760,7 +6753,7 @@ void main(){
  float fireEnd=min(to,min(fmax.x,min(fmax.y,fmax.z)));
  bool flameRay=fireOn>.5&&fireStart<fireEnd;
  float t=from+.001;
- vec3 beam=albedo*sunTint()*naturalLight()*smokePhase(dot(rd,sun));
+ vec3 beam=(1.-deepNight)*albedo*sunTint()*naturalLight()*smokePhase(dot(rd,sun));
  for(int i=0;i<1024;i++){
   if(t>=to||trans<.008)break;
   if(opacityScale<.001){
@@ -5773,7 +6766,7 @@ void main(){
   if(margin<0.){
    float farStep=min(to-t,clamp(-margin,.12,.87));
    float density=farSmoke(globalEye+wd*(t+.5*farStep));
-   float aFar=1.-exp(-density*opacityScale*extinction*farStep);
+   float aFar=1.-exp(-opticalDensity(density)*opacityScale*extinction*farStep);
    color+=trans*aFar*(albedo*naturalLight()*.49+beam*.48);
    trans*=1.-aFar;
    t+=max(.001,farStep);continue;
@@ -5815,7 +6808,7 @@ void main(){
   vec4 old=readLot(trailLit,w+wd*(ds*jitter));
   float support=old.a;
   if(support<.00002){t+=ds;continue;}
-  vec2 directLight=readLot(directionalLightMap,w+wd*(ds*jitter)).rg/support;
+  vec3 directLight=readLot(directionalLightMap,w+wd*(ds*jitter)).rgb/support;
   // Sample the track identically on both sides of the fine solver.
   // Its bounds only cull work. No volume mask may attenuate old smoke.
   if(detailMix<=.5)old*=1.-cleanGasAt(p);
@@ -5828,18 +6821,27 @@ void main(){
    // the optical depth already included in the coarse light integral.
    if(stride<.03&&dense>.008&&localRate>=8.){
     vec3 wp=w+wd*(ds*jitter);
-    float ray=resolvedSoot(wp+sunTrack*.082)*.15+resolvedSoot(wp+sunTrack*.265)*.21;
-    float reference=.36*readLot(trail,wp+sunTrack*.18).a;
-    float tauChange=clamp((ray-reference)*opacityScale*extinction,-.7,1.35);
+    float ray=opticalDensity(resolvedSoot(wp+sunTrack*.06))*.12+
+              opticalDensity(resolvedSoot(wp+sunTrack*.24))*.24;
+    float reference=.36*opticalDensity(readLot(trail,wp+sunTrack*.18).a);
+    float tauChange=clamp((ray-reference)*opacityScale*extinction,-1.,2.);
     directLight.x=min(1.,directLight.x*mix(1.,exp(-tauChange),smoothstep(.008,.04,dense)));
    }
   }
-  old.rgb+=old.a*beam*directLight.x;
-  if(directLight.y>.00001){
-   vec3 toLamp=vec3(2.31,.565,sign(p.z)*.54)-p;
-   float mu=dot(rd,toLamp)/max(.001,length(toLamp));
-   old.rgb+=old.a*vec3(.78,.89,1.)*directLight.y*albedo*smokePhase(mu);
+  vec3 lampBeam=vec3(0.);
+  if(headlights>.5&&p.x>1.8){
+   vec2 lightPair=ledPair(p)*directLight.yz;
+   for(int side=0;side<2;side++){
+    if(lightPair[side]<=.00001)continue;
+    vec3 toLamp=toProjector(p,float(side)*2.-1.);
+    float mu=dot(rd,toLamp)/max(.001,length(toLamp));
+    lampBeam+=ledTint*lightPair[side]*albedo*smokePhase(mu);
+   }
   }
+  // Keep the track's diffuse light and attenuated lamp paths available
+  // even where the fine density completely replaces the coarse density.
+  vec3 worldFill=old.rgb/max(.000001,old.a);
+  old.rgb+=old.a*(beam*directLight.x+lampBeam);
   // Soften the open top in the image only. Soot leaves via transport.
   old*=1.-smoothstep(lotHi.y-.45,lotHi.y,p.y);
   float rho=0.;
@@ -5856,10 +6858,13 @@ void main(){
     vec4 L=sample3(light,p);
     vec3 weights=L.yzw/max(L.r,.00001);
     float vis=castCar>.5?visibility(p,.0031):1.;
-    float direct=weights.x*vis;
-    float ambient=weights.z;
-    vec3 incident=indirectSmoke(p.y,clamp(weights.x,0.,1.),ambient,ambient,vis)+beam*direct;
-    incident+=lampLight(p)+mix(.085,1.,twilight)*vec3(.48,.011,.002)*weights.y;
+    // Both light paths traverse the same nearby soot. Use the darker
+    // estimate instead of counting the shared path twice.
+    float direct=min(weights.x*vis,directLight.x);
+    float ambient=clamp(weights.z,0.,1.);
+    vec3 fineFill=indirectSmoke(p.y,clamp(weights.x,0.,1.),ambient,ambient,vis);
+    vec3 incident=mix(worldFill,fineFill,.26)+beam*direct+lampBeam;
+    incident+=mix(.085,1.,twilight)*vec3(.48,.011,.002)*weights.y;
     scatter=rho*incident;
    }
   }
@@ -5872,7 +6877,8 @@ void main(){
   if(mass>.0002){
    if(fireOn>.5)scatter+=mass*.32*albedo*fireLightAt(p,vec3(0.),vec3(0.),0.);
    if(inspectGrid>.5)scatter=vec3(1.5)*rho+left*cellColour(rateAt(w+wd*(ds*jitter)));
-   float alpha=1.-exp(-mass*ds*opacityScale*mix(extinction,1.0,showFlow));
+   float opticalMass=inspectGrid>.5?mass:mix(opticalDensity(mass),mass,showFlow);
+   float alpha=1.-exp(-opticalMass*ds*opacityScale*mix(extinction,1.0,showFlow));
    color+=trans*alpha*scatter/mass;trans*=1.-alpha;
   }
   t+=ds;
@@ -5881,22 +6887,123 @@ void main(){
 }`);
 </script>
 <script>'use strict';
-const bloom=pass(depthGL+`
-uniform float fireOn;
+// Linear half-float light, before tone mapping. Keep reconstruction
+// separate from the downsampled levels to avoid sampling the active FBO.
+const bloomLevels=Array.from({length:6},()=>rt(1,1));
+const bloomUps=bloomLevels.slice(1).map(()=>rt(1,1));
+uniform('bloomSource',null);
+uniform('bloomDetail',null);
+uniform('bloomMix',0);
+uniform('bloomGain',.26);
+uniform('bloomLite',false);
+uniform('blurTex',null);
+const bloomWeights=new Float32Array(bloomUps.length);
+let bloomRadius=1;
+
+function setBloomRadius(radius){
+ bloomRadius=radius;
+ // Shift the distribution along the pyramid, keeping its total weight
+ // at one. Wider halos never require wider gaps between texture taps.
+ const centre=Math.log2(Math.max(.12,sceneRT.height*radius/300));
+ let sum=0;
+ for(let i=bloomLevels.length-1;i>=0;i--){
+  const weight=Math.exp(-.5*((i-centre)/1.04)**2);
+  if(i<bloomUps.length)bloomWeights[i]=sum/(weight+sum);
+  sum+=weight;
+ }
+}
+function resizeBloom(w,h){
+ for(let i=0;i<bloomLevels.length;i++){
+  w=Math.max(1,Math.ceil(w/2));h=Math.max(1,Math.ceil(h/2));
+  bloomLevels[i].setSize(w,h);
+  if(i<bloomUps.length)bloomUps[i].setSize(w,h);
+ }
+ setBloomRadius(bloomRadius);
+}
+
+// Evaluate the knee per source pixel, before averaging. A narrow LED
+// survives reduction even if the neighbouring pixels are almost black.
+const extractBloom=pass(depthGL+`
+uniform bool bloomLite;
+vec3 highlight(vec2 uv){
+ vec3 hdr=texture2D(sceneTex,uv).rgb;
+ if(!bloomLite){
+  vec4 fog=texture2D(fogTex,uv);
+  hdr=hdr*clamp(1.-fog.a,0.,1.)+fog.rgb;
+ }
+ hdr=max(hdr,vec3(0.));
+ float peak=max(hdr.r,max(hdr.g,hdr.b));
+ float knee=clamp(peak-.72,0.,.72);
+ float energy=max(peak-1.08,knee*knee/1.44);
+ return hdr*(min(energy,32.)/max(peak,.0001));
+}
 void main(){
- vec3 b=vec3(0.);vec2 px=1./vec2(textureSize(sceneTex,0));
- for(int i=0;i<24;i++){
- float a=float(i)*2.4;vec2 off=vec2(cos(a),sin(a))*float(i)*1.28*px;
- vec3 hdr=texture2D(sceneTex,uv0+off).rgb;
- if(fireOn>.5){
-  vec4 gas=texture2D(fogTex,uv0+off);
-  hdr+=max(gas.rgb-vec3(1.05),vec3(0.));
- }
- b+=max(hdr-1.08,vec3(0.));
- }
- gl_FragColor=vec4(b/24.,1.);
+ vec2 p=.5/vec2(textureSize(sceneTex,0));
+ vec3 light=highlight(uv0-p)+highlight(uv0+p)
+           +highlight(uv0+vec2(p.x,-p.y))+highlight(uv0+vec2(-p.x,p.y));
+ gl_FragColor=vec4(.25*light,1.);
 }`);
-const compose=pass(depthGL+`
+
+// Normalized overlapping neighbourhoods. The four inner samples carry
+// half the energy and the wider nine suppress aliasing on moving lamps.
+const reduceBloom=pass(`
+uniform sampler2D bloomSource;
+vec3 tap(vec2 p){return texture2D(bloomSource,uv0+p).rgb;}
+vec3 corners(vec2 p){return tap(p)+tap(-p)+tap(vec2(p.x,-p.y))+tap(vec2(-p.x,p.y));}
+void main(){
+ vec2 p=1./vec2(textureSize(bloomSource,0));
+ vec2 x=vec2(2.*p.x,0.),y=vec2(0.,2.*p.y);
+ vec3 v=.125*(tap(vec2(0.))+corners(p))+.03125*corners(2.*p);
+ v+=.0625*(tap(x)+tap(-x)+tap(y)+tap(-y));
+ gl_FragColor=vec4(v,1.);
+}`);
+
+const expandBloom=pass(`
+uniform sampler2D bloomSource,bloomDetail;
+uniform float bloomMix;
+void main(){
+ vec2 p=1./vec2(textureSize(bloomSource,0));
+ vec3 low=vec3(0.);
+ for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
+  float weight=float((2-abs(x))*(2-abs(y)))/16.;
+  low+=weight*texture2D(bloomSource,uv0+vec2(x,y)*p).rgb;
+ }
+ gl_FragColor=vec4(mix(texture2D(bloomDetail,uv0).rgb,low,bloomMix),1.);
+}`);
+
+function renderBloom(){
+ if(U.bloomGain.value===0){U.blurTex.value=null;return}
+ U.bloomLite.value=liteMode;
+ extractBloom(bloomLevels[0]);
+ let last=0;
+ while(last<bloomUps.length&&bloomWeights[last]>.001){
+  U.bloomSource.value=bloomLevels[last].texture;
+  reduceBloom(bloomLevels[++last]);
+ }
+ let source=bloomLevels[last];
+ for(let i=last-1;i>=0;i--){
+  U.bloomSource.value=source.texture;
+  U.bloomDetail.value=bloomLevels[i].texture;
+  U.bloomMix.value=bloomWeights[i];
+  expandBloom(bloomUps[i]);source=bloomUps[i];
+ }
+ U.blurTex.value=source.texture;
+}
+
+// A final bilinear tent softens the transition from half resolution.
+const bloomGL=`
+uniform float bloomGain;
+vec3 halo(vec2 uv){
+ if(bloomGain<=0.)return vec3(0.);
+ vec2 d=.5/vec2(textureSize(blurTex,0));
+ vec2 r=vec2(d.x,-d.y);
+ return (.25*bloomGain)*(texture2D(blurTex,uv+d).rgb+texture2D(blurTex,uv-d).rgb+
+                         texture2D(blurTex,uv+r).rgb+texture2D(blurTex,uv-r).rgb);
+}
+`;
+</script>
+<script>'use strict';
+const compose=pass(depthGL+bloomGL+`
 vec3 film(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
 void main(){
  vec3 bg=texture2D(sceneTex,uv0).rgb;
@@ -5909,13 +7016,78 @@ void main(){
  cloud+=texture2D(fogTex,uv)*weight;total+=weight;
  }
  cloud/=total;
- vec3 col=bg*(1.-cloud.a)+cloud.rgb+texture2D(blurTex,uv0).rgb*.27*(1.-cloud.a*.74);
+ vec3 col=bg*(1.-cloud.a)+cloud.rgb+halo(uv0);
  vec2 p=uv0-.5;
  col*=1.04-1.11*dot(p,p);col=film(col);
  col=pow(col,vec3(.4545));
  col+=.012*(fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5);
  gl_FragColor=vec4(col,1.);
 }`);
+
+// Edge search in display space, after HDR compression, smoke and bloom.
+// The brightest channel keeps saturated brake lights visible to the filter.
+const edgeFrame=rt(1,1,{type:T.UnsignedByteType});
+uniform('edgeImage',edgeFrame.texture);
+uniform('edgeStrength',1);
+const smoothEdges=pass(`
+uniform sampler2D edgeImage;
+uniform float edgeStrength;
+float contrastValue(vec3 c){
+ return mix(dot(c,vec3(.299,.587,.114)),max(c.r,max(c.g,c.b)),.38);
+}
+float valueAt(vec2 uv){return contrastValue(texture2D(edgeImage,uv).rgb);}
+void main(){
+ vec2 px=1./vec2(textureSize(edgeImage,0));
+ vec2 dx=vec2(px.x,0.),dy=vec2(0.,px.y);
+ vec3 original=texture2D(edgeImage,uv0).rgb;
+ float c=contrastValue(original);
+ float l=valueAt(uv0-dx),r=valueAt(uv0+dx),u=valueAt(uv0+dy),d=valueAt(uv0-dy);
+ float hi=max(c,max(max(l,r),max(u,d)));
+ float lo=min(c,min(min(l,r),min(u,d)));
+ float span=hi-lo;
+ if(span<max(.035,.10*hi)){gl_FragColor=vec4(original,1.);return;}
+ float ul=valueAt(uv0+dy-dx),ur=valueAt(uv0+dy+dx);
+ float dl=valueAt(uv0-dy-dx),dr=valueAt(uv0-dy+dx);
+ float h=abs(ul+dl-2.*l)+2.*abs(u+d-2.*c)+abs(ur+dr-2.*r);
+ float v=abs(ul+ur-2.*u)+2.*abs(l+r-2.*c)+abs(dl+dr-2.*d);
+ bool horizontal=h>=v;
+ vec2 tangent=horizontal?dx:dy,normal=horizontal?dy:dx;
+ float a=horizontal?u:r,b=horizontal?d:l;
+ if(abs(b-c)>abs(a-c)){normal=-normal;a=b;}
+ // Locate both ends of a stair step along the high-contrast boundary.
+ float mid=.5*(c+a),threshold=.25*abs(a-c);
+ vec2 origin=uv0+.5*normal;
+ float left=1.,right=1.,dlum=0.,drum=0.;
+ bool foundL=false,foundR=false;
+ for(int i=0;i<9;i++){
+  float stride=i<4?1.:i<7?2.:4.;
+  if(!foundL){
+   dlum=valueAt(origin-left*tangent)-mid;
+   foundL=abs(dlum)>=threshold;
+   if(!foundL)left+=stride;
+  }
+  if(!foundR){
+   drum=valueAt(origin+right*tangent)-mid;
+   foundR=abs(drum)>=threshold;
+   if(!foundR)right+=stride;
+  }
+  if(foundL&&foundR)break;
+ }
+ // Only move pixels on the side that overshoots the reconstructed edge.
+ float endpoint=left<right?dlum:drum;
+ float offset=(endpoint*(c-mid)<0.)?.5-min(left,right)/(left+right):0.;
+ float avg=(2.*(l+r+u+d)+ul+ur+dl+dr)/12.;
+ float detail=smoothstep(.04,1.,abs(avg-c)/span);
+ offset=max(offset,.38*detail*detail);
+ vec3 color=texture2D(edgeImage,uv0+normal*(offset*edgeStrength)).rgb;
+ gl_FragColor=vec4(color,1.);
+}`);
+function presentFrame(composite){
+ if(U.edgeStrength.value===0){composite(null);return}
+ edgeFrame.setSize(sceneRT.width,sceneRT.height);
+ composite(edgeFrame);
+ smoothEdges(null);
+}
 </script>
 <script>'use strict';
 let paused=false,sunDirty=true,dirty=true,quality=2,autoLevel=2,gas=.88;
@@ -5946,7 +7118,7 @@ function resize(){
  let W=renderer.domElement.width,H=renderer.domElement.height;
  sceneRT.setSize(W,H);
  let k=profiled?tiers[budgetLevel][5]:[1,.47,.61,1][quality];
- fogRT.setSize(Math.ceil(W*k),Math.ceil(H*k));blurRT.setSize(Math.ceil(W/6),Math.ceil(H/6));
+ fogRT.setSize(Math.ceil(W*k),Math.ceil(H*k));resizeBloom(W,H);
  U.fogSize.value.set(fogRT.width,fogRT.height);U.stride.value=[1,.053,.033,.018][quality];
  camera.aspect=w/h;camera.fov=2/ rad*Math.atan(Math.tan(16*rad)*Math.max(1,1.67/camera.aspect));camera.updateProjectionMatrix();dirty=true
 }
@@ -5989,12 +7161,17 @@ function draw(){
  skyDome.position.copy(camera.position);
  camera.lookAt(aimed);camera.updateMatrixWorld();carAudio.publish();
  camera.getWorldDirection(U.forward.value);U.raysToWorld.value.copy(camera.matrixWorld).setPosition(0,0,0).multiply(camera.projectionMatrixInverse);
+ U.giActive.value=+(giEnabled&&!liteMode);
+ prepareReflections();
  if(liteMode){
-  renderer.setRenderTarget(sceneRT);renderer.render(world,camera);liteCompose(null);dirty=false;return;
+  renderer.setRenderTarget(sceneRT);renderer.render(world,camera);renderBloom();presentFrame(liteCompose);dirty=false;return;
  }
- relight(lotLighting);illuminate(light);U.light.value=light.texture;
+ U.trailLit.value=lotLighting.texture;
+ relight(lotLighting);
+ if(giEnabled)solveIndirect();
+ illuminate(light);U.light.value=light.texture;
  renderer.setRenderTarget(sceneRT);renderer.render(world,camera);
- raymarch(fogRT);bloom(blurRT);compose(null);dirty=false
+ raymarch(fogRT);renderBloom();presentFrame(compose);dirty=false
 }
 </script>
 <script>'use strict';
@@ -6045,6 +7222,7 @@ function createCarSynth(rate){
    queue[i%queue.length]+=amplitude*(1-f);
    queue[(i+1)%queue.length]+=amplitude*f;
   };
+  read.clear=()=>queue.fill(0);
   return read;
  }
  // Round trip in a lossy tube. At the open end a compression returns
@@ -6060,40 +7238,69 @@ function createCarSynth(rate){
   };
  }
  const attack=pole(2150),tail=decay(.0045);
- function manifold(length,hz){
+ function manifold(length){
   const collector=tube(.42*length,508,2930,-.38);
-  const mid=tube(1.52*length,436,1410,-.57);
-  const muffler=tube(.61*length,393,980,.34);
-  const body=mode(hz,69),rasp=mode(hz*3.4,213),dc=lowpass(32);
-  const outlet=lowpass(1800),rush=lowpass(2250);
+  const rush=lowpass(2250);
   let valve=0,pressure=0,flow=0;
   return (fire,burst,air,speed,load)=>{
    valve+=fire-valve*(.9+.9*speed)/(rate*.00165);
    pressure+=attack*(valve-pressure);
    flow=flow*tail+Math.max(fire,0.);
    const gas=pressure+rush(air)*flow*(.23+.38*load)+burst;
-   const join=gas-.44*collector(gas);
-   const reflected=mid(join);
-   const out=join-.66*reflected+.36*muffler(join+.43*reflected);
-   const ac=out-dc(out);
-   const bass=body(ac),edge=rasp(ac);
-   return outlet(.49*ac+1.12*bass+.29*edge)+(.045+.12*load)*ac;
+   return gas-.44*collector(gas);
   };
  }
- const left=manifold(1.047,106),right=manifold(.971,128);
- // Firing order 1-8-4-3-6-5-7-2. Each runner has its own travel time
- // and two principal returns between the valve and collector.
- const order=[0,7,3,2,5,4,6,1],lengths=[.79,.65,.58,.47,.51,.73,.68,.86];
- const strength=[1,.92,1.06,.96,.94,1.03,.96,1.01];
+ // One-way propagation, length in metres. Keep all junctions warm so
+ // switching pipes leaves valve timing and the acoustic tails continuous.
+ function travel(length){
+  const line=new Float32Array(Math.round(rate*length/436));let i=0;
+  return x=>{
+   const y=line[i];line[i]=x;
+   if(++i===line.length)i=0;
+   return y;
+  };
+ }
+ function tailpipe(length,hz){
+  const mid=tube(1.52*length,436,1960,-.57);
+  const muffler=tube(.61*length,393,980,.34);
+  const body=mode(hz,69),rasp=mode(hz*3.4,213),dc=lowpass(32);
+  const outlet=lowpass(1580),bare=lowpass(4750),throat=lowpass(680);
+  const path=travel(1.52*length);
+  return (input,load,xMix,bypass)=>{
+   const join=path(input);
+   const reflected=mid(join);
+   const chamber=muffler(join+.43*reflected);
+   const out=join-(.66+.19*bypass)*reflected+.36*(1-bypass)*chamber;
+   const ac=out-dc(out);
+   const bass=body(ac),edge=rasp(ac);
+   const damped=outlet((.49-.15*xMix)*ac+(1.12-.52*xMix)*bass+(.29+.42*xMix)*edge);
+   const open=bare(.69*ac+.52*bass+.38*edge);
+   const hiss=ac-throat(ac);
+   return damped+(open-damped)*bypass+(.045+.12*load)*ac+(.32*xMix+.29*bypass)*hiss;
+  };
+ }
+ const left=manifold(1.047),right=manifold(.971);
+ const tailL=tailpipe(1.047,106),tailR=tailpipe(.971,128);
+ const hPass=lowpass(210),hCross=travel(.58),hReturn=tube(.58,436,640,.31);
+ const xCross=travel(.19),xReturn=tube(.97,436,2100,-.32);
+ // A single turbine joins both EJ-style branches upstream of the rear Y.
+ const turbine=lowpass(1320),downpipe=tube(1.13,448,960,-.46);
+ const rumble=mode(85,62),scroll=mode(172,105),compressor=lowpass(4100);
+ const singlePipe=tailpipe(1.165,104),sixth=mode(358,175);
+ const dump=lowpass(6300),dumpBody=mode(1360,420);
+ const vent=lowpass(1260),spoolRate=pole(6);
+ let spool=0,whistle=0;
+ const fade=1-decay(.018);
+ let xMix=0,bypass=0;
  const ports=[arrivals(),arrivals()],inlet=arrivals();
  const intakeTube=tube(.57,348,1520,-.48),intake=mode(254,124);
- const crossover=lowpass(185),block=mode(146,93),head=mode(725,320);
+ const block=mode(146,93),head=mode(725,320);
  let crank=0,cylinder=0,cycle=1,rpm=900,load=0,throttle=0,drive=0,breathing=0;
  const box=mode(123,76),metal=mode(2100,760);
  const idleWander=lowpass(5),breath=lowpass(1150),road=lowpass(340);
  // Several shots may ring out together. The leading crack, falling
  // pressure thump and scattered returns have separate time scales.
- const shots=Array.from({length:5},()=>({age:1}));
+ const shots=Array.from({length:8},()=>({age:2,end:0}));
  let voice=0;
  const blastShade=lowpass(920),impactTail=decay(.018);
  function trigger(s){
@@ -6109,6 +7316,18 @@ function createCarSynth(rate){
   v.split=(a+b>1)?.003+.0014*variation():0;
   v.gain=power*(.72+.35*power+.09*(a+b));
   v.echo=.042+.013*variation();
+  v.als=s.shotKind==='als';
+  v.end=.17;
+  if(v.als){
+   v.gain=Math.min(1.65,s.shotStrength)*(.99+.12*variation());
+   v.width=.0023+.0017*power+.00048*variation();
+   v.returnTime=.006+.0025*variation();
+   v.split=.0018+.0012*variation();
+   v.ground=s.returns?.ground??.00036;
+   v.echo=s.returns?.wall??.095;
+   v.reflection=s.returns?.gain??.16;
+   v.end=Math.max(.17,v.echo+.115);
+  }
  }
  // Short compression followed by rarefaction. Zero integral, no
  // pitched oscillator. Reflections replay the pulse at lower bandwidth.
@@ -6140,18 +7359,25 @@ function createCarSynth(rate){
  let level=0,pan=0,rear=.5,pace=0;
  const shadeL=lowpass(1250),shadeR=lowpass(1250);
  function update(s){
+  if(!last||last.engine.order.length!==s.engine.order.length){
+   xMix=Number(s.pipe==='x');bypass=Number(s.pipe==='straight');
+   cylinder=0;crank=0;spool=0;breathing=0;
+   ports[0].clear();ports[1].clear();inlet.clear();
+  }
   if(last&&!s.reset){
    if(s.gear&&s.gear!==last.gear)impact=.24+.36*s.pace;
    if(s.shot>last.shot){
     trigger(s);
    }
   }
-  if(s.reset){for(const v of shots)v.age=1;impact=0;rpm=s.rpm;load=s.load;throttle=s.gas}
+  if(s.reset){for(const v of shots)v.end=0;impact=0;rpm=s.rpm;load=s.load;throttle=s.gas}
   last=s;
  }
  function render(l,r){
   const s=last;
   if(!s){l.fill(0);r.fill(0);return}
+  const {order,banks,runners,strength,idle,cut:limit,turbo,single}=s.engine;
+  const targetX=Number(s.pipe==='x'),targetBare=Number(s.pipe==='straight');
   for(let k=0;k<4;k++)tyres[k].tune(s.slip[k],s.doppler);
   for(let i=0;i<l.length;i++){
    rpm+=revLag*(s.rpm-rpm);
@@ -6162,14 +7388,14 @@ function createCarSynth(rate){
    pan+=mixLag*(s.pan-pan);
    level+=mixLag*(s.level-level);
    rear+=mixLag*(s.rear-rear);
-   const n=noise(),m=noise(),speed=clamp((rpm-900)/6300);
+   const n=noise(),m=noise(),speed=clamp((rpm-idle)/(limit-idle));
    const wobble=idleWander(n);
-   const step=rpm*s.doppler*cycle*(1+wobble*(1.45-1.27*speed))/(15*rate);
+   const step=rpm*s.doppler*cycle*(1+wobble*(1.45-1.27*speed))*order.length/(120*rate);
    crank+=step;
    let strike=0;
    if(crank>=1){
     crank-=1;
-    const id=order[cylinder],port=ports[id&1];
+    const id=order[cylinder],port=ports[banks[id]];
     const unloaded=1-clamp(Math.abs(drive)*2);
     const irregular=(1-speed)*(.19+.11*unloaded)+.046;
     const combustion=1+noise()*irregular;
@@ -6177,39 +7403,81 @@ function createCarSynth(rate){
     const cut=noise()<2*s.cut-1;
     const power=.19+.63*load+.26*Math.max(0,drive)+.09*speed;
     strike=strength[id]*power*combustion*(cut?.07:1);
-    const transit=lengths[id]/(458+79*load+36*speed);
+    const transit=runners[id]/(458+79*load+36*speed);
     const turn=15/Math.max(700,rpm*s.doppler);
-    // The far bank reaches the outlet through a longer crossover.
-    // Equal arrival times would reinforce a single firing tone in mono.
-    const crossoverTime=(id&1)*.97/(399+68*load);
-    const open=1.46*turn+transit+crossoverTime-crank/(step*rate);
-    port.put(open,strike);
-    port.put(open+2*transit,-.38*strike);
-    port.put(open+4*transit,.16*strike);
-    port.put(open+.63*turn,-.28*strike);
+    const open=1.46*turn+transit-crank/(step*rate);
+    // At low rpm the longer pipe also loses more of the sharp attack.
+    // Never change the crank intervals to create a loping exhaust.
+    const pulseEnergy=turbo?strike*1.48/(1+.38*runners[id]):strike;
+    port.put(open,pulseEnergy);
+    port.put(open+2*transit,-.38*pulseEnergy);
+    port.put(open+4*transit,.16*pulseEnergy);
+    port.put(open+.63*turn,-.28*pulseEnergy);
     inlet.put(3.88*turn,.26+.74*throttle);
     inlet.put(4.52*turn,-.62*throttle);
-    cylinder=(cylinder+1)&7;
+    cylinder=(cylinder+1)%order.length;
    }
    const grit=blastShade(n);
    let bangL=0,bangR=0;
    for(const v of shots){
-    if(v.age>.17)continue;
+    if(v.age>=v.end)continue;
     const t=v.age;v.age+=s.doppler/rate;
     const w=v.width;
     const direct=1.5*pulse(t,w)-.64*pulse(t-v.returnTime,w*.74);
     const second=v.split?.57*pulse(t-v.split,w*.83):0;
     const snap=.52*n*Math.exp(-t*1150);
     const gas=.63*grit*Math.exp(-t*48);
-    const hit=v.gain*(direct+second+snap+gas);
-    const echo=v.gain*(.29*pulse(t-v.echo,1.48*w)-.13*pulse(t-v.echo*1.67,1.9*w));
+    let hit=v.gain*(direct+second+snap+gas);
+    let echo=v.gain*(.29*pulse(t-v.echo,1.48*w)-.13*pulse(t-v.echo*1.67,1.9*w));
+    if(v.als){
+     const shock=pulse(t,.00034)-.65*pulse(t-v.split,.00051);
+     const body=pulse(t-.0016,w*1.88);
+     const asphalt=pulse(t-v.ground,w*.8);
+     const rip=(n*.81+grit*.95)*Math.exp(-t*139);
+     hit+=v.gain*(shock+.96*body+.32*asphalt+ rip);
+     const u=t-v.echo;
+     echo=u<0?0:v.gain*v.reflection*(1.31*pulse(u,w*1.32)
+       -.68*pulse(u-.014,w*1.82)+grit*Math.exp(-u*37));
+    }
     bangL+=v.left*hit+v.right*echo;
     bangR+=v.right*hit+v.left*echo;
    }
    const bang=s.bang??1;
-   const eL=left(ports[0](),.28*bangL*bang,n,speed,load)+.65*bangL*bang;
-   const eR=right(ports[1](),.28*bangR*bang,m,speed,load)+.65*bangR*bang;
-   const balance=crossover(eL-eR)*.11;
+   const a=left(ports[0](),.28*bangL*bang,n,speed,load);
+   const b=single?0:right(ports[1](),.28*bangR*bang,m,speed,load);
+   let pipeL,pipeR,turboAir=0;
+   if(turbo){
+    spool+=spoolRate*((s.spool??s.boost??0)-spool);
+    const stream=turbine(a+b);
+    const merged=stream-.49*downpipe(stream);
+    const split=.61*merged+.39*rumble(merged)+.19*scroll(merged);
+    pipeL=pipeR=split;
+    if(single)pipeL=.56*merged+.21*sixth(merged)+.14*(a-stream);
+    whistle+=(680+2420*spool+320*speed)/rate;
+    if(whistle>=1)whistle--;
+    const hiss=compressor(m),release=Math.max(0,spool-throttle);
+    turboAir=.013*spool*spool*Math.sin(tau*whistle)+
+     (.074*spool+.54*release)*(hiss-vent(hiss));
+    if(single){
+     const venting=s.als?.14:1;
+     turboAir=.027*spool*spool*Math.sin(tau*whistle)+
+      (.11*spool+.43*release*venting)*(dump(m)-hiss+.82*dumpBody(hiss));
+    }
+   }else{
+   xMix+=fade*(targetX-xMix);bypass+=fade*(targetBare-bypass);
+   // H: narrow balance tube driven by the bank pressure difference.
+   const diff=hPass(a-b);
+   const h=(1-xMix-bypass)*(.13*hCross(diff)+.055*hReturn(diff));
+   // X: both outlets draw from a shared throat. A partial negative
+   // return suppresses long waves relative to the higher harmonics.
+   const shared=xCross(.5*(a+b));
+   const junction=xMix*(.80*shared-.21*xReturn(shared));
+   const direct=1-.80*xMix;
+   pipeL=direct*a+junction-h;pipeR=direct*b+junction+h;
+   }
+   const mono=single?singlePipe(pipeL,load,0,1):0;
+   const eL=(single?mono:tailL(pipeL,load,xMix,bypass))+.65*bangL*bang;
+   const eR=(single?.86*mono:tailR(pipeR,load,xMix,bypass))+.65*bangR*bang;
    const air=breath(m);
    breathing+=inlet()-(1+speed)*breathing/(rate*.0018);
    const suction=breathing*(.41+.38*air)+.22*air*throttle;
@@ -6218,12 +7486,12 @@ function createCarSynth(rate){
    impact*=impactTail;
    const mechanical=block(strike)*2.1+head(strike)*.52+metal(n)*(.009+.029*speed);
    const roll=road(n)*pace*.38;
-   const common=(induction+mechanical)*(1.17-.78*rear)+shift+roll;
+   const common=(induction+mechanical+turboAir)*(1.17-.78*rear)+shift+roll;
    const exhaust=(.8+.51*rear)/(1+.19*speed);
    const fl=tyres[0](s.slip[0]),fr=tyres[1](s.slip[1]);
    const rl=tyres[2](s.slip[2]),rr=tyres[3](s.slip[3]);
-   const x=common+exhaust*(eL+.42*eR-balance)+.69*(fl+rl)+.36*(fr+rr);
-   const y=common+exhaust*(eR+.42*eL+balance)+.69*(fr+rr)+.36*(fl+rl);
+   const x=common+exhaust*(eL+.42*eR)+.69*(fl+rl)+.36*(fr+rr);
+   const y=common+exhaust*(eR+.42*eL)+.69*(fr+rr)+.36*(fl+rl);
    const xl=x+s.far*(shadeL(x)-x),yr=y+s.far*(shadeR(y)-y);
    // Bounded even when a gear change, tyre lock and afterfire coincide.
    l[i]=Math.tanh(1.48*xl)*level*(1-Math.max(0,pan));
@@ -6234,6 +7502,29 @@ function createCarSynth(rate){
 }
 </script>
 <script>'use strict';
+function soundSource(){
+ const {order,banks,strength,idle,cut,turbo,single}=motor;
+ return {engine:{order,banks,runners:activeRunners(),strength,idle,cut,turbo,single},pipe:single?'single':turbo?boxerHeader:exhaustLayout};
+}
+// Image sources in the road and nearest track barrier. Delays are
+// relative to the direct report, which is already camera attenuated.
+function reportPaths(d,x,y,z){
+ const dz=z+.704,dx=x+2.442;
+ const direct=Math.hypot(dx,y-.197,dz),ground=Math.hypot(dx,y+.197,dz);
+ const c=Math.cos(d.yaw),s=Math.sin(d.yaw);
+ const sourceZ=d.z+2.442*s-.704*c;
+ const wall=circuit.centreZ+Math.sign(sourceZ-circuit.centreZ||1)*circuit.depth*.5;
+ const mirror=Math.hypot(dx*c+dz*s,y-.197,d.z-x*s+z*c+sourceZ-2*wall);
+ return {ground:(ground-direct)/343,wall:Math.max(.001,(mirror-direct)/343),
+  gain:.43*Math.sqrt((direct+2)/(mirror+2))};
+}
+// Fixed rear listener and fixed load. Never change throttle, clocks or
+// exhaust events in the live vehicle for an audio comparison.
+function referenceSound(rpm,reset){
+ const gas=rpm<=motor.idle?0:.62;
+ return {...soundSource(),rpm,gas,load:gas||.08,drive:gas,boost:motor.turbo?gas*smooth((rpm-1550)/1950):0,cut:0,gear:0,reset,
+  shot:0,pace:0,pan:0,doppler:1,rear:1,far:0,level:.78,slip:[0,0,0,0]};
+}
 function carSoundState(d,cam,stationary,reset){
  const {x,y,z}=cam.position,axis=cam.matrixWorld.elements;
  const distance=Math.max(1,Math.hypot(x,y-.55,z));
@@ -6243,8 +7534,10 @@ function carSoundState(d,cam,stationary,reset){
  const pan=-(x*axis[0]+(y-.55)*axis[1]+z*axis[2])/distance;
  const far=sat((distance-8)/55);
  const p=d.powertrain;
- return {rpm:revs(d),gas:d.throttle,load:p.audioLoad??p.load,cut:p.cutFraction??Number(p.cut),
-  drive:clamp((p.delivered??p.clutchTorque)/350,-1,1),gear:p.gear,reset,
+ return {...soundSource(),rpm:revs(d),gas:d.throttle,load:p.audioLoad??p.load,cut:p.cutFraction??Number(p.cut),
+  drive:clamp((p.delivered??p.clutchTorque)/motor.peakTorque,-1,1),boost:p.boost,gear:p.gear,reset,
+  spool:motor.single?p.spool:undefined,als:p.als>0,shotKind:p.exhaust.kind,
+  returns:motor.single&&p.exhaust.age<.15?reportPaths(d,x,y,z):null,
   bang:exhaustTuning.bang,shotPorts:p.exhaust.ports,shot:p.exhaust.serial,shotSide:p.exhaust.side,shotStrength:p.exhaust.strength,
   pace:sat(Math.hypot(d.v,d.side)/28),pan:clamp(pan,-.85,.85),
   doppler:343/(343-clamp(radial,-60,60)),rear:sat(.5-.5*x/distance),
@@ -6257,7 +7550,8 @@ function carSoundState(d,cam,stationary,reset){
 
 const carAudio=(()=>{
  let ctx,output,source,send,loading,fadeTimer;
- let muted=false,reset=true,volume=.58;
+ let muted=false,reset=true,volume=.58,listening=false;
+ const audition=$('audition'),rpmSelect=$('listenRPM');
  const button=$('sound'),slider=$('carVolume');
  try{
   const saved=JSON.parse(localStorage.getItem('burnout.audio'));
@@ -6277,15 +7571,15 @@ const carAudio=(()=>{
   try{localStorage.setItem('burnout.audio',JSON.stringify({volume,muted}))}catch{}
  }
  function publish(){
-  if(!send||muted||paused||document.hidden||volume===0)return;
+  if(!send||muted||(paused&&!listening)||document.hidden||volume===0)return;
   const stationary=!lookBack&&(!!fixedCam||overview||!!(passage&&passCamera));
-  send(carSoundState(driver,camera,stationary,reset));
+  send(listening?referenceSound(+rpmSelect.value,reset):carSoundState(driver,camera,stationary,reset));
   reset=false;
  }
  function mix(){
   if(!ctx)return;
   clearTimeout(fadeTimer);
-  const active=!muted&&volume>0&&!paused&&!document.hidden;
+  const active=!muted&&volume>0&&(!paused||listening)&&!document.hidden;
   if(active){
    if(ctx.state!=='running')ctx.resume().catch(()=>{});
    publish();
@@ -6356,15 +7650,101 @@ const carAudio=(()=>{
  function toggle(){
   muted=!muted&&volume>0;
   if(!volume){volume=.58;slider.value=58;control(slider)}
-  save();if(muted)mix();else start();
+  save();if(muted)stopListening();else start();
   tip(muted?'Dźwięk wyłączony':'Dźwięk auta · '+slider.value+'%');
  }
+ function stopListening(){
+  if(listening){listening=false;reset=true;showListening()}
+  mix();
+ }
+ function showListening(){
+  audition.setAttribute('aria-pressed',String(listening));
+  audition.textContent=listening?'Zakończ odsłuch':'Odsłuch '+motor.layout;
+  $('listenInfo').textContent=listening?'Stałe obroty · przełączaj wydechy powyżej.':
+   'Stałe obroty tylko w odsłuchu. Działa też na pauzie.';
+ }
+ function selectPipe(id){
+  if(motor.single){
+   $('pipeInfo').textContent='Jeden przelot · duże single turbo. Rozkręć silnik pod obciążeniem i odpuść gaz powyżej 4000 obr./min.';
+   publish();return;
+  }
+  if(motor.turbo)boxerHeader=id;else exhaustLayout=id;
+  for(const b of $('pipeChoice').children)b.setAttribute('aria-pressed',String(b.value===id));
+  $('pipeInfo').textContent=(motor.turbo?headerCatalog:pipeCatalog)[id].info;
+  publish();
+ }
+ function configure(vehicle,pipe,header=boxerHeader){
+  if(vehicleId!==vehicle){
+   const swap=vehicleCatalog[vehicleId].engine!==vehicleCatalog[vehicle].engine;
+   selectVehicle(vehicle);
+   if(swap){
+    resetAxles(driver);showVehicleBody();clearFire();
+    publishShot(driver.powertrain.exhaust,10);
+    U.exitSpeed.value=0;
+    positionTrack();setHud();
+   }else resetPowertrain(driver);
+   reset=true;
+  }
+  $('vehicleId').value=vehicleId;
+  $('awdPanel').hidden=!motor.frontShare;
+  $('vehicleHelp').textContent=motor.single?
+   '2JZ-GTE · R6, duże single turbo, 680 Nm. W + E daje pełny gaz. Anti-lag można wyłączyć w zakładce Wydech.':motor.frontShare?
+   'W + S przygotowuje start. Dodaj A lub D, żeby kręcić bączki. E daje pełny gaz. Puść S, żeby ruszyć. B i G odłączają przód na czas palenia gumy.':
+   'Napęd na tył. Przełożenie 4,10 skraca biegi względem 3,73. Zmieniaj na postoju.';
+  $('driveType').textContent=motor.frontShare?'Napęd 4×4':'Napęd na tył';
+  $('bar').title='Obroty silnika · odcięcie przy '+motor.cut+' obr./min';
+  const choices=$('pipeChoice');
+  $('alsToggle').hidden=!motor.single;
+  $('alsToggle').setAttribute('aria-checked',String(antiLagEnabled));
+  choices.hidden=!!motor.single;
+  choices.replaceChildren();choices.classList.toggle('boxer',!!motor.turbo);
+  for(const [id,spec] of Object.entries(motor.single?{}:motor.turbo?headerCatalog:pipeCatalog)){
+   const b=document.createElement('button');
+   b.value=id;b.textContent=spec.label;b.onclick=()=>selectPipe(id);
+   choices.append(b);
+  }
+  exhaustLayout=pipe;boxerHeader=header;
+  showListening();selectPipe(motor.turbo?header:pipe);
+ }
+ function installComparison(){
+  $('alsToggle').onclick=()=>{
+   antiLagEnabled=!antiLagEnabled;
+   if(!antiLagEnabled)driver.powertrain.armed=driver.powertrain.als=0;
+   $('alsToggle').setAttribute('aria-checked',String(antiLagEnabled));
+  };
+  const car=$('vehicleId');
+  for(const [id,spec] of Object.entries(vehicleCatalog))car.add(new Option(spec.label,id));
+  car.onchange=()=>{
+   if(Math.hypot(driver.v,driver.side)>.25||driver.throttle>.05){
+    car.value=vehicleId;tip('Zatrzymaj auto i puść gaz');return;
+   }
+   configure(car.value,exhaustLayout);
+  };
+  configure(vehicleId,exhaustLayout);
+  audition.onclick=()=>{
+   if(listening){stopListening();return}
+   if(muted||!volume){tip('Włącz dźwięk auta i ustaw głośność');return}
+   listening=true;reset=true;showListening();start();
+  };
+  rpmSelect.onchange=publish;
+  const leave=()=>{if(listening)stopListening()};
+  const observer=new MutationObserver(()=>{
+   if($('prefs').hidden||$('group1').hidden)leave();
+  });
+  for(const node of [$('prefs'),$('group1')])observer.observe(node,{attributeFilter:['hidden']});
+  window.addEventListener('keydown',e=>{
+   if(['KeyW','KeyS','KeyE','KeyB','KeyT','KeyH'].includes(e.code)||
+      (e.code.startsWith('Arrow')&&e.target.tagName!=='SELECT'))leave();
+  });
+  $('pedals')?.addEventListener('pointerdown',leave);
+ }
  function install(){
+  installComparison();
   display();
   button.onclick=toggle;
   slider.addEventListener('input',()=>{
    volume=+slider.value/100;muted=false;
-   save();if(volume)start();else mix();
+   save();if(volume)start();else stopListening();
   });
   window.addEventListener('pointerdown',e=>{
    if(!button.contains(e.target)&&e.target!==slider)start();
@@ -6381,7 +7761,7 @@ const carAudio=(()=>{
   // Loading a simulation preset should respect an explicit mute.
   volume=+slider.value/100;save();mix();
  }
- return {install,publish,mix,profileVolume,reset(){reset=true}};
+ return {install,publish,mix,profileVolume,configure,reset(){reset=true}};
 })();
 </script>
 <script>'use strict';
@@ -6467,6 +7847,8 @@ function attachNumber(slider){
 
 // Default settings plus neutral gain for the new afterfire control. Keep throttle, optical
 // density, sun azimuth, camera and the current drive state untouched.
+const smokeBalance={bodyForce:95,dispersion:25,loft:80,smokeLoading:45,thinMix:125,
+ grip:130,gusts:115,swirl:155,shedGain:145};
 const defaultProfile={
  ranges:{carVolume:2,bangVolume:100,steerSpeed:100,steerReturn:100,windSteps:32,bodyForce:20,pressureIters:100,life:17,
   dispersion:60,loft:75,smokeLoading:200,thinMix:200,grip:160,exhaust:160,popRate:100,flameSize:100,popGain:100,suction:100,blastWave:100,alt:22,
@@ -6527,12 +7909,20 @@ function setupTuning(){
 async function startPreferences(){
  const key='burnout.settings.1',name='Burnout.json';
  const status=text=>$('saveStatus').textContent=text;
- const snapshot=()=>({version:1,tuning:readTuning(),gas:+$('gas').value,
-  smoke:+$('smoke').value,az:+$('az').value,shadow:!!U.castCar.value,night:!!U.twilight.value,lights:!!U.headlights.value});
+ const snapshot=()=>({version:1,vehicle:vehicleId,exhaustLayout,boxerHeader,antiLagEnabled,gi:giEnabled,reflections:reflectionsEnabled,tuning:readTuning(),gas:+$('gas').value,
+  awd:{...awd},edgeAA:+$('edgeAA').value,bloomIntensity:+$('bloomIntensity').value,bloomRadius:+$('bloomRadius').value,
+  smoke:+$('smoke').value,az:+$('az').value,shadow:!!U.castCar.value,night:!!U.twilight.value,deepNight:!!U.deepNight.value,lights:!!U.headlights.value});
  let last='',previous=null,db,linked=null,timer;
  const invalid=()=>{throw Error('Nieprawidłowy plik ustawień')};
  function validate(data){
   if(data?.version!==1||!data.tuning)invalid();
+  for(const [id,catalog] of [[data.vehicle,vehicleCatalog],[data.exhaustLayout,pipeCatalog],[data.boxerHeader,headerCatalog]]){
+   if(id!==undefined&&(typeof id!=='string'||!Object.hasOwn(catalog,id)))invalid();
+  }
+  if(data.awd!==undefined){
+   if(!data.awd||typeof data.awd!=='object')invalid();
+   for(const id of Object.keys(awd))if(setRangeNumber(id,data.awd[id],false,true))invalid();
+  }
   const t=data.tuning;
   for(const [id,values] of Object.entries({grid:[0,1,2],hull:[1,2,4],plume:[8,16],
    pool:[96,192,384,768,1536,3072,6144],layers:[4,20],level:[0,1,2,3,4,5],
@@ -6540,21 +7930,36 @@ async function startPreferences(){
   if(!Number.isFinite(t.rate)||(t.rate!==0&&t.rate<4)||!layoutFor(t.rate,t.pool))invalid();
   for(const id of ['auto','detail','inspect','voxels','wake','wheels','meter'])if(typeof t[id]!=='boolean')invalid();
   if(['shadow','night','lights'].some(id=>typeof data[id]!=='boolean')||!t.ranges)invalid();
+  if(data.deepNight!==undefined&&typeof data.deepNight!=='boolean')invalid();
+  if(data.gi!==undefined&&typeof data.gi!=='boolean')invalid();
+  if(data.antiLagEnabled!==undefined&&typeof data.antiLagEnabled!=='boolean')invalid();
+  if(data.reflections!==undefined&&typeof data.reflections!=='boolean')invalid();
   const ids=Object.keys(defaultProfile.ranges);
   if(Object.keys(t.ranges).length!==ids.length)invalid();
   for(const id of ids)if(setRangeNumber(id,t.ranges[id],false,true))invalid();
   for(const id of ['gas','smoke','az'])if(setRangeNumber(id,data[id],false,true))invalid();
+  for(const id of ['bloomIntensity','bloomRadius','edgeAA']){
+   if(data[id]!==undefined&&setRangeNumber(id,data[id],false,true))invalid();
+  }
   return data;
  }
  function restore(data){
   validate(data);
+  if((data.vehicle??'stock')!==vehicleId&&(Math.hypot(driver.v,driver.side)>.25||driver.throttle>.05))
+   throw Error('Zatrzymaj auto i puść gaz przed zmianą samochodu');
   const old=readTuning();
   if(!applyTuning(data.tuning)){
    applyTuning(old);throw Error('Brak pamięci na wybrane siatki');
   }
   for(const id of ['gas','smoke','az'])setRangeNumber(id,data[id],false);
+  for(const id of ['bloomIntensity','bloomRadius','edgeAA'])setRangeNumber(id,data[id]??100,false);
   if(data.shadow!==!!U.castCar.value)$('shadow').click();
-  if(data.night!==!!U.twilight.value)twilight();
+  setDaylight(data.deepNight?2:data.night?1:0);
+  setGI(data.gi??true);
+  setReflections(data.reflections??true);
+  for(const id of Object.keys(awd))setRangeNumber(id,(data.awd??awdPresets.balanced)[id],false);
+  antiLagEnabled=data.antiLagEnabled??true;
+  carAudio.configure(data.vehicle??'stock',data.exhaustLayout??'h',data.boxerHeader??'uel');
   if(data.lights!==!!U.headlights.value)lamps();
  }
  let auto=false,fileStamp=null,queue=Promise.resolve(),generation=0;
@@ -6648,6 +8053,24 @@ async function startPreferences(){
    applyTuning(fitWebPreset(defaultProfile,0));chooseLite();indicate(false);
    status('Tryb testowy Lite · bez autozapisu');
   }else if(initial){
+   // A local file tab may only have the cached pre-update profile.
+   // Migrate that exact smoke configuration once. Explicit imports,
+   // linked files and subsequent manual edits always take precedence.
+   if(!webPlayer&&!fromFile){
+    const old={bodyForce:20,dispersion:0,loft:100,smokeLoading:5,thinMix:195,
+     grip:160,gusts:200,swirl:600,shedGain:0};
+    const ranges=initial.tuning.ranges;
+    try{
+     const marker=key+'.eddyBalance';
+     if(!localStorage.getItem(marker)){
+      if(Object.keys(old).every(k=>ranges[k]===old[k])){
+       Object.assign(ranges,smokeBalance);
+       cache(initial,false);
+      }
+      localStorage.setItem(marker,'1');
+     }
+    }catch{}
+   }
    if(webPlayer&&initial.tuning.auto){
     initial.tuning=fitWebPreset(initial.tuning,Math.min(initialTier,initial.tuning.level));
    }
@@ -6663,7 +8086,7 @@ async function startPreferences(){
   }
   else if(gpuLimit>=8192){
    const before=readTuning();
-   if(!applyTuning({...defaultProfile,ranges:{...defaultProfile.ranges,carVolume:localStorageSafeVolume()}}))applyTuning(before);
+   if(!applyTuning({...defaultProfile,ranges:{...defaultProfile.ranges,...smokeBalance,carVolume:localStorageSafeVolume()}}))applyTuning(before);
   }
  }catch{indicate(false);status('Nie udało się odtworzyć ustawień')}
  function localStorageSafeVolume(){
@@ -6738,7 +8161,18 @@ function control(input){
  let val=+input.value;
  syncNumber(input);
  input.style.setProperty('--v',(val-input.min)/(input.max-input.min)*100+'%');
+ if(Object.hasOwn(awd,input.id)){
+  awd[input.id]=val;
+  $('splitReadout').textContent='Bazowo · przód '+awd.awdFront+'% / tył '+(100-awd.awdFront)+'%';
+  for(const btn of document.querySelectorAll('[data-awd]')){
+   btn.setAttribute('aria-pressed',Object.keys(awd).every(id=>awd[id]===awdPresets[btn.dataset.awd][id]));
+  }
+  dirty=true;return;
+ }
  switch(input.id){
+ case 'edgeAA':U.edgeStrength.value=val/100;break;
+ case 'bloomIntensity':U.bloomGain.value=.26*val/100;break;
+ case 'bloomRadius':setBloomRadius(val/100);break;
  case 'bodyForce':
   U.bodyGain.value=val/100;
   U.wakePower.value=+(val>0);
@@ -6776,6 +8210,9 @@ function control(input){
 for(const e of document.querySelectorAll('input[type=range]')){
  attachNumber(e);control(e);e.oninput=()=>control(e);
 }
+for(const btn of document.querySelectorAll('[data-awd]'))btn.onclick=()=>{
+ for(const [id,value] of Object.entries(awdPresets[btn.dataset.awd]))setRangeNumber(id,value,false);
+};
 setupTuning();
 $('windLayers').onchange=()=>{
  U.gustLayers.value=+$('windLayers').value;
@@ -6810,6 +8247,11 @@ $('shadow').onclick=()=>{U.castCar.value=1-U.castCar.value;$('shadow').setAttrib
 const icon=$('pause').innerHTML;
 $('pause').onclick=()=>{paused=!paused;carAudio.mix();$('pause').innerHTML=paused?'<svg><path d="M6 3l14 9-14 9z" fill="currentColor"/></svg>':icon;$('pause').title=paused?'Wznów (spacja)':'Pauza (spacja)';$('pause').setAttribute('aria-label',$('pause').title);$('fps').textContent=paused?'PAUZA':'WEBGL 2';document.querySelector('.dot').style.background=paused?'#ff8b54':'';dirty=true};
 $('reset').onclick=()=>{clearFluid();dirty=true;tip('Dym wyczyszczony')};
+$('giToggle').onclick=toggleGI;
+$('reflections').onclick=()=>{
+ setReflections(!reflectionsEnabled);
+ tip(reflectionsEnabled?'Śledzenie odbić włączone':'Śledzenie odbić wyłączone');
+};
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{tip('Użyj pełnego ekranu przeglądarki')}};
 for(let [opener,id] of [['settings','prefs'],['cam','cams']]){
  let popup=$(id),btn=$(opener);
@@ -6821,6 +8263,10 @@ window.addEventListener('keydown',e=>{
  if(e.code==='Space'){e.preventDefault();if(!e.repeat)$('pause').click()}
  if(e.repeat)return;
  let key=e.key.toLowerCase();if(key==='h')document.body.classList.toggle('clean');
+ if(!e.target.matches('input,textarea,select,[contenteditable]')){
+  if(key==='0')$('giToggle').click();
+  if(e.code==='Backquote')$('reflections').click();
+ }
  if(key==='i')$('inspect').click();if(key==='k')toggleCompare();if(key==='v')$('voxels').click();if(key==='p')toggleFlow();if('123456789'.includes(key))view(+key-1);if(key==='c')$('shadow').click();if(key==='r')$('reset').click();if(key==='f')$('full').click();
  if(key==='escape'){document.body.classList.remove('clean');for(let id of ['cams','prefs'])$(id).hidden=true;for(let id of ['cam','settings'])$(id).setAttribute('aria-expanded','false')}
 });
@@ -6844,7 +8290,7 @@ const liteCloud=(()=>{
  const pos=attr(),shape=attr();
  geo.setAttribute('position',pos);geo.setAttribute('shape',shape);geo.setDrawRange(0,0);
  const material=new T.ShaderMaterial({transparent:true,depthWrite:false,
-  uniforms:{height:{value:1},opacityScale:U.opacityScale,twilight:U.twilight},
+  uniforms:{height:{value:1},opacityScale:U.opacityScale,twilight:U.twilight,deepNight:U.deepNight},
   vertexShader:`
    attribute vec3 shape;uniform float height;varying vec3 puff;
    void main(){
@@ -6854,13 +8300,13 @@ const liteCloud=(()=>{
     puff=shape;
    }`,
   fragmentShader:`
-   uniform float opacityScale,twilight;varying vec3 puff;
+   uniform float opacityScale,twilight,deepNight;varying vec3 puff;
    void main(){
     vec2 p=gl_PointCoord*2.-1.;
     float d=dot(p,p);if(d>1.)discard;
     float w=.82+.18*sin(6.*p.x+puff.z)*cos(8.*p.y-puff.z);
     float a=1.-exp(-puff.y*opacityScale*w*(1.-d)*(1.-d));
-    gl_FragColor=vec4(vec3(.58,.61,.66)*(1.-.4*p.y)*mix(1.,.2,twilight),a);
+    gl_FragColor=vec4(vec3(.58,.61,.66)*(1.-.4*p.y)*mix(mix(1.,.2,twilight),.032,deepNight),a);
    }`
  });
  const mesh=new T.Points(geo,material);mesh.frustumCulled=false;mesh.visible=false;
@@ -6903,9 +8349,9 @@ const liteCloud=(()=>{
  }
  return {tick,clear,count:()=>points.length};
 })();
-const liteCompose=pass(depthGL+`
+const liteCompose=pass(depthGL+bloomGL+`
 void main(){
- vec3 x=texture2D(sceneTex,uv0).rgb;
+ vec3 x=texture2D(sceneTex,uv0).rgb+halo(uv0);
  gl_FragColor=vec4(pow(clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.),vec3(.4545)),1.);
 }`);
 </script>
@@ -6914,6 +8360,49 @@ let substepCarry=0,last=0,startFPS=0,frames=0,acc=0,nextDue=0;
 document.addEventListener('visibilitychange',()=>{
  last=startFPS=performance.now();acc=frames=nextDue=0;clearMeter()
 });
+// Advance the drivetrain once, preserving its 240 Hz integration and
+// frame-wide audio averages. Sample the swept vehicle on the air clock.
+const smokePhases=['emissionPhase','frontPhase','patchEnergy','frontEnergy'];
+function stepCoupled(dt,count,iterations){
+ const {x,z,yaw}=driver;
+ const start=smokePhases.map(key=>U[key].value.clone());
+ stepDrive(dt);
+ const end=smokePhases.map(key=>U[key].value.clone());
+ const pose=U.pose.value,origin=U.trackOffset.value;
+ const h=dt/count,m=U.motion.value;
+ // Estimate travel of the outer wheels, including rotation and slip.
+ // At low speeds group air ticks to avoid repeatedly filtering still smoke.
+ const travel=Math.hypot(m.x,m.y)+2*Math.abs(m.z);
+ const wheels=driver.patches.concat(driver.frontPatches);
+ const slip=Math.max(...wheels.map(p=>Math.hypot(p.slipX,p.slipY)));
+ // Unwrap modulo-one tread turns before interpolating across zero.
+ for(let i=0;i<4;i++){
+  const axle=2+(i>>1),key=i%2?'w':'z';
+  const turns=dt*wheels[i].speed/(2*Math.PI*tyreRadius);
+  start[axle][key]-=Math.round(turns-(end[axle][key]-start[axle][key]));
+ }
+ const distance=Math.max(travel,.55*slip)*h;
+ const stride=Math.min(count,Math.max(1,Math.floor(.25/Math.max(.00001,distance))));
+ let pending=0;
+ for(let k=1;k<=count;k++){
+  const t=k/count,angle=yaw+(driver.yaw-yaw)*t;
+  pose.set(x+(driver.x-x)*t-origin.x,z+(driver.z-z)*t-origin.y,Math.cos(angle),Math.sin(angle));
+  for(let i=0;i<smokePhases.length;i++){
+   const value=U[smokePhases[i]].value;
+   if(i<2)value.lerpVectors(start[i],end[i],t);
+   else{
+    value.z=start[i].z+(end[i].z-start[i].z)*t;
+    value.w=start[i].w+(end[i].w-start[i].w)*t;
+   }
+  }
+  simulate(h,iterations);
+  pending++;
+  if(pending>=stride||k===count){
+   advectDensity(pending*h);
+   pending=0;
+  }
+ }
+}
 function frame(now){
  const dt=Math.min(.066,Math.max(0,(now-last)*.001));last=now;
  if(!paused){
@@ -6929,12 +8418,8 @@ function frame(now){
  const desired=acc*hz+substepCarry;
  const count=Math.max(1,Math.min(Math.ceil(hz/30),Math.round(desired)));
  substepCarry=clamp(desired-count,-.5,.5);
- stepDrive(Math.max(acc,.0001));
- if(liteMode)liteCloud.tick(acc);
- else{
-  for(let k=0;k<count;k++)simulate(acc/count,localIterations);
-  advectDensity(acc);
- }
+ if(liteMode){stepDrive(Math.max(acc,.0001));liteCloud.tick(acc)}
+ else stepCoupled(Math.max(acc,.0001),count,localIterations);
  acc=0;dirty=true
  }
  if(!acc&&dirty)frames++;
@@ -6952,7 +8437,7 @@ async function boot(){
  setupGrid();
  driverInput();carAudio.install();await startPreferences();resize();clearFluid();updateSun();sunDirty=false;
  // Initialise the fluid pipeline once at idle before accepting elapsed time.
- stepDrive(1/30);if(!liteMode){simulate(1/60,4);simulate(1/60,4);advectDensity(1/30)}
+ if(liteMode)stepDrive(1/30);else stepCoupled(1/30,2,4);
  draw();if($('load').textContent.startsWith('Przygotowuję'))$('load').hidden=true;
  last=startFPS=performance.now();requestAnimationFrame(frame)
 }

@@ -27,7 +27,7 @@ button,select{cursor:pointer;color:inherit;font:inherit;border:0;background:none
 #dash{position:fixed;left:28px;bottom:140px;z-index:1;pointer-events:none}
 #speedHud,#hint{background:var(--glass);backdrop-filter:blur(16px);border:1px solid var(--hair);box-shadow:0 6px 26px #0002;border-radius:15px}
 #speedHud{width:181px;padding:13px 15px 11px}#speedHud .row{justify-content:flex-start;gap:8px}#speedHud b{background:#ff713a;color:#161719;font:800 15px ui-monospace,monospace;text-align:center;padding:4px;width:24px;border-radius:6px}
-#velocity{font-weight:780;font-size:31px;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+
 #speedHud i{color:#d2d3d5;font:600 11px ui-monospace,monospace}#speedHud p{margin:8px 0 0;font-size:11px;display:flex;align-items:center;justify-content:space-between;color:#d0d1d2}
 #bar{height:3px;background:#ffffff20;border-radius:9px;margin:6px 0}#loadBar{display:block;height:100%;background:#ff753d}#jetValue,#rpm,#steerAngle,#emissionRate{color:#ff985e;font:600 12px monospace}
 #hint{padding:10px 14px;display:flex;align-items:center;gap:9px;font-size:12px}
@@ -112,7 +112,7 @@ footer .rangeRow label{gap:5px}
 #transmission button:hover,#transmission button:active,#shiftMode[aria-pressed=true],#transmission .pressed{color:#ff985e;border-color:#ff713a88;background-color:#ff713a20}
 #transmission #clutch{background-image:linear-gradient(#ff9058,#ff9058);background-size:var(--bite,0%) 2px;background-position:left bottom;background-repeat:no-repeat}
 #speedHud.redline #rpm{color:#ff6464}
-#speedHud.redline #loadBar,#speedHud.redline #gear{background:#ff5252}
+#speedo.redline #loadBar{background:#ff5252}#speedo.redline #gear{color:#ff6464}
 #prefs #gripToggle{height:31px;margin-bottom:6px}
 #gripPanel{margin-top:8px;padding:7px 0 0;border-top:1px solid var(--hair);font-size:10px;font-variant-numeric:tabular-nums}
 .tyreKey,.wheelSample{display:grid;grid-template-columns:20px 1.2fr 1fr .8fr;text-align:right;align-items:center}
@@ -182,7 +182,21 @@ body.horde canvas{cursor:crosshair}body.clean #horde{display:none}
 /* Dashboard lamps of ABS and stability control */
 #lamps{display:flex;gap:6px;margin-top:9px}#lamps button{pointer-events:auto;flex:1;min-width:0;height:22px;padding:0 6px;border-radius:6px;border:1px solid var(--hair);background:#ffffff0b;color:#8d9096;font:700 11px ui-monospace,monospace;letter-spacing:.4px}
 #lamps .work{background:#ffb02e;border-color:#ffb02e;color:#1b1406}#lamps .off{border-color:#ffb02e8c;color:#ffc466}#lamps .slide{border-color:#ff713a;color:#ff985e}
-#espModes,#driveModels,#tyreSets,#roads{display:flex;gap:5px;flex:1;max-width:72%}#espModes button,#driveModels button,#tyreSets button,#roads button{flex:1;min-width:0;height:28px;padding:0 4px;font-size:12px;background:#ffffff17;border-radius:6px}#espModes [aria-pressed=true],#driveModels [aria-pressed=true],#tyreSets [aria-pressed=true],#roads [aria-pressed=true]{background:#e55c25;font-weight:650}
+#tyreSets,#coastSets,#roads{display:flex;gap:5px;flex:1;max-width:72%}#tyreSets button,#coastSets button,#roads button{flex:1;min-width:0;height:28px;padding:0 4px;font-size:12px;background:#ffffff17;border-radius:6px}#tyreSets [aria-pressed=true],#coastSets [aria-pressed=true],#roads [aria-pressed=true]{background:#e55c25;font-weight:650}
+/* Big speed and gear in the corner, readable without looking away from the car */
+#speedo{--rush:0;position:fixed;z-index:1;right:36px;bottom:32px;display:flex;align-items:flex-end;gap:16px;pointer-events:none;color:#fff;font-style:italic;text-shadow:0 2px 0 #0b0d1a,0 0 16px #0b0d1ab0}
+#speedo[hidden]{display:none}
+#speedo p{margin:0;display:flex;align-items:baseline;justify-content:flex-end;gap:7px}
+#velocity{min-width:3ch;text-align:right;font:italic 800 84px/.86 system-ui,sans-serif;letter-spacing:-4px;font-variant-numeric:tabular-nums;color:color-mix(in srgb,#ffb27d calc(100%*var(--rush)),#fff);transform:scale(calc(1 + .16*var(--rush)));transform-origin:right bottom}
+#speedo i{font:italic 700 15px/1 system-ui,sans-serif;color:#dfe4f2}
+#gear{font:italic 800 46px/.95 system-ui,sans-serif;color:#ff8a4d;min-width:1ch;text-align:center}
+#speedo #bar{height:5px;margin:9px 0 0;border-radius:3px;background:#0b0d1a99}
+@media(max-width:1760px){#speedo{bottom:128px}#velocity{font-size:64px;letter-spacing:-3px}#gear{font-size:36px}}
+@media(max-width:850px){#speedo{right:16px;bottom:126px;gap:10px}#velocity{font-size:46px;letter-spacing:-2px}#gear{font-size:28px}#speedo i{font-size:12px}}
+@media(max-width:690px){#speedo{right:14px;bottom:262px}}
+@media(pointer:coarse){#speedo{bottom:270px}}
+@media(max-height:500px){#speedo{bottom:80px}#velocity{font-size:38px}}
+@media(max-height:500px) and (pointer:coarse){#speedo{bottom:140px}}
 </style>
 <style>#prefs{
  top:86px;bottom:122px;right:20px;width:min(364px,calc(100vw - 24px));
@@ -265,9 +279,9 @@ body.horde canvas{cursor:crosshair}body.clean #horde{display:none}
 <div class="hordeRow"><strong id="hordeMoney">0 $</strong><span id="hordeMult"></span></div><div id="hordeShop"></div>
 <p><b>Lewy przycisk myszy</b> strzela tam, gdzie kursor. <b>Enter</b> strzela do najbliższego. Drift ładuje naboje i mnoży kasę.</p></div>
 <div id="hordeOver" class="ui" role="dialog" aria-label="Koniec próby" hidden><h2>Zombie rozszarpały auto</h2><p id="hordeSum"></p><button id="hordeAgain">Jeszcze raz</button></div>
+<div id="speedo" class="ui" hidden><b id="gear" title="Bieg">1</b><div><p><span id="velocity">0</span><i>km/h</i></p><div id="bar" title="Obroty silnika"><span id="loadBar"></span></div></div></div>
 <div id="dash" class="ui"><div id="hint"><kbd>W</kbd> Rusz na tor &nbsp; · &nbsp; <kbd>T</kbd> Pokaz</div><div id="speedHud" hidden>
-<div class="row"><b id="gear">1</b><span id="velocity">0</span><i>km/h</i><button id="modeButton" aria-pressed="false" aria-controls="gripPanel" title="Przełącz temperatury i obciążenie kół (Z)"><span>Koła</span><kbd>Z</kbd></button></div><div id="bar" title="Obroty silnika · odcięcie przy 7200 obr./min"><span id="loadBar"></span></div>
-<p><span id="state">Postój</span> <span>Wydech &nbsp;<span id="jetValue"></span></span></p>
+<div class="row"><span id="state">Postój</span><button id="modeButton" aria-pressed="false" aria-controls="gripPanel" title="Przełącz temperatury i obciążenie kół (Z)"><span>Koła</span><kbd>Z</kbd></button></div><p>Wydech <span id="jetValue"></span></p>
 <p>Silnik <bdi id="rpm">900 obr./min</bdi></p>
 <div id="transmission" role="group" aria-label="Skrzynia biegów i sprzęgło">
 <button id="shiftMode" data-key="KeyY" aria-pressed="false" title="Automat / ręczna zmiana biegów (Y)">Auto</button>
@@ -275,7 +289,7 @@ body.horde canvas{cursor:crosshair}body.clean #horde{display:none}
 <button data-key="Period" aria-label="Wyższy bieg" title="Wyższy bieg (kropka)">+</button>
 <button id="clutch" data-key="KeyU" title="Przytrzymaj U, by rozłączyć sprzęgło. Pasek pokazuje docisk.">Sprzęgło</button>
 </div>
-<div id="lamps"><button id="absLamp" title="ABS · kliknij, by przełączyć">ABS</button><button id="espLamp" title="ESP · kliknij, by zmienić tryb: Pełne, Sport, wyłączone">ESP</button></div>
+<div id="lamps"><button id="absLamp" title="ABS · kliknij, by przełączyć">ABS</button><button id="driftLamp" title="Świeci, gdy auto jest w drifcie">DRIFT</button></div>
 <p title="Łączna emisja z czterech opon. 100% odpowiada dwóm intensywnie dymiącym oponom.">Emisja z opon <bdi id="emissionRate">0%</bdi></p>
 <div class="axleSmoke" id="frontReadout" aria-label="Emisja z przednich opon"><i><span id="frontL"></span></i>PRZÓD<i><span id="frontR"></span></i></div>
 <div class="axleSmoke" id="patchReadout" aria-label="Emisja z tylnych opon"><i><span id="patchL"></span></i>TYŁ<i><span id="patchR"></span></i></div>
@@ -306,7 +320,7 @@ body.horde canvas{cursor:crosshair}body.clean #horde{display:none}
 <div class="ui" id="legend" hidden><span>Przy oponach</span><span>Z wydechu</span><span>Nadwozie</span></div>
 <div id="cams" class="popup ui" hidden><button data-view="9">Dron<kbd>1</kbd></button><button data-view="1">Przy oponie<kbd>2</kbd></button><button data-view="2">Z boku<kbd>3</kbd></button><button data-view="3">Z góry<kbd>4</kbd></button><button data-view="4">Przy wydechu<kbd>5</kbd></button><button data-view="5">Za autem<kbd>6</kbd></button><button data-view="6">Cały tor<kbd>7</kbd></button><button data-view="7">Kamera przy torze<kbd>8</kbd></button><button data-view="8">Bączki<kbd>9</kbd></button><button data-view="0" title="Podwójne kliknięcie obrazu">Perspektywa<kbd>2×</kbd></button></div>
 <footer class="ui">
-<div class="control"><label for="gas"><svg viewBox="0 0 24 24"><path d="M2 17a10 10 0 1 1 20 0M12 14l5-6M6 17h12"/><circle cx="12" cy="14" r="1.5"/></svg>Limit gazu<output></output></label><input id="gas" type="range" min="0" max="100" value="88" data-unit="%"></div>
+<div class="control"><label for="gas"><svg viewBox="0 0 24 24"><path d="M2 17a10 10 0 1 1 20 0M12 14l5-6M6 17h12"/><circle cx="12" cy="14" r="1.5"/></svg>Limit gazu<output></output></label><input id="gas" type="range" min="0" max="100" value="100" data-unit="%"></div>
 <div class="control" title="100% to standardowa widoczność dymu. Kolejne porcje dymu w tym samym miejscu zagęszczają chmurę."><label for="smoke"><svg viewBox="0 0 24 24"><path d="M2 8h11c5 0 4-7 0-5M2 12h17c4 0 4-6 0-5M2 16h11c5 0 4 7 0 5"/></svg>Gęstość dymu<output></output></label><input id="smoke" type="range" min="0" max="200" value="100" data-unit="%"></div>
 <div class="control"><label for="az"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg>Obrót słońca<output></output></label><input id="az" type="range" min="-180" max="180" value="17" data-unit="°"></div>
 <div class="line"></div><button id="shadow" role="switch" aria-checked="true" class="switch" title="Cień auta w dymie (C)">Cień w dymie<i></i></button>
@@ -354,31 +368,27 @@ body.horde canvas{cursor:crosshair}body.clean #horde{display:none}
 <div id="awdPanel" hidden>
 <div class="row"><button data-awd="stock">Seryjne</button><button data-awd="balanced">50/50</button><button data-awd="spin">Bączki</button></div>
 <small id="splitReadout"></small>
-<div class="control"><label for="awdFront">Moment na przód<output></output></label><input id="awdFront" type="range" min="20" max="80" value="50" data-unit="%"></div>
+<div class="control"><label for="awdFront">Moment na przód<output></output></label><input id="awdFront" type="range" min="20" max="80" value="40" data-unit="%"></div>
 <div class="control"><label for="awdLock">Blokada centralna<output></output></label><input id="awdLock" type="range" min="0" max="100" value="40" data-unit="%"></div>
 <div class="control"><label for="awdFrontLsd">Blokada przedniej osi<output></output></label><input id="awdFrontLsd" type="range" min="0" max="100" value="32" data-unit="%"></div>
 <div class="control"><label for="awdRearLsd">Blokada tylnej osi<output></output></label><input id="awdRearLsd" type="range" min="0" max="100" value="62" data-unit="%"></div>
 <div class="control"><label for="awdTorque">Moment z doładowaniem<output></output></label><input id="awdTorque" type="range" min="100" max="165" value="135" data-unit="%"></div>
-<div class="control"><label for="awdGrip">Przyczepność opon<output></output></label><input id="awdGrip" type="range" min="75" max="110" value="92" data-unit="%"></div>
 <div class="control"><label for="awdBrake">Hamulec zewnętrzny · bączki<output></output></label><input id="awdBrake" type="range" min="0" max="100" step="1" value="0" data-unit="%"></div>
 <small>Blokady regulują siłę sprzęgania. Przy 0% mechanizm jest otwarty. Rozdział momentu zmienia się przy uślizgu.</small>
 </div>
-<div class="row" title="Nowy: autem ruszają tylko opony, grawitacja, powietrze i bandy. Stary: jazda ze wzoru, jak w wersji na stronie. Klawisz F2 przełącza w trakcie jazdy."><span>Model jazdy</span><div id="driveModels" role="group" aria-label="Model jazdy"><button data-model="new">Nowy</button><button data-model="old">Stary</button></div></div>
 <button id="paceToggle" role="switch" aria-checked="true" class="switch" title="Krawędzie drogi świecą na bursztynowo, gdy zaraz trzeba hamować, a na czerwono tam, gdzie jedziesz za szybko. Hamuj, aż czerwień zniknie.">Światło hamowania na drodze<i></i></button>
 <button id="absToggle" role="switch" aria-checked="true" class="switch" title="Pilnuje, żeby hamowane koła się nie blokowały. Auto hamuje krócej i da się nim wtedy skręcać.">ABS<i></i></button>
-<div id="carRows">
 <div class="row" title="Realne: około 1 g w zakręcie, ze 100 km/h hamujesz 37 m. Mocniejsze: około 1,2 g i 32 m. Klawisz F4 przełącza w trakcie jazdy."><span>Opony</span><div id="tyreSets" role="group" aria-label="Opony"></div></div>
+<div class="row" title="Co robi auto, gdy w drifcie puścisz gaz i kierownicę. Gaśnie: leci bokiem siłą pędu, kąt maleje przez 1–3 sekundy, zależnie od prędkości. Krócej: około sekundy. Do kontry: leci bokiem, aż skontrujesz albo opony zjedzą prędkość. Klawisz F2, na padzie krzyżak w lewo i w prawo."><span>Drift bez gazu</span><div id="coastSets" role="group" aria-label="Drift bez gazu"></div></div>
 <button id="footToggle" role="switch" aria-checked="true" class="switch" title="Tylko klawiatura. W zakręcie W daje tyle gazu, ile uniosą opony, na prostej dochodzi do dna. E zawsze wciska gaz do dna. Wyłączone: W to też gaz do dna.">W z wyczuciem<i></i></button>
 <button id="tractionToggle" role="switch" aria-checked="false" class="switch" title="Odejmuje gaz, gdy napędzane koła buksują">Kontrola trakcji<i></i></button>
 <button id="stabilityToggle" role="switch" aria-checked="false" class="switch" title="Przyhamowuje pojedyncze koło i odejmuje gaz, zanim auto się obróci. Wygasza drift.">Kontrola stabilności<i></i></button>
-<div class="control" title="W poślizgu spowalnia obrót auta, żeby był czas na kontrę. Nie wybiera kąta i nie skręca kołami. To jedyna siła spoza opon, 0% ją wyłącza."><label for="calmSlide">Pomoc w poślizgu<output></output></label><input id="calmSlide" type="range" min="0" max="100" value="50" step="5" data-unit="%"></div>
-</div>
-<div class="row" id="espRow" title="Kontrola stabilności: przyhamowuje pojedyncze koło i odejmuje gaz, zanim auto się obróci"><span>ESP</span><div id="espModes" role="group" aria-label="Kontrola stabilności"></div></div>
-<small id="espInfo"></small>
+<div class="control" title="W poślizgu spowalnia obrót auta, żeby był czas na kontrę. Nie wybiera kąta i nie skręca kołami. To jedyna siła spoza opon, 0% ją wyłącza. Na realnych oponach wystarcza 25%, mocniejsze wolą 50%."><label for="calmSlide">Pomoc w poślizgu<output></output></label><input id="calmSlide" type="range" min="0" max="100" value="25" step="5" data-unit="%"></div>
+<small>A i D skręcają tym mocniej, im dłużej trzymasz. W daje w zakręcie tyle gazu, ile opony uniosą, E zawsze wciska do dna i zrywa tył. Kontrujesz sam.</small>
 <div class="control" title="Tempo skręcania i kontry podczas trzymania A lub D. Im szybciej jedziesz, tym wolniej skręcają koła. Maksymalny kąt pozostaje taki sam."><label for="steerSpeed">Szybkość skręcania<output></output></label><input id="steerSpeed" type="range" min="25" max="200" value="100" step="5" data-unit="%"></div>
 <div class="control" title="Tempo prostowania przednich kół po puszczeniu A lub D. Niższa wartość dłużej utrzymuje skręt."><label for="steerReturn">Powrót kierownicy<output></output></label><input id="steerReturn" type="range" min="25" max="200" value="100" step="5" data-unit="%"></div>
 <button id="gripToggle" role="switch" aria-checked="false" class="switch">Obciążenie kół (Z)<i></i></button>
-<div id="driveHelp"><b>Y</b> · automat / ręczna zmiana biegów<br><b>, / .</b> · niższy / wyższy bieg (R, N, 1–6)<br><b>U</b> · trzymaj, żeby wcisnąć sprzęgło. Przy zmianie biegu i ruszaniu sprzęgło działa też samoczynnie.<br>W trybie ręcznym wybierz R i dodaj gazu klawiszem W. S tylko hamuje.<br><b id="driveType">Napęd na tył</b><br><b>A / D</b> · skręt, tym większy, im dłużej trzymasz. W poślizgu przeciwny klawisz kontruje.<br><b>W</b> · gaz, w zakręcie tyle, ile uniosą opony. <b>E</b> · gaz do dna, zrywa tył.<br><b>Shift</b> · ręczny<br><b>Pad</b> · lewa gałka skręt, RT gaz, LT hamulec, A ręczny, B / X biegi, View start<br><b>F2</b> · nowy / stary model jazdy<br><b>F4</b> · opony realne / mocniejsze<br><b>Kolor krawędzi drogi</b> · bursztyn: zaraz hamuj, czerwień: za szybko, hamuj, aż zniknie.<br><b>S + A / D</b> · hamuje i skręca naraz. Im mocniej skręcasz, tym słabiej hamuje.<br><b>S</b> · hamulec. Z ABS trzymaj, nie pulsuj, i skręcaj w trakcie.<br><b>Z</b> · nacisk, ugięcie i wykorzystanie tarcia. Pomarańczowy pasek oznacza uślizg.</div>
+<div id="driveHelp"><b>Y</b> · automat / ręczna zmiana biegów<br><b>, / .</b> · niższy / wyższy bieg (R, N, 1–6)<br><b>U</b> · trzymaj, żeby wcisnąć sprzęgło. Przy zmianie biegu i ruszaniu sprzęgło działa też samoczynnie.<br>W trybie ręcznym wybierz R i dodaj gazu klawiszem W. S tylko hamuje.<br><b id="driveType">Napęd na tył</b><br><b>A / D</b> · skręt, tym większy, im dłużej trzymasz. W poślizgu przeciwny klawisz kontruje.<br><b>W</b> · gaz, w zakręcie tyle, ile uniosą opony. <b>E</b> · gaz do dna, zrywa tył.<br><b>Shift</b> · ręczny<br><b>Pad</b> · lewa gałka skręt, RT gaz, LT hamulec, A ręczny, B / X biegi, View start<br><b>F4</b> · opony realne / mocniejsze<br><b>Kolor krawędzi drogi</b> · bursztyn: zaraz hamuj, czerwień: za szybko, hamuj, aż zniknie.<br><b>S + A / D</b> · hamuje i skręca naraz. Im mocniej skręcasz, tym słabiej hamuje.<br><b>S</b> · hamulec. Z ABS trzymaj, nie pulsuj, i skręcaj w trakcie.<br><b>Z</b> · nacisk, ugięcie i wykorzystanie tarcia. Pomarańczowy pasek oznacza uślizg.</div>
 </div>
 <div id="group3" hidden>
 <div class="control"><label for="alt">Wysokość słońca<output></output></label><input id="alt" type="range" min="5" max="85" value="14" data-unit="°"></div>
@@ -431,7 +441,7 @@ body.horde canvas{cursor:crosshair}body.clean #horde{display:none}
 <button id="inspect" class="switch" aria-checked="false" role="switch">Kolory rozmiarów wokseli (I)<i></i></button>
 <button style="width:100%;margin-top:8px;justify-content:space-between;padding:0" id="voxels" class="switch" aria-checked="false" role="switch">Pokaż woksele (V)<i></i></button>
 </div>
-<details><summary>Skróty klawiszowe</summary><small>Przeciągnij, aby obrócić kamerę. Użyj kółka lub dwóch palców, aby przybliżyć.<br>O · dźwięk auta<br>Spacja · pauza &nbsp; C · cień &nbsp; H · ukryj panel<br>P · tory przepływu &nbsp; B · pal gumę w miejscu / zakończ<br>6 · za autem &nbsp; 7 · cały tor &nbsp; X · start<br>8 · kamera przy torze &nbsp; K · detal toru<br>N · dzień / zmierzch / noc &nbsp; L · reflektory<br>Shift · hamulec ręczny<br>W + S · V8 pali gumę, 4×4 przygotowuje start<br>Dodaj A lub D, by kręcić bączki<br>9 · kamera do bączków<br>Puść S, trzymaj W · rusz<br>W + E · pełny gaz, ryzyko obrotu<br>S · hamowanie i wsteczny w automacie<br>Y · tryb skrzyni &nbsp; , / . · biegi &nbsp; U · sprzęgło<br>T · pokaz &nbsp; Q · widok do tyłu</small></details>
+<details><summary>Skróty klawiszowe</summary><small>Przeciągnij, aby obrócić kamerę. Użyj kółka lub dwóch palców, aby przybliżyć.<br>O · dźwięk auta<br>Spacja · pauza &nbsp; C · cień &nbsp; H · ukryj panel<br>P · tory przepływu &nbsp; B · pal gumę w miejscu / zakończ<br>6 · za autem &nbsp; 7 · cały tor &nbsp; X · start<br>8 · kamera przy torze &nbsp; K · detal toru<br>N · dzień / zmierzch / noc &nbsp; L · reflektory<br>Shift · hamulec ręczny<br>F2 · drift bez gazu: gaśnie / krócej / do kontry<br>F4 · opony<br>W + S · V8 pali gumę, 4×4 przygotowuje start<br>Dodaj A lub D, by kręcić bączki<br>9 · kamera do bączków<br>Puść S, trzymaj W · rusz<br>W + E · pełny gaz, ryzyko obrotu<br>S · hamowanie i wsteczny w automacie<br>Y · tryb skrzyni &nbsp; , / . · biegi &nbsp; U · sprzęgło<br>T · pokaz &nbsp; Q · widok do tyłu</small></details>
 </div>
 <div id="prefFiles"><button id="autoFile" role="switch" aria-checked="false" class="switch" title="Wybierz plik JSON do automatycznego zapisu zmian">Autozapis do JSON<i></i></button><div id="saveStatus" role="status">Automatyczny zapis lokalny</div>
 <div id="profileRow"><button id="savePrefs">Zapisz plik</button><button id="loadPrefs">Wczytaj</button><button id="undoProfile" disabled>Cofnij</button></div>
@@ -596,6 +606,9 @@ const roadPlans={
   signs:[[396,'speed',.8],[406,'route',.7,2.2],[1210,'rocks',1],[1870,'rocks',1],[2352,'speed',.8],[2660,'deer',1.05],[3500,'rocks',1],[3960,'deer',1.05],[4600,'speed',.8],[5040,'route',.7,2.2]],
   words:[[2190,-2.7,'forty',1.7,3.6],[4400,-2.7,'forty',1.7,3.6]],
   hamlet:2212,
+  // A row of gates over the last straight: from, to, distance. Lamps give way.
+  gates:[[5062,5182,10]],
+  boards:[[470,'ledBend'],[2500,'ledSlow'],[4010,'ledBend'],[4940,'ledBath']],
   maples:[[1660,1850,15],[4180,4280,11]]
  }
 };
@@ -1284,6 +1297,16 @@ vec3 roadRadiance(vec3 P,vec3 view,float dist,float e,bool onRoad,vec2 st,float 
   vec2 d=abs(in_-vec2(6.5,1.1))-vec2(.5*size,1.05);float box_=max(d.x,d.y);
   float fix=step(.62,pick)*(1.-smoothstep(0.,e+.02,box_));
   base*=1.-.30*fix;base*=1.-.45*step(.62,pick)*band(box_,.022,e);
+  // Older layers: ragged pale and dark blotches a few metres long, tar poured
+  // into cracks across the lane, black lines of locked tyres. Uneven on
+  // purpose: what repeats evenly seems to stand still at speed.
+  float worn=grit(vec2(arc*.021,st.y*.047)+.37)+.16*(b-.5)+.10*(c-.5);
+  base*=1.+.62*smoothstep(.555,.60,worn)-.34*(1.-smoothstep(.395,.44,worn));
+  float slab=floor(arc/8.),crack=(fract(arc/8.)-.2-.6*hash(vec2(slab,3.)))*8.+2.2*(grit(vec2(st.y*.085,slab*.37))-.5)+.55*(grit(vec2(st.y*.41,slab*.73))-.5)+.16*(c-.5);
+  float tar=step(.42,hash(vec2(slab,11.)))*band(crack,.05,e)*step(r,wide-.42);
+  float trail=floor(arc/27.),way=fract(arc/27.)*27.,run=9.+15.*hash(vec2(trail,23.)),mid=(hash(vec2(trail,31.))-.5)*wide*1.15+.0035*(hash(vec2(trail,37.))-.5)*way*way;
+  float locked=step(.45,hash(vec2(trail,41.)))*smoothstep(0.,3.,way)*(1.-smoothstep(run-1.,run,way))*max(band(st.y-mid-.74,.085,e+.03),band(st.y-mid+.74,.085,e+.03))*smoothstep(.25,.6,b+.35*c);
+  base*=(1.-.62*tar)*(1.-.55*locked);
   // Rust red surface with ribs where one has to brake.
   float ribs=smoothstep(.40,.5,abs(fract(arc/1.6)-.5))*.0;
   base=mix(base,vec3(.155,.050,.032)*(1.+.8*grain)*(1.-ribs),tight*(1.-smoothstep(wide-.55,wide-.45,r))*.88*smoothstep(.30,.42,b+.25*c));
@@ -1314,7 +1337,9 @@ vec3 roadRadiance(vec3 P,vec3 view,float dist,float e,bool onRoad,vec2 st,float 
  ao*=1.-.94*exp(-sq((abs(q.x)-1.38)*3.95)-sq((abs(q.y)-.847)*5.5));
  float sh=visibility(P,.0021)*(1.-deepNight);
  vec3 day=vec3(.35,.405,.495)*ao+sunColor()*sun.y*2.35*sh;
- vec3 night=deepNight*vec3(.46,.64,1.12)*.105*ao;
+ // A little more sky on the road around the car. What streams past close by
+ // shows speed, the distance may stay dark.
+ vec3 night=deepNight*vec3(.46,.64,1.12)*(.105+.20*exp(-dot(q-vec2(1.,0.),q-vec2(1.,0.))/85.))*ao;
  vec3 col=base*(day*naturalLight()*(1.-deepNight)+night+(carGlow(P)+lampsOnRoad(P))*mix(1.,ao,.55)+pavementLights(P)*2.3);
  col+=base*fireLightAt(P,vec3(0.,1.,0.),reflect(-view,vec3(0.,1.,0.)),.7+grain);
  col+=vec3(.33,.006,.001)*(.5+1.6*braking)*exp(-sq((q.x+2.56)*2.65)-sq((abs(q.y)-.57)*3.5))*(.5+c)*.34;
@@ -2041,42 +2066,12 @@ function heatPatch(p,dt,travel){
 // Four corner forces act on one sprung body. Coordinates in metres:
 // forward +x, right +z. Positive roll lowers the right sill, positive
 // pitch lifts the nose. The four unsprung masses follow the road.
-const chassisCatalog={
- // Reference car: moderate weight, moderate springs, balanced.
- v8:{
- mass:1450,sprungMass:1280,gravity:9.81,height:.49,
- yawInertia:2450,rollInertia:570,pitchInertia:2170,
- halfBase:1.38,halfTrack:.843,travel:.068,cg:0,lock:.575,
- front:{spring:42000,compression:3450,rebound:4550,bar:9600,inertia:1.43},
- rear:{spring:39000,compression:3150,rebound:4200,bar:7700,inertia:2.55}
- },
- // Low drift build: light, stiff, flat in bends, extra steering lock.
- jz:{
- mass:1340,sprungMass:1175,gravity:9.81,height:.43,
- yawInertia:2420,rollInertia:470,pitchInertia:1900,
- halfBase:1.38,halfTrack:.843,travel:.045,cg:.07,lock:.72,
- front:{spring:82000,compression:5000,rebound:6500,bar:15500,inertia:1.43},
- rear:{spring:70000,compression:4500,rebound:5900,bar:8200,inertia:2.55}
- },
- // Tall rally saloon: soft long-travel springs and the engine far forward.
- boxer:{
- mass:1430,sprungMass:1255,gravity:9.81,height:.57,
- yawInertia:2330,rollInertia:640,pitchInertia:2280,
- halfBase:1.38,halfTrack:.843,travel:.11,cg:.19,lock:.575,
- front:{spring:23500,compression:2250,rebound:3100,bar:4800,inertia:1.43},
- rear:{spring:21500,compression:2050,rebound:2850,bar:6000,inertia:2.55}
- }
-};
-// One live object, refilled when the car changes. cg is the distance of the
-// centre of gravity ahead of the middle of the wheelbase, lock the largest
-// steering angle in radians. Hubs stay in place, the smoke grid relies on it.
-const chassis={};
+// One live object, refilled by fitSheet() when the car changes. cg is the
+// distance of the centre of gravity ahead of the middle of the wheelbase, lock
+// the largest steering angle in radians. Hubs stay in place, the smoke grid
+// relies on it. inertia: a wheel, at the rear with its half-shaft.
+const chassis={gravity:9.81,halfBase:1.38,halfTrack:.843,front:{inertia:1.43},rear:{inertia:2.55}};
 let nominalLoad=0;
-function selectChassis(id){
- Object.assign(chassis,chassisCatalog[id]);
- nominalLoad=chassis.mass*chassis.gravity/4;
-}
-selectChassis('v8');
 const restLoad=front=>nominalLoad*(1+(front?1:-1)*chassis.cg/chassis.halfBase);
 function cornerLoads(d){
  for(const w of d.wheels){
@@ -2126,7 +2121,7 @@ function newPatch(side,front=false){
  return {side,front,x:(front?1:-1)*chassis.halfBase,z:side*chassis.halfTrack,
   inertia:axle.inertia,surfaceGrip:1,ground:0,groundRate:0,kerb:0,normal:restLoad(front),load:restLoad(front)/nominalLoad,compression:0,
   heat:weather.air,bulk:weather.air,contactHeat:weather.air,flash:0,
-  bands:new Float64Array(16).fill(weather.air),turns:0,phase:0,angle:0,
+  bands:new Float64Array(16).fill(weather.air),turns:0,phase:0,angle:0,c:1,s:0,
   speed:0,phase0:.02*side+(front?.03:0),slipX:0,slipY:0,work:0,rate:0,flex:0,skid:0,
   fx:0,fz:0,peak:0,near:0,usage:0,locked:false,driveTorque:0};
 }
@@ -2135,12 +2130,12 @@ function resetAxles(d){
  d.frontPatches=[newPatch(-1,true),newPatch(1,true)];
  d.wheels=[...d.frontPatches,...d.patches];
  for(const w of d.wheels)w.speed=d.v;
- Object.assign(d,{rearAngle:0,beta:0,slip:0,brake:false,steer:0,returnRate:0,keyDirection:0,keyTime:0,throttle:0,
+ Object.assign(d,{rearAngle:0,beta:0,slip:0,brake:false,steer:0,throttle:0,
   camYaw:0,turn:0,side:0,ax:0,wheelSlip:0,camSlip:0,burst:0,hand:false,
   spinOut:0,treadSpeed:d.v,locking:false,burning:false,tyreHeat:weather.air,
   tyreWork:0,emission:0,heave:0,heaveRate:0,pitch:0,pitchRate:0,roll:0,
   rollRate:0,diffTorque:0,awdSpin:false,preRev:0});
- resetSystems(d);resetMotion(d);resetCar(d);
+ resetCar(d);
  resetPowertrain(d);
 }
 
@@ -2152,52 +2147,6 @@ function warmTyres(d){
   w.heat=w.contactHeat=t;w.bulk=.85*t;w.bands.fill(t);
  }
  d.tyreHeat=120;
-}
-function contactVelocity(w,d){
- w.angle=w.front?Math.atan2(Math.tan(d.steer),1+(1-d.parallel)*w.z*Math.tan(d.steer)/(2*chassis.halfBase)):0;
- w.c=Math.cos(w.angle);w.s=Math.sin(w.angle);
- const u=d.v+w.z*d.turn,v=d.side-w.x*d.turn;
- w.road=w.c*u-w.s*v;
- w.slipY=w.s*u+w.c*v;
- // Compound calibration, not measured data. A hot flash at one spot
- // affects smoke, while grip follows the slower tread temperature.
- const warm=smooth((w.heat-15)/65),hot=smooth((w.heat-105)/135);
- const mu=(1.09+.105*warm-.225*hot)*w.surfaceGrip*(1-.06*w.kerb)*(motor.frontShare?awd.awdGrip/100:1)*(w.front?d.bite:1)*d.braking;
- w.peak=w.normal*mu*Math.max(.7,1-.115*(w.load-1));
-}
-// Friction envelope in the wheel plane. The lateral spring relaxes
-// over a travel length. Spinning faster consumes the same grip budget.
-function rollWheel(w,dt,drive,brake){
- const inv=tyreRadius*tyreRadius/w.inertia;
- w.driveTorque=drive*tyreRadius;
- const free=w.speed+dt*drive*inv;
- const slowdown=dt*brake*inv;
- const velocity=Math.max(1.25,Math.abs(w.road));
- const slip=free-w.road;
- const k=13.8*w.normal/velocity;
- // Implicit longitudinal compliance keeps the contact stable at rest.
- const reaction=slip*k/(1+dt*inv*k);
- const brakeSign=Math.sign(free-dt*inv*reaction);
- const applied=brakeSign*brake;
- const pre=free-dt*inv*applied;
- w.locked=brake>0&&Math.abs(free+dt*inv*clamp(w.road*k,-w.peak,w.peak))<=slowdown;
- if(w.locked){w.speed=0;w.flex=0;w.fx=w.fz=0;return}
- const speed=Math.max(velocity,Math.abs(w.speed)*.38);
- w.flex=lerp(w.flex,w.slipY/speed,1-Math.exp(-dt*speed/.265));
- const requestX=(pre-w.road)*k/(1+dt*inv*k);
- // Slightly stiffer rear sidewalls give a small understeer gradient
- // near centre. Both axes still share the same friction envelope.
- const requestY=-w.normal*(w.front?10.4:11.65)*w.flex;
- const request=Math.hypot(requestX,requestY);
- const ratio=request/Math.max(1,w.peak);
- // Smooth transition from elastic grip to sliding friction.
- const elastic=ratio<.75?ratio:ratio<1.25?1-(1.25-ratio)**2:1;
- // Let rear grip taper across a wider slip range as power comes on.
- const sliding=1-(w.front?.165:.13)*smooth((ratio-1.05)/(w.front?1.9:2.35));
- const scale=Math.min(1,w.peak*elastic*sliding/Math.max(.00001,request));
- w.fx=requestX*scale;w.fz=requestY*scale;
- const unbraked=free-dt*inv*w.fx;
- w.speed=Math.sign(unbraked)*Math.max(0,Math.abs(unbraked)-slowdown);
 }
 // A stopped wheel reacts against motion of the chassis, including the
 // yaw moment at this corner. Solve static friction with bounded impulses.
@@ -2227,6 +2176,9 @@ function lockedContacts(d,dt,f){
   }
  }
 }
+// A held slide smokes sooner and thicker than the bare tyre would, and it does
+// so in a short mountain bend too, where the rubber has no time to heat up.
+const slideHeat=30,slideWarm=203,slideSmoke=.65;
 function patchWork(w,dt,travel,drift=0){
  w.slipX=w.speed-w.road;
  w.usage=clamp(Math.hypot(w.fx,w.fz)/Math.max(1,w.peak),0,1);
@@ -2263,12 +2215,14 @@ function tyreTelemetry(d,dt){
 // What each car is made of, for src/drive/car-model.js. Only physical figures,
 // grouped the way a workshop would change them, so that a tuning screen can
 // later edit these numbers and nothing else. No entry says how a car should feel.
-const carModel={on:false,
- tyres:'strong',  // which set of tyres is fitted, see tyreSets
+const carModel={
+ tyres:'real',    // which set of tyres is fitted, see tyreSets
  traction:false,  // traction control, for every device
  stability:false, // stability control
+ abs:true,
  foot:true,       // W presses the pedal as far as the tyres take it. Keyboard only, E goes past it
- calm:.5,         // slows the rotation of a slide, 0 to 1. The one moment that no tyre makes
+ coast:'free',    // what a slide does off the gas, see coastSets in hands.js
+ calm:.25,        // slows the rotation of a slide, 0 to 1. The one moment that no tyre makes
 };
 // Grip and stiffness against the sheet below.
 const tyreSets={real:{label:'Realne',grip:1,stiff:1},strong:{label:'Mocniejsze',grip:1.22,stiff:1.12}};
@@ -2283,50 +2237,51 @@ const carSheets={
   // fall: what is lost in a full slide. sense: what a more loaded tyre loses.
   // rub, melt: what fast sliding and melting tread lose on top. relax: metres
   // of road before a tyre has built up its side force.
-  tyres:{front:{grip:1.12,side:14,along:17,fall:.09},rear:{grip:1.25,side:19,along:17,fall:.10},sense:.13,relax:.28,rub:.12,melt:.16},
-  steering:{lock:.61},
+  tyres:{front:{grip:1.12,side:14,along:17,fall:.09},rear:{grip:1.25,side:19,along:17,fall:.10},sense:.13,relax:.28,rub:.15,melt:.16},
+  // trail: slip in rad that the front tyres keep when the wheel is let go in a
+  // slide on the gas. Little caster keeps more of it and with it a deeper angle.
+  steering:{lock:.61,trail:.11},
   brakes:{front:8600,rear:4600},
   // axle: share of the propeller shaft torque that a live axle passes on to
   // its tyres. It presses one rear tyre down and lifts the other.
-  drive:{axle:.25,torque:[[0,130],[900,250],[1800,380],[3000,490],[4300,550],[5350,545],[6050,524],[6750,456],[7100,360],[7600,236]],clutch:900},
+  drive:{axle:.11},
   air:{drag:.42,liftFront:0,liftRear:0}
  },
- // Drift build: light, low and stiff, much lock. Not tuned yet, stage 3.
+ // Drift build: light, low and stiff, much lock.
+ // Little weight far from its middle, so it changes sides fastest.
  jz:{
-  body:{mass:1340,sprungMass:1175,height:.44,cg:.05,yawInertia:2350,rollInertia:470,pitchInertia:1900},
+  body:{mass:1340,sprungMass:1175,height:.44,cg:.05,yawInertia:2050,rollInertia:470,pitchInertia:1900},
   springs:{travel:.05,
    front:{spring:58000,compression:4300,rebound:5700,bar:9000},
    rear:{spring:50000,compression:3900,rebound:5200,bar:5200}},
-  tyres:{front:{grip:1.18,side:16,along:18,fall:.08},rear:{grip:1.19,side:19.5,along:18,fall:.09},sense:.12,relax:.26,rub:.12,melt:.16},
-  steering:{lock:.80},
+  tyres:{front:{grip:1.18,side:16,along:18,fall:.08},rear:{grip:1.25,side:19.5,along:18,fall:.09},sense:.12,relax:.24,rub:.12,melt:.16},
+  steering:{lock:.80,trail:.13},
   brakes:{front:8400,rear:4600},
   drive:{axle:0},
   air:{drag:.41,liftFront:-.05,liftRear:-.12}
  },
- // Tall rally saloon, all four wheels driven. Not tuned yet, stage 3.
+ // Tall rally saloon, all four wheels driven: they pull it straight again
+ // on the gas. The wing keeps the tail in place in fast bends.
  boxer:{
   body:{mass:1430,sprungMass:1255,height:.55,cg:.16,yawInertia:2330,rollInertia:640,pitchInertia:2280},
   springs:{travel:.11,
    front:{spring:27500,compression:2700,rebound:3600,bar:5200},
    rear:{spring:25500,compression:2500,rebound:3400,bar:7200}},
-  tyres:{front:{grip:1.10,side:14.5,along:17,fall:.08},rear:{grip:1.09,side:17.5,along:17,fall:.08},sense:.12,relax:.28,rub:.12,melt:.16},
-  steering:{lock:.61},
+  tyres:{front:{grip:1.10,side:14.5,along:17,fall:.08},rear:{grip:1.13,side:19,along:17,fall:.08},sense:.12,relax:.28,rub:.12,melt:.16},
+  steering:{lock:.61,trail:.11},
   brakes:{front:8800,rear:4400},
   drive:{axle:0},
-  air:{drag:.42,liftFront:-.05,liftRear:-.08}
+  air:{drag:.42,liftFront:-.05,liftRear:-.20}
  }
 };
 let sheet=carSheets.v8;
-// Puts the sheet of the chosen car under the parts that the old model shares:
-// springs, engine and gearbox. Called by selectVehicle().
+// Puts the sheet of the chosen car on the wheels. Called by selectVehicle().
 function fitSheet(id){
  sheet=carSheets[id];
- if(!carModel.on)return;
  const s=sheet.springs;
  Object.assign(chassis,sheet.body,{travel:s.travel,lock:sheet.steering.lock,
   front:{...chassis.front,...s.front},rear:{...chassis.rear,...s.rear}});
  nominalLoad=chassis.mass*chassis.gravity/4;
- if(sheet.drive.torque){motor.curve=sheet.drive.torque;motor.clutchCapacity=sheet.drive.clutch;motor.peakTorque=Math.max(...motor.curve.map(p=>p[1]))}
 }
 </script>
 <script>'use strict';
@@ -2339,8 +2294,8 @@ const engineCatalog={
   runners:[.79,.65,.58,.47,.51,.73,.68,.86],
   strength:[1,.92,1.06,.96,.94,1.03,.96,1.01],
   // Net crankshaft torque (rpm, N m).
-  curve:[[0,100],[900,164],[1800,236],[3000,307],[4300,350],
-         [5350,345],[6050,332],[6750,289],[7100,229],[7600,150]]
+  curve:[[0,130],[900,250],[1800,380],[3000,490],[4300,550],
+         [5350,545],[6050,524],[6750,456],[7100,360],[7600,236]]
  },
  jz:{
   layout:'R6',litres:2.997,inertia:.205,idle:900,cut:7600,resume:7380,
@@ -2363,7 +2318,7 @@ const engineCatalog={
  }
 };
 const manualSix={ratios:[0,3.32,2.13,1.54,1.21,1,.82],reverse:-3.18,
- efficiency:.94,clutchCapacity:540};
+ efficiency:.94,clutchCapacity:900};
 const closeSix={ratios:[0,3.636,2.235,1.521,1.137,.971,.756],reverse:-3.545,
  efficiency:.91,clutchCapacity:595};
 const vehicleCatalog={
@@ -2374,9 +2329,9 @@ const vehicleCatalog={
  boxer:{label:'Boxer 2.5 T · 4×4',body:'boxer',engine:'boxer',gearbox:closeSix,finalDrive:3.90,frontShare:.41}
 };
 const awdPresets={
- stock:{awdFront:41,awdLock:50,awdFrontLsd:50,awdRearLsd:50,awdTorque:100,awdGrip:100,awdBrake:0},
- balanced:{awdFront:50,awdLock:40,awdFrontLsd:32,awdRearLsd:62,awdTorque:135,awdGrip:92,awdBrake:0},
- spin:{awdFront:45,awdLock:30,awdFrontLsd:22,awdRearLsd:85,awdTorque:155,awdGrip:82,awdBrake:60}
+ stock:{awdFront:41,awdLock:50,awdFrontLsd:50,awdRearLsd:50,awdTorque:100,awdBrake:0},
+ balanced:{awdFront:40,awdLock:40,awdFrontLsd:32,awdRearLsd:62,awdTorque:135,awdBrake:0},
+ spin:{awdFront:45,awdLock:30,awdFrontLsd:22,awdRearLsd:85,awdTorque:155,awdBrake:60}
 };
 const awd={...awdPresets.balanced};
 let vehicleId='stock',motor;
@@ -2387,7 +2342,9 @@ function selectVehicle(id){
   peakTorque:Math.max(...engine.curve.map(point=>point[1])),
   firingBanks:engine.order.map(id=>engine.banks[id]),
   pulsesPerRev:engine.order.length/2};
- selectChassis(spec.body);fitSheet(spec.body);
+ fitSheet(spec.body);
+ // Revs from which this engine really pulls: six tenths of its best torque.
+ motor.pullFrom=motor.curve.find(p=>p[1]>=.6*motor.peakTorque)[0];
  vehicleId=id;
 }
 selectVehicle(vehicleId);
@@ -2613,7 +2570,7 @@ function shaftSpeed(d,gear){
 // B and G are stationary rear-tyre smoke demonstrations. The test
 // stand disconnects the front axle only for their line-lock phase.
 function drivenFront(d){
- return motor.frontShare&&!(d.locking&&d.powertrain?.scripted)?awd.awdFront/100*(1-.72*(d.rearward||0)):0;
+ return motor.frontShare&&!(d.locking&&d.powertrain?.scripted)?awd.awdFront/100:0;
 }
 function revs(d){return d.powertrain.omega*rpmPerRad}
 function fullTorque(rpm,map=motor.curve){
@@ -2634,7 +2591,7 @@ function resetPowertrain(d){
   gear,target:gear,shift:0,cooldown:0,directionWait:0,cut:false,
   omega:Math.max(motor.idle/rpmPerRad,shaftSpeed(d,gear)),
   engagement:Math.abs(d.v)>3?1:0,torque:0,clutchTorque:0,slip:0,load:0,boost:0,
-  staged:false,flick:false,launch:0,trim:1,spool:0,als:0,armed:0,alsTimer:0,alsEnergy:0
+  staged:false,flick:false,spool:0,als:0,armed:0,alsTimer:0,alsEnergy:0
  };
 }
 // Fastest backwards roll, in m/s, from which first gear can be dropped in.
@@ -2694,20 +2651,27 @@ function chooseGear(d,dt,pedal,line){
   return;
  }
  if(line&&(speed<.7||d.preRev)){requestGear(d,1);return}
+ // The gear for a slide is chosen while the handbrake is on, with the clutch
+ // open. Later the pause of a change would let the tyres grip again.
+ const roadIn=gear=>Math.max(0,d.v)*overallRatio(gear)*rpmPerRad/tyreRadius;
+ if(d.hand&&!line&&!p.cooldown&&pedal>0&&p.gear>1&&roadIn(p.gear-1)<.78*motor.cut){requestGear(d,p.gear-1);return}
  if(p.cooldown||d.hand||line)return;
  // Road and axle must agree before an upshift. A burnout, clutch kick
  // or drift should never walk through the gears on wheel speed alone.
  const rpm=revs(d),road=d.v*overallRatio(p.gear)*rpmPerRad/tyreRadius;
  const input=shaftSpeed(d,p.gear)*rpmPerRad;
  const upshift=4100+2250*pedal-150*(p.gear-1);
- // In a held slide first gear only hangs on the limiter. A driver takes
- // second, the wheels spin faster and the angle stays up.
- if(p.gear===1&&d.rearward>.6&&pedal>.6&&d.v>6.5&&rpm>motor.cut-450){requestGear(d,2);return}
- // The same in any gear with the new handling: hanging on the limiter for a
- // third of a second is enough.
- d.redline=newDrive(d)&&d.drift>.5&&pedal>.6&&rpm>motor.cut-420?d.redline+dt:0;
- if(d.redline>.3&&p.gear<5){requestGear(d,p.gear+1);return}
- if(d.drift>.5&&newDrive(d)&&Math.max(input,road)>2300&&road<.84*input)return;
+ // Hanging on the limiter in a slide for a third of a second is enough for a
+ // change up, if the engine can still pull there.
+ d.redline=d.drift>.5&&pedal>.6&&rpm>motor.cut-420?d.redline+dt:0;
+ if(d.redline>.3&&p.gear<5&&roadIn(p.gear+1)>handsRules.up*motor.pullFrom){requestGear(d,p.gear+1);return}
+ // A slide keeps the gear that can spin the wheels: a change up in the middle of
+ // it lets the tyres grip and throws the car straight. Only the limiter shifts up,
+ // see above, and only a wheel that turns too slowly for the engine shifts down.
+ if(pedal>0&&Math.abs(d.rearAngle)>.14&&speed>5){
+  if(p.gear>1&&pedal>.5&&Math.max(input,road)<Math.max(2200,handsRules.down*motor.pullFrom)&&Math.max(input,road)*overallRatio(p.gear-1)/overallRatio(p.gear)<.8*motor.cut)requestGear(d,p.gear-1);
+  return;
+ }
  if(pedal>0&&rpm>upshift&&road>.84*input&&input>rpm*.93){
   requestGear(d,p.gear+1);
  }else if(p.gear>1&&Math.max(input,road)<1550+1250*Math.max(0,pedal)){
@@ -2765,27 +2729,6 @@ function engineTorque(d,rpm,gas,dt){
 // Four driven wheels need more revs behind the clutch to break loose, but
 // the bite must sit below the 4180-4350 band held by launch control.
 const dropRevs=()=>motor.frontShare?4100:3000;
-// After a full-throttle start the wheels may spin freely for a moment, then
-// the driver feathers the pedal until they grip. Only in first, pointing
-// straight: with lock on or the tail out the power stays on for a slide.
-function launchTrim(d,dt,pedal,auto,line){
- const p=d.powertrain;
- if(simulated(d))return p.trim=1; // the player lifts, not the game
- if(!auto||line||d.hand||pedal<.88||p.gear!==1){
-  if(!p.shift)p.launch=0;
-  p.trim=Math.min(1,p.trim+4*dt);return p.trim;
- }
- if(!p.launch&&d.v<3)p.launch=.001;
- if(!p.launch)return p.trim=Math.min(1,p.trim+4*dt);
- const spin=d.treadSpeed-d.v;
- if(d.v>0&&spin>1.5)p.launch+=dt;
- const straight=(1-smooth((Math.abs(d.steer)-.08)/.14))*(1-smooth((Math.abs(d.rearAngle)-.08)/.12));
- const allowed=lerp(launchSpin,1.2,smooth((p.launch-launchHold)/.8));
- const trim=1-straight*clamp((spin-allowed)*.16,0,.72);
- p.trim=lerp(p.trim,trim,1-Math.exp(-dt*14));
- return p.trim;
-}
-const launchSpin=13,launchHold=.45;
 function driveDemand(d,dt,pedal,line){
  const p=d.powertrain,auto=!p.manual||p.scripted;
  if(auto)chooseGear(d,dt,pedal,line);
@@ -2793,13 +2736,13 @@ function driveDemand(d,dt,pedal,line){
  const reverse=p.gear<0;
  const stop=!line&&((pedal<0&&(!auto||!reverse))||(auto&&pedal>0&&reverse));
  const target=stop?0:d.preRev||Math.abs(pedal);
- d.throttle=lerp(d.throttle,target,1-Math.exp(-dt*(target>d.throttle?p.flick||d.preRev||p.launch&&d.v<3&&!line?16:7:13)));
- d.brake=stop||line||d.hand;
+ d.throttle=lerp(d.throttle,target,1-Math.exp(-dt*(target>d.throttle?p.flick||d.preRev?16:7:13)));
+ d.brake=stop||line||d.hand||d.left>0;
  const rpm=revs(d),ratio=overallRatio(p.gear);
  const input=shaftSpeed(d,p.gear);
  const shiftGrip=p.shift?clamp(Math.max((p.shift-.23)/.06,1-p.shift/.14),0,1):1;
  const open=p.clutchPedal||p.flick&&p.shift||d.preRev;
- const gas=(open?d.throttle:d.throttle*shiftGrip)*launchTrim(d,dt,pedal,!p.manual&&!p.scripted,line);
+ const gas=open?d.throttle:d.throttle*shiftGrip;
  if(d.v>=0||pedal<=0)p.flick=false;
  p.staged=!!drivenFront(d)&&line&&!d.awdSpin&&pedal>0&&p.gear===1;
  p.torque=engineTorque(d,rpm,gas,dt);
@@ -2836,256 +2779,16 @@ function driveDemand(d,dt,pedal,line){
 }
 </script>
 <script>'use strict';
-// Electronics of a road car: ABS, stability control and what the front end
-// does by itself. They act through the pedals, the brakes of single wheels
-// and the steering rack. No force or rotation is added to the car.
-// Tests of the bare model leave them off, the game turns them on
-// (src/ui/systems.js).
-const systems={abs:false,esp:'off',chassis:false};
-const espLimits={full:.06,sport:.11,slide:.50,deep:.78,near:.12}; // slip angle of the body, rad
-const frontAxle={
- bite:1.12,   // extra grip of the front tyres
- slip:.135,   // a held key turns the wheels this far past the way they travel, rad
- lock:.74,    // opposite lock, rad
- quick:4.6,   // how fast the wheels swing into a slide, rad/s
- caster:.07,damping:.3,fade:.25, // let go of the wheel in a slide and it turns into it, see casterSteer()
-};
-const brakes={front:8800,rear:5000,grip:1.22,slip:.135}; // N per wheel at the tread
-function resetSystems(d){
- Object.assign(d,{bite:1,parallel:0,rearward:0,swing:0,sliding:0,espCut:0,espBrake:0,absWork:0,braking:1});
-}
-const slipLimit=d=>systems.esp==='full'?espLimits.full:lerp(espLimits.sport,espLimits.slide,d.sliding);
-// Which way the front axle travels, seen from the car. Wheels pointing there
-// roll freely.
-const frontTravel=d=>-Math.atan2(d.side-chassis.halfBase*d.turn,Math.max(1.2,Math.abs(d.v)));
-function stepSystems(d,dt,pedal,hand,line){
- const speed=Math.hypot(d.v,d.side),fresh=newDrive(d),live=systems.chassis&&!fresh&&!d.powertrain.scripted&&d.v>0;
- const tail=smooth((Math.abs(d.rearAngle)-.10)/.12),rolling=smooth((speed-2)/4);
- const bend=((d.ay||0)*Math.cos(d.beta)+d.ax*Math.sin(d.beta))/Math.max(4,speed);
- d.swing=lerp(d.swing,d.turn-bend,1-Math.exp(-dt*30));
- // The handbrake or a burnout says that the driver wants to slide. That stays
- // so until the car has straightened out.
- if(hand||line)d.sliding=1;
- else d.sliding=clamp(d.sliding+dt*(tail>.5&&pedal>=0?3:-2.2),0,d.sliding);
- // W+S turns on the locked front wheels. More grip there would hold it back.
- d.bite=live&&!line?frontAxle.bite:1;
- d.parallel=live&&!line?tail:0;
- d.rearward=live&&!line&&pedal>0?lerp(d.rearward,Math.max(tail,.6*d.sliding)*d.sliding,1-Math.exp(-dt*9)):0;
- if(fresh&&!line)d.rearward=d.drift*d.hold*(pedal>0);
- d.braking=systems.abs&&d.brake&&!hand&&!line?brakes.grip:1;
- // Stability control looks a third of a second ahead.
- let cut=0,hold=0;
- if(live&&systems.esp!=='off'&&!line&&rolling){
-  const limit=slipLimit(d),ahead=d.beta+lerp(.3,.4,d.sliding)*d.swing,over=Math.abs(ahead)-limit;
-  const range=lerp(.10,.22,d.sliding);
-  const need=rolling*clamp(over/range,0,1)*(d.turn*ahead>-.05?1:0);
-  // In a slide the engine stays in it, or the rear tyres bite and the car
-  // snaps back. Only a slide close to a spin costs power.
-  const deep=Math.abs(d.beta+espLimits.near*d.swing)-espLimits.deep;
-  hold=Math.sign(ahead)*need;cut=lerp(.92*need,rolling*clamp(deep/.4,0,.9),d.sliding);
-  if(systems.esp==='full'){
-   // Traction control: the driven wheels may slip only as much as pulls best.
-   const spin=Math.max(d.patches[0].speed,d.patches[1].speed)-d.v;
-   cut=Math.max(cut,clamp((spin-.9-.09*speed)*.4,0,.95));
-  }
- }
- d.espBrake=lerp(d.espBrake,hold,1-Math.exp(-dt*22));
- d.espCut=lerp(d.espCut,cut,1-Math.exp(-dt*(cut>d.espCut?22:7)));
- d.absWork*=Math.exp(-dt*9);
- return pedal>0?pedal*(1-d.espCut):pedal;
-}
-// Outer front wheel: it drags the nose back out of the turn. If the driver
-// brakes too, the inner side and the rear let go so that they can hold on.
-function espBrakeFor(w,d,brake){
- const hold=Math.abs(d.espBrake),outer=w.side*d.espBrake>0;
- if(w.front&&outer)return Math.max(brake,7600*hold);
- return brake*(1-hold*(w.front?.75:outer?.7:.9));
-}
-// Holds a braked wheel at the slip with the most grip. What the road gives
-// back and how far the speed is off tell how much pressure it can take.
-function antiLock(w,d,dt,brake,drive){
- const road=Math.abs(w.road);
- if(!systems.abs||d.powertrain.scripted||road<1.6||brake<=0)return brake;
- const inv=tyreRadius*tyreRadius/w.inertia,sign=Math.sign(w.road);
- const pulse=1+.28*Math.sin(2*PI*13*w.phase0);
- const slip=brakes.slip*pulse*(w.front?1:.8)*(1-.3*smooth((Math.abs(w.flex)-.03)/.09));
- const room=(w.speed*sign-road*(1-slip))/(dt*inv);
- const most=Math.max(0,-sign*w.fx+.3*room+sign*drive);
- w.phase0+=dt;
- if(most<brake*.94)d.absWork=Math.min(1,d.absWork+dt*30);
- return Math.min(brake,most);
-}
-</script>
-<script>'use strict';
-// How the car answers the keys. The tyre model underneath still works out
-// smoke, heat, wheel speeds, engine and suspension, but on a keyboard a
-// correct tyre answers late and turns a fast car hardly at all. So above
-// walking pace the path and the rotation come from here.
-// The keys always decide: A and D turn the nose, the throttle carries the
-// car. Nothing here picks an angle or adds throttle for the driver.
-// Tests of the bare model leave it off, the game turns it on (src/ui/systems.js).
-const motion={on:false};
-// Shared by every car. Each one then has its own values in feelOf below.
-const feel={
- grip:1.5,      // hardest corner without a slide, g
- slide:1.12,    // how hard a slide pulls the car round, g
- tighter:1.38,wider:.5, // the same with the key held into the slide and against it. Below zero the key bends the path the other way at once
- open:1.75,shut:2.5,    // how fast the key swings the tail out and back, rad/s
- deep:.98,flat:.60,     // widest angle at 50 km/h and above 130 km/h, rad
- settle:.55,lift:1.2,   // no key: the nose keeps its heading and the path comes round to it
- heavy:.075,heavySlide:.10, // rotational inertia, s
- cost:1.15,     // what a slide costs, g at 90 degrees
- kick:.52,      // drive out of a slide, g
- pull:.30,      // extra drive on grip, g. The straights are short: without it the car never seems to push
- brake:.80,     // extra stopping power, g
- gas:4.6,upTo:24,dab:.4, // how fast power alone lets the tail go, up to which speed, m/s, and how long after a dab of brake it still goes, s
- over:.35,      // a key turned against the slide straightens the car. Held this long, s, it throws it to the other side
- rescue:2.35,trail:.50, // brake and key together: how hard it pulls round, g, and how wide the tail goes, rad
-};
-// Three characters. power: what is left at the tread in a slide, kW/t. lean:
-// how far the body is shown to roll, dive and squat, against what the springs
-// really do. From a drone two degrees are a few pixels, so weight is drawn larger.
-const feelOf={
- // Heavy, with torque everywhere. A touch of throttle and the tail is gone. It
- // swings wide and slowly, changes sides late and slides a long way after.
- v8:{__proto__:feel,power:92,lean:[2.4,2.5,3.3],
-  gas:5.4,upTo:25,open:1.55,shut:2.2,deep:1.03,flat:.62,settle:.43,lift:1.05,heavy:.085,heavySlide:.12,tighter:1.5,wider:-.4,kick:.42,pull:.34,over:.45},
- // Light and stiff on a big turbo. Snaps from side to side and takes any angle.
- // Off boost there is little to work with, on boost it throws the car out.
- jz:{__proto__:feel,power:128,lean:[3.2,3.7,5.5],turbo:.55,
-  gas:4.9,upTo:22,open:2.5,shut:3.9,deep:1.10,flat:.66,settle:.75,lift:1.5,heavy:.055,heavySlide:.055,tighter:1.55,wider:.1,cost:1.25,kick:.56,pull:.40,over:.24},
- // Four driven wheels. The front pulls it straight again: shallow, quick slides
- // and the fastest way out. A deep one costs it dearly. At speed it wants a dab of brake, not only power.
- boxer:{__proto__:feel,power:134,lean:[1.6,1.5,1.45],
-  gas:4.4,upTo:22,dab:.8,open:1.8,shut:2.7,deep:.86,flat:.52,settle:.9,lift:1.7,heavy:.07,heavySlide:.085,tighter:1.42,cost:1.4,kick:.74,pull:.34,over:.40}
-};
-const ownFeel=()=>feelOf[vehicleCatalog[vehicleId].body];
-// Share of its shove a car has right now: a big turbo needs a moment.
-const blown=(d,own)=>own.turbo?lerp(own.turbo,1,smooth(((d.powertrain.spool||0)-.2)/.5)):1;
-// A held slide smokes sooner and thicker than the bare tyre would, and it does
-// so in a short mountain bend too, where the rubber has no time to heat up.
-const slideHeat=30,slideWarm=203,slideSmoke=.65;
-function resetMotion(d){
- Object.assign(d,{wheel:0,drift:0,hold:0,bend:0,keyHeld:0,keySide:0,brakeAge:9,swap:0,charge:0,kick:0,redline:0,scrape:0,brakeOn:0});
-}
-const newDrive=d=>motion.on&&!d.powertrain.scripted;
-// The key as a wheel: it starts at once and is all the way round in an eighth
-// of a second. Turning it back is quicker still.
-function turnWheel(d,dt,key){
- const rate=!key?9*steeringReturn:(key*d.wheel<0?17:8)*Math.max(.5,steeringSpeed);
- d.wheel+=clamp(key-d.wheel,-rate*dt,rate*dt);
- if(key!==d.keySide){
-  // Throwing the car from one side to the other breaks the tail loose.
-  d.swap=key&&d.keyHeld>.18?1:Math.max(0,d.swap);
-  if(key)d.keyHeld=0;
-  d.keySide=key||d.keySide;
- }
- if(key)d.keyHeld+=dt;else if(d.keyHeld)d.keyHeld=Math.max(0,d.keyHeld-dt*3);
- d.swap=Math.max(0,d.swap-dt);
-}
-// Front wheels on screen and in the tyre model: they point where the car
-// goes, with the key added.
-function steerMotion(d,dt,key){
- turnWheel(d,dt,key);
- const speed=Math.hypot(d.v,d.side),most=chassis.lock;
- const roll=smooth((speed-2.5)/3)*d.hold,travel=-Math.atan2(d.side-chassis.halfBase*d.turn,Math.max(1.2,Math.abs(d.v)));
- const goal=lerp(d.wheel*most,clamp(travel+d.wheel*.10,-frontAxle.lock,frontAxle.lock),roll);
- const step=dt*lerp(4.2,9,roll);
- d.returnRate=0;d.steer+=clamp(goal-d.steer,-step,step);
-}
-// What lets the tail go. Returns how fast, per second.
-function letGo(d,V,key,pedal,hand,own){
- if(hand&&V>4&&(key||Math.abs(d.beta)>.05))return 6;
- // Brake and key held together is what a late driver does. The tail comes
- // round, the car tightens its line and sheds speed at once.
- if(key&&pedal<0&&V>10&&d.keyHeld>.12)return 4;
- if(!key||pedal<.5||V<6||d.scrape>0)return 0;
- if(d.brakeAge<own.dab)return 5;
- if(d.swap>0&&V>11)return d.keyHeld>own.over?5:0;
- // Power alone. Past a certain speed the engine cannot do it any more: a fast
- // slide needs a flick, a dab of brake or the handbrake.
- return d.keyHeld>.17?own.gas*(1-smooth((V-own.upTo)/9)):0;
-}
-// was: the state before this step. push: what engine, brakes and air do along
-// the path, N. scrub: what the tyres lose sideways, N.
-function moveCar(d,dt,was,key,pedal,hand,line,push,scrub,pull){
- const own=ownFeel(),V=Math.hypot(was.v,was.side),beta=Math.atan2(was.side,was.v),turned=Math.abs(beta);
- const able=!line&&was.v>0&&turned<1.75?smooth((V-2)/2.5):0;
- d.hold+=clamp(able-d.hold,-dt*8,dt*6);
- d.brakeAge=pedal<0&&V>6?0:d.brakeAge+dt;d.brakeOn=pedal<0?d.brakeOn+dt:0;
- d.scrape=Math.max(0,d.scrape-dt);
- const loose=letGo(d,V,key,pedal,hand,own),braking=pedal<0?smooth(d.brakeOn/.12):0;
- const tail=beta+chassis.halfBase*was.turn/Math.max(4,V),sliding=smooth((Math.abs(tail)-.12)/.13);
- d.drift=loose?Math.min(1,d.drift+dt*loose):d.drift>sliding?Math.max(sliding,d.drift-dt*(d.swap>0&&key?9:2.4)):Math.min(sliding,d.drift+dt*5);
- // Against a barrier the car falls in line with it. The key that steers away
- // from it must not throw the car across the road into the other one.
- const caught=d.scrape>0&&!hand;
- if(caught){d.drift=Math.max(0,d.drift-dt*7);d.keyHeld=0;d.swap=0}
- if(d.hold<.001){d.bend=d.turn;d.kick=d.drift=0;return}
- const fast=smooth((V-13)/24),wheel=d.wheel,side=Math.sign(beta)||Math.sign(wheel)||1;
- // Rotation. On grip the nose follows the path. In a slide the key swings it
- // out and the last degrees come ever more slowly. A fast car swings lazily
- // and only goes shallow. The handbrake has no such end: it can spin the car.
- const widest=hand?2.6:lerp(lerp(own.deep,own.flat,fast),own.trail,braking),into=beta*Math.sign(wheel);
- const open=own.open*lerp(1.1,.62,fast)*(hand?1.35:1);
- const swing=into<0?own.shut*lerp(1,.72,fast):into<widest?open*(1-(into/widest)**2):-2*(into-widest);
- // Path. In a slide the car is pulled towards its nose. The key tightens or
- // widens the arc, about 3 to 1.
- const cap=Math.min(2.1,V*Math.tan(chassis.lock)/(2*chassis.halfBase));
- const corner=wheel*Math.min(cap,own.grip*9.81/V)*(caught?.4:1);
- const shape=clamp(beta/.33,-1,1),with_=wheel*side;
- const pullIn=lerp(own.slide*(with_>0?lerp(1,own.tighter,with_):lerp(1,own.wider,-with_)),with_>0?own.rescue*with_:own.slide*.7,braking)*9.81/V;
- const arc=clamp(shape*pullIn,-cap,cap)+(1-Math.abs(shape))*corner*.92;
- const bend=lerp(corner,arc,d.drift);
- // On grip the rear wheels follow the front ones round, with a few degrees of
- // slip at speed. With no key in a slide the nose stops turning in.
- const gripSwing=(.075*wheel*smooth(V/16)-chassis.halfBase*d.bend/Math.max(3,V)-beta)*8;
- const free=-(pedal>.1?own.settle:own.lift)*arc-beta*.3;
- const swingRate=lerp(gripSwing,lerp(free,Math.sign(wheel)*swing,Math.abs(wheel)),d.drift);
- d.bend=lerp(d.bend,bend,1-Math.exp(-dt/.045));
- const inertia=lerp(own.heavy,own.heavySlide,d.drift)*lerp(.8,1.25,fast);
- const turn=was.turn+(d.bend+swingRate-was.turn)*(1-Math.exp(-dt/inertia));
- const newBeta=beta+dt*(.5*(turn+was.turn)-d.bend);
- // Speed. A shallow slide costs almost nothing, a deep one burns it off.
- const mass=chassis.mass,cos=Math.cos(beta),sin=Math.sin(beta),slope=(pull.x*cos+pull.z*sin)/mass;
- const lift=blown(d,own),power=Math.min(.6*9.81,own.power/Math.max(6,V))*d.throttle*lift;
- // At low speed the engine wins, so a held key ends in a steady circle and not
- // at a standstill.
- const burn=9.81*own.cost*sin*sin*lerp(.3,1,smooth((V-4)/9));
- const stop=braking*own.brake*9.81*smooth(V/5),drag=pedal<0?.75*9.81+stop:pedal>.1?0:.16*9.81;
- // A clean way out of a slide throws the car down the road.
- if(d.drift>.6)d.charge=Math.min(1,d.charge+dt*turned*1.9);
- else if(d.charge>.15&&pedal>.5&&turned<.2){d.kick=Math.max(d.kick,d.charge);d.charge=0}
- else d.charge=Math.max(0,d.charge-dt);
- d.kick*=Math.exp(-dt/.55);
- const shove=pedal>.1&&d.powertrain.gear>0?own.pull*9.81*d.throttle*lift*smooth(V/7)*lerp(1,.45,smooth((V-26)/26)):0;
- const onGrip=(push+.3*scrub)/mass+slope-stop+shove,inSlide=power-burn-drag-(hand?.38*9.81:0)+slope;
- const gain=lerp(onGrip,inSlide,d.drift)+(pedal>.5?own.kick*9.81*d.kick*lift*(1-d.drift):0);
- const newV=Math.max(0,V+dt*gain),w=d.hold;
- const yaw=was.yaw+.5*dt*(turn+was.turn),course=was.yaw-beta+.5*dt*d.bend,run=.5*dt*(V+newV);
- d.x=lerp(d.x,was.x+run*Math.cos(course),w);d.z=lerp(d.z,was.z-run*Math.sin(course),w);
- d.yaw=lerp(d.yaw,yaw,w);d.turn=lerp(d.turn,turn,w);
- d.v=lerp(d.v,newV*Math.cos(newBeta),w);d.side=lerp(d.side,newV*Math.sin(newBeta),w);
- d.ax=lerp(d.ax,gain*cos+V*d.bend*sin,w);d.ay=lerp(d.ay,V*d.bend*cos-gain*sin,w);
-}
-function bodyLean(d){
- if(!newDrive(d))return [d.roll,d.pitch];
- const [roll,dive,squat]=ownFeel().lean;
- return [clamp(d.roll*roll,-.15,.15),clamp(d.pitch*(d.pitch<0?dive:squat),-.115,.085)];
-}
-</script>
-<script>'use strict';
 // How fast every metre of the road can be taken, so the road itself can tell
 // when to brake (src/render/pace.js). It knows only the bends ahead and what
 // the car can do. It never touches the car.
-const paceStep=.25,paceRules={
- corner:12.4,  // sideways pull a driver can count on, m/s2
- brake:11,     // braking a driver can count on. The car can do about half as much again
- most:78};
-// The physical car counts on its own tyres, with a little in hand.
-function carPace(){const pull=sheet.tyres.front.grip*tyreSets[carModel.tyres].grip*9.81;return {corner:.80*pull,brake:.74*pull,most:78}}
+const paceStep=.25;
+// Share of the grip of the front tyres it counts on. A car takes about .80 of it
+// through a long bend on the gas, and brakes a good deal harder. The rest is for
+// a driver who sees the colour a moment late.
+function carPace(){const pull=sheet.tyres.front.grip*tyreSets[carModel.tyres].grip*9.81;return {corner:.70*pull,brake:.66*pull,most:78}}
 let paceTable=null;
-function buildPace(rules=paceRules){
+function buildPace(rules=carPace()){
  // It becomes one row of a texture, and those end at 16384.
  const n=Math.min(15000,Math.round(circuit.length/paceStep)),ds=circuit.length/n,limit=new Float32Array(n),marks=new Float32Array(n);
  for(let i=0;i<n;i++)limit[i]=Math.min(rules.most,Math.sqrt(rules.corner/Math.max(1e-3,Math.abs(circuit.at(i*ds).k||0))));
@@ -3115,7 +2818,7 @@ function paceAt(s){
 const paceHint={on:true};
 uniform('paceMap',null);uniform('paceSpeed',0);uniform('paceSpot',0);
 function layPace(){
- const {n,limit,marks}=buildPace(carModel.on?carPace():motion.on?paceRules:{...paceRules,corner:8.4,brake:9}),data=new Uint16Array(2*n),half=T.DataUtils.toHalfFloat;
+ const {n,limit,marks}=buildPace(),data=new Uint16Array(2*n),half=T.DataUtils.toHalfFloat;
  for(let i=0;i<n;i++){data[2*i]=half(limit[i]/80);data[2*i+1]=half(marks[i])}
  U.paceMap.value?.dispose();
  const map=new T.DataTexture(data,n,1,T.RGFormat,T.HalfFloatType);
@@ -3158,8 +2861,13 @@ layPace();
 // tyres, air, gravity, barriers. The same tyre forces load the springs, so the
 // body rolls and dives because of what the car does, and it is drawn as computed.
 // One moment comes from elsewhere, calmSlide(), and a slider turns it off.
-const simulated=d=>carModel.on&&!d.powertrain.scripted;
-function resetCar(d){Object.assign(d,{handA:0,wheel:0,foot:0,busy:0,calmMoment:0,near:0,bend:0})}
+function resetCar(d){Object.assign(d,{handA:0,wheel:0,trail:0,slid:0,idle:0,push:0,meant:false,foot:0,left:0,graded:false,busy:0,lastBeta:0,calmMoment:0,bend:0,drift:0,redline:0,espCut:0,espBrake:0,absWork:0})}
+// Which way the car goes, seen from the car. Its rotation is left out on purpose:
+// hands hold the wheel to the road ahead and do not follow every turn of the body.
+// So the rotation itself loads the front tyres and they brake it, as in any car.
+// With the rotation in here the wheels ran after it, nothing braked the front and
+// every change of drift direction threw the car over.
+const carTravel=d=>-Math.atan2(d.side,Math.max(1.2,Math.abs(d.v)));
 // Share of its best force that a tyre gives. near is the slip against the slip
 // where a straight line would reach the peak. Best at 1.3, then a gentle fall.
 const gripShare=near=>near<.7?near:near<1.3?1-(1.3-near)**2/1.2:1;
@@ -3185,24 +2893,40 @@ function turnTyre(w,dt,drive,brake){
  // Across it the carcass needs some road to build up its force.
  const speed=Math.max(velocity,.38*Math.abs(w.speed));
  w.flex=lerp(w.flex,w.slipY/speed,1-Math.exp(-dt*speed/sheet.tyres.relax));
- const x=(pre-w.road)*k/(1+dt*inv*k),y=-w.normal*t.side*set.stiff*w.flex,want=Math.hypot(x,y);
- w.near=want/Math.max(1,w.peak);
- // Fast sliding rubber grips worse, and melting rubber worse still: a burnout
- // is held by the two front tyres that stand still.
- const rub=Math.hypot(w.speed-w.road,w.slipY),melt=smooth((w.contactHeat-190)/110)*smooth(rub/6);
- const force=w.peak*gripShare(w.near)*(1-t.fall*smooth((w.near-1.3)/3.2))*(1-sheet.tyres.rub*smooth((rub-5)/13))*(1-sheet.tyres.melt*melt),scale=Math.min(1,force/Math.max(1e-5,want));
- w.fx=x*scale;w.fz=y*scale;
- const after=free-dt*inv*w.fx;w.speed=Math.sign(after)*Math.max(0,Math.abs(after)-slowdown);
+ const y=-w.normal*t.side*set.stiff*w.flex,melted=smooth((w.contactHeat-190)/110);
+ // The force of a sliding tyre points against its slip, so a spinning wheel
+ // pushes where it turns. The speed of the wheel after the step belongs to that
+ // slip, and it depends on the force: a few rounds settle both.
+ let share=1,x=0,after=pre;
+ for(let i=0;i<4;i++){
+  x=(pre-w.road)*k*share/(1+dt*inv*k*share);after=pre-dt*inv*x;
+  const want=Math.hypot((after-w.road)*k,y);
+  w.near=want/Math.max(1,w.peak);
+  // Fast sliding rubber grips worse, and melting rubber worse still: a burnout
+  // is held by the two front tyres that stand still.
+  const rub=Math.hypot(after-w.road,w.slipY),melt=melted*smooth(rub/6);
+  const force=w.peak*gripShare(w.near)*(1-t.fall*smooth((w.near-1.3)/3.2))*(1-sheet.tyres.rub*smooth((rub-8)/13))*(1-sheet.tyres.melt*melt);
+  share=Math.min(1,force/Math.max(1e-5,want));
+ }
+ w.fx=x;w.fz=y*share;
+ const spun=free-dt*inv*w.fx;w.speed=Math.sign(spun)*Math.max(0,Math.abs(spun)-slowdown);
 }
 // Anti-lock: keeps a braked wheel near its best slip. A front tyre that also
 // corners is let slip more, because its force points where it slides: so a full
 // brake with a full key gives about as much braking as turning. The rear is held
 // back in a bend to keep the tail behind the car.
+// In a slide the player began the rear tyres scrape sideways anyway. There, under
+// a pedal with a travel (pad), it lets them slip more, the deeper the pedal the
+// more, and keeps the front ones for steering. So the brake slows the car and the
+// angle stays. Holding the rear at its best slip made every brake, light or full,
+// end the slide in the same way.
+const slideBrake={from:.10,full:.40,front:-.03,rear:.28}; // pedal, and slip added to the front and to the rear
 function easeBrake(w,d,dt,brake,drive){
  const road=Math.abs(w.road);
- if(!systems.abs||road<1.6||brake<=0)return brake;
+ if(!carModel.abs||road<1.6||brake<=0)return brake;
  const inv=tyreRadius*tyreRadius/w.inertia,sign=Math.sign(w.road),pulse=1+.2*Math.sin(2*PI*13*w.phase0);
- const slip=(w.front?.098:.080)*pulse*(1-(w.front?-.3:.5)*smooth((Math.abs(w.flex)-.02)/(w.front?.08:.05)));
+ const deep=d.meant&&d.graded?sat((Math.max(d.left,-d.foot)-slideBrake.from)/(slideBrake.full-slideBrake.from))*smooth((Math.abs(d.rearAngle)-.10)/.14):0;
+ const slip=((w.front?.098:.080)+(w.front?slideBrake.front:slideBrake.rear)*deep)*pulse*(1-(w.front?.12:.5)*smooth((Math.abs(w.flex)-.02)/(w.front?.08:.05)));
  const room=(w.speed*sign-road*(1-slip))/(dt*inv),most=Math.max(0,-sign*w.fx+.3*room+sign*drive);
  w.phase0+=dt;
  if(most<brake*.94)d.absWork=Math.min(1,d.absWork+dt*30);
@@ -3226,19 +2950,31 @@ function keepStable(d,dt,pedal,line){
  d.absWork*=Math.exp(-dt*9);
  return pedal>0?pedal*(1-d.espCut):pedal;
 }
+// Outer front wheel: it drags the nose back out of the turn. If the driver
+// brakes too, the inner side and the rear let go so that they can hold on.
+function espBrakeFor(w,d,brake){
+ const hold=Math.abs(d.espBrake),outer=w.side*d.espBrake>0;
+ if(w.front&&outer)return Math.max(brake,7600*hold);
+ return brake*(1-hold*(w.front?.75:outer?.7:.9));
+}
 // Help for the driver, no tyre does this: in a slide the nose swings round more
-// slowly, so there is time to answer. It picks no angle and turns no wheel. The
-// handbrake and a burnout switch it off.
+// slowly, so there is time to answer. It picks no angle and turns no wheel. It is
+// stronger under the handbrake, where nothing but the front tyres acts and half a
+// second would be enough for a spin. A burnout switches it off.
 function calmSlide(d,V,hand,line){
- if(!carModel.calm||hand||line||d.v<=0)return 0;
+ if(!carModel.calm||line||d.v<=0)return 0;
  const slide=smooth((Math.abs(d.rearAngle)-.13)/.16)*smooth((V-5)/6);
- return -3*carModel.calm*slide*chassis.yawInertia*(d.turn-d.bend);
+ return -(hand?8:4.8)*carModel.calm*slide*chassis.yawInertia*(d.turn-d.bend);
+}
+// Straight to an angle at a steady pace, without the hands of a player.
+function turnRack(d,dt,rack){
+ d.steer+=clamp(clamp(rack,-1,1)*chassis.lock-d.steer,-2.6*dt,2.6*dt);d.handA=d.wheel=d.steer/chassis.lock;
 }
 // One step. The steering angle has been set before, see hands.js.
 function stepCar(d,dt,pedal,steering,hand,line=false){
  const V=Math.hypot(d.v,d.side);
- if(line){const goal=clamp(steering,-1,1)*chassis.lock;d.steer+=clamp(goal-d.steer,-2.6*dt,2.6*dt);d.handA=d.wheel=d.steer/chassis.lock}
- d.hand=hand;d.locking=line;d.bite=d.braking=1;d.parallel=d.rearward=d.sliding=d.kick=0;
+ if(line)turnRack(d,dt,steering);
+ d.hand=hand;d.locking=line;
  d.awdSpin=!!(line&&drivenFront(d)&&pedal>0&&steering&&d.powertrain.gear===1);
  pedal=keepStable(d,dt,pedal,line);
  const drive=driveDemand(d,dt,pedal,line),front=drivenFront(d);
@@ -3256,6 +2992,10 @@ function stepCar(d,dt,pedal,steering,hand,line=false){
   const press=-(w.front?sheet.air.liftFront:sheet.air.liftRear)*.61*d.v*d.v;
   if(press){w.normal+=press;w.load=w.normal/nominalLoad}
   touchGround(w,d);
+  // A burnout is meant to stay on the spot, while the rear tyres have more grip
+  // than the front ones can hold. So the locked front holds better than it would.
+  // This is set by hand, and only without a key: a donut has to move.
+  if(line&&w.front&&!front&&!steering)w.peak*=1.6;
   const push=w.front?driveFront*.5-w.side*frontDiff:driveRear*.5-w.side*diff;
   let brake=0;
   if(d.awdSpin){if(w.front)brake=steering*w.side<0?9800:50*awd.awdBrake*pedal}
@@ -3263,6 +3003,7 @@ function stepCar(d,dt,pedal,steering,hand,line=false){
   // Burnout: the front brakes hold the car. With a key the inner one lets go.
   else if(w.front&&line)brake=pedal>0&&steering*w.side>0?0:15000;
   else if(!w.front&&hand)brake=14000;
+  else if(d.left&&!line)brake=(w.front?sheet.brakes.front:sheet.brakes.rear)*d.left;
   else if(d.brake&&!line&&(!hand||pedal*d.v<0))brake=(w.front?sheet.brakes.front:sheet.brakes.rear)*Math.abs(pedal);
   else if(!pedal&&V<.6)brake=900; // left alone it stays where it stopped
   if(d.espBrake)brake=espBrakeFor(w,d,brake);
@@ -3310,6 +3051,18 @@ function driveCar(d,dt,h){
  moveHands(d,dt,h);
  stepCar(d,dt,moveFeet(d,dt,h),h.steer,h.hand);
 }
+// The demo, the test run and the tests: pedal and rack given as they are.
+function driveScript(d,dt,pedal,rack,hand=false){
+ turnRack(d,dt,rack);d.foot=pedal;d.left=0;d.graded=false;stepCar(d,dt,pedal,rack,hand);
+}
+function frontLock(d,dt,level,steering=0){
+ // W+S while moving first clamps the front brakes and revs the engine on
+ // an open clutch. Once stopped the driven wheels spin against them.
+ if(!d.locking&&Math.hypot(d.v,d.side)>.65){
+  d.preRev=level;stepCar(d,dt,0,steering,false,true);
+  d.preRev=0;d.locking=false;
+ }else stepCar(d,dt,level,steering,false,true);
+}
 </script>
 <script>'use strict';
 // The driver between the keys or the pad and the car. Both devices end up as
@@ -3318,13 +3071,39 @@ function driveCar(d,dt,h){
 // the pedals as hands and feet would, and the tyres do the rest.
 const handsRules={
  swift:.062,padSwift:.028, // lag of the steering, s. Twice in a row, so it starts and ends softly
+ counter:.28,rescue:.12,counterOff:.25, // keys against a slide: s to the full countersteer and back to a loose wheel
+ // rescue: the same in a slide nobody asked for, after a wall for example
  near:1.10,                // a fully held key loads the front tyres this far, 1.3 is their best angle
- catchNear:1.0,            // the same past the direction of travel, when catching a slide
- gasUp:5.5,gasDown:14,     // how fast the foot moves, 1/s
+ catchNear:1.0,slideNear:.6, // the same past the direction of travel: with grip, and against a slide
+ gasUp:5.5,gasDown:14,slideDown:3,     // how fast the foot moves, 1/s
  share:.88,wait:.95,careful:.5, // of the grip left over by cornering, how much W may use for drive
+ waitFront:1.3,pull:.15,   // the same for driven front wheels: past their best they only run wide, so the foot is braver
+ lit:.7,litSteady:1.5,     // a turbo in a slide: least pedal that keeps the boost, and a calmer foot, because it answers late
+ litFrom:4,brink:.6,litLeast:.3, // that pedal needs this speed, m/s, and past this angle, rad, goes down to litLeast
+ agree:.3,                 // share of the rear grip that stays sideways while the driver countersteers, see footLimit()
+ down:.8,up:.55,           // share of the revs from which the engine pulls: below, a slide needs a lower gear, and a higher one must reach it
+ deepen:.75,steady:3,pushMost:3, // W in a slide, see footLimit()
+ trailOff:.03,trailLag:.03, // slip left to a released wheel off the gas when the slide was an accident, and its lag, s
+ keep:.35,stay:.35,slip:1.7,slideFrom:.16,slideFull:.28, // angle of the tail at which the foot stops waiting for grip and starts to push
  pressBrake:12,            // how fast the foot goes down on the brake, 1/s
+ rack:4.4,                 // fastest the front wheels turn, rad/s
+ settle:1.2,               // s after a slide until the full range of a normal bend is back
+ loosen:.6,loosenOff:.15,  // a slide that grows this fast, rad/s, leaves a released wheel rolling free, on and off the gas
+ turnIn:.45,               // pad, off the gas or on the brake: the stick into the bend in a slide leaves the wheels at this share of the way from straight to where the car goes
+ bothFrom:.35,bothEnd:.70, // with grip, a brake pressed this deep takes the foot off the gas
  dead:.12,bow:1.55         // pad: dead zone of the stick and how gentle it is about the centre
 };
+// What a released wheel does when the gas goes off in a slide. It keeps the front
+// tyres at this share of the slip where they grip best, and that hold fades, s. So the car
+// goes on sideways on its momentum and the angle dies down, how fast is up to
+// the player. With no hold the front rolls freely and the rear tyres pull the
+// car straight in half a second, which felt as if the game did it.
+const coastSets={
+ fade:{label:'Gaśnie',tip:'leci bokiem, kąt powoli gaśnie',hold:1.9,fade:2.2},
+ short:{label:'Krócej',tip:'leci bokiem około sekundy',hold:1.25,fade:1.5},
+ free:{label:'Do kontry',tip:'leci bokiem, aż skontrujesz',hold:1.7,fade:30}
+};
+let steeringSpeed=1,steeringReturn=1; // sliders, src/ui/panel.js
 const hands={steer:0,gas:0,brake:0,hand:false,floor:false,pad:false,live:false};
 const padSeen={index:-1,buttons:[]};
 // Read once per frame. Whoever moved last drives: touching the pad takes over
@@ -3364,13 +3143,42 @@ function moveHands(d,dt,h){
  const V=Math.hypot(d.v,d.side),lag=(h.pad?handsRules.padSwift:handsRules.swift)/(h.steer?steeringSpeed:steeringReturn),k=1-Math.exp(-dt/lag);
  // A filter without a rate limit: the car turns in proportion to how long the
  // key is held, a tap as much as a long press.
- d.handA+=(h.steer-d.handA)*k;d.wheel+=(d.handA-d.wheel)*k;
+ // Against a slide a key is a pair of hands that needs time. A tap is a small
+ // correction and only a held key becomes the full countersteer. Otherwise the
+ // front tyres change sides in a tenth of a second and throw the whole car.
+ const slid=h.pad?0:smooth((Math.abs(d.rearAngle)-.10)/.10)*smooth((V-2)/3),against=Math.sign(carTravel(d));
+ const now=d.handA*against,goal=h.steer*against,most=now>=0&&goal!==now&&goal>=0?dt/lerp(1e-4,goal>now?(d.meant?handsRules.counter:handsRules.rescue)/(.5+1.4*now):handsRules.counterOff,slid):1;
+ d.handA+=clamp((h.steer-d.handA)*k,-most,most);d.wheel+=(d.handA-d.wheel)*k;
  const side=Math.sign(d.wheel),range=steerRange(V);
  // Catching a slide: towards the way the car really goes the wheels may turn
  // as far as it takes. Only the driver's key turns them there.
- const f=sheet.tyres.front,set=tyreSets[carModel.tyres],best=handsRules.catchNear*f.grip*set.grip/(f.side*set.stiff);
- const open=side*frontTravel(d)*smooth((V-2)/3)+best;
- d.returnRate=0;d.steer=d.wheel*clamp(Math.max(range,open),0,chassis.lock);
+ const f=sheet.tyres.front,set=tyreSets[carModel.tyres],peak=f.grip*set.grip/(f.side*set.stiff),best=lerp(handsRules.catchNear,handsRules.slideNear,smooth((Math.abs(d.rearAngle)-.10)/.10))*peak;
+ // In a normal bend the range counts the bend itself, so the tyres get all they
+ // can use. In a slide it must not: see carTravel(). The memory of the slide
+ // carries it through the moment when a car changing sides points straight.
+ d.slid=Math.max(smooth((Math.abs(d.rearAngle)-.10)/.10),d.slid-dt/handsRules.settle);
+ const bend=(1-smooth(d.slid*2))*chassis.halfBase*d.turn/Math.max(1.2,V);
+ const open=side*(carTravel(d)+bend)*smooth((V-2)/3)+best;
+ // A released wheel in a slide does not stay straight: the trail of the front
+ // axle pulls it after the way the car goes. A held key overrules it. Off the
+ // gas see coastSets. A slide nobody asked for straightens at once. While the
+ // angle grows the wheel runs free, so it does not feed the slide by itself.
+ const push=Math.min(1,h.gas*2),coast=coastSets[carModel.coast];d.idle=push<.5&&Math.abs(d.rearAngle)>.06?d.idle+dt:0;
+ const least=handsRules.trailOff,off=d.meant?lerp(least,Math.max(least,coast.hold*1.3*peak),Math.exp(-d.idle/coast.fade)):least;
+ const way=carTravel(d),free=Math.sign(way)*Math.max(0,Math.abs(way)-lerp(off,sheet.steering.trail,push)*(1-clamp(Math.sign(d.beta)*(d.turn-d.bend)/lerp(handsRules.loosenOff,handsRules.loosen,push),0,1)));
+ const loose=(1-Math.min(1,Math.abs(d.wheel)))*smooth((Math.abs(d.rearAngle)-.10)/.14)*smooth((V-2)/3);
+ d.trail+=(loose*free-d.trail)*(1-Math.exp(-dt/handsRules.trailLag));
+ // Into the bend while the car slides without gas: the wheels turn from where
+ // they stand, a few degrees, as far as the tyres still pull. Turned all the way
+ // they only scraped and the nose fell out of the bend. The limit follows the
+ // angle, so the deeper the slide the less they feed it. On the gas they go all
+ // the way: a held stick must never countersteer by itself. Keys know only all or
+ // nothing, there S and a key gather the car up as they always did.
+ const into=side*carTravel(d),soft=h.pad&&into<0?smooth(d.slid*2)*Math.max(1-push,sat(h.brake*5)):0;
+ let rack=clamp(d.wheel*clamp(Math.max(range,open),0,chassis.lock)+d.trail,-chassis.lock,chassis.lock);
+ if(soft)rack=lerp(rack,side*Math.min(side*rack,into*handsRules.turnIn),soft);
+ const reach=handsRules.rack*dt;
+ d.steer+=clamp(rack-d.steer,-reach,reach);
 }
 // Torque the engine could give now with the pedal on the floor.
 function torqueOnTap(p,rpm){
@@ -3396,30 +3204,64 @@ function footLimit(d,dt){
   const peak=pair[0].peak+pair[1].peak,side=Math.abs(pair[0].fz+pair[1].fz);
   const spin=Math.max(pair[0].speed,pair[1].speed)-Math.abs(d.v),slip=spin/Math.max(4,Math.abs(d.v));
   // Nothing left once a tyre is past its best: then the foot waits for grip.
-  const past=smooth((Math.max(pair[0].near,pair[1].near)-handsRules.wait)/.5);
+  const past=smooth((Math.max(pair[0].near,pair[1].near)-(pair===d.frontPatches?handsRules.waitFront:handsRules.wait))/.5);
   const room=Math.sqrt(Math.max(0,peak*peak-side*side))*(1-.75*smooth((slip-.10)/.18))*(1-past);
-  most=Math.min(most,pedalFor(d,Math.max(250,handsRules.share*room)/part));
+  most=Math.min(most,pedalFor(d,Math.max(250,handsRules.share*room,pair===d.frontPatches?handsRules.pull*peak:0)/part));
   busy=Math.max(busy,smooth((side/Math.max(1,peak)-.16)/.26));
  }
- busy=Math.max(busy,smooth((Math.abs(d.wheel)-.12)/.4),smooth((Math.abs(d.rearAngle)-.05)/.08));
+ busy=Math.max(busy,smooth((Math.abs(d.wheel)-.12)/.4),smooth((Math.abs(d.rearAngle)-.02)/.05));
+ // In a slide there is no grip to wait for. The foot spins the wheels as fast
+ // as the tail can bear: what the rear tyres need sideways to balance the front
+ // they keep, all the rest pushes the car where its nose points. A key into the
+ // bend asks for more spin and a deeper angle. No force is added, only gas.
+ // Once pushing, it goes on to a much smaller angle as long as the key asks for
+ // the slide. So a slide that a countersteer nearly ended can be picked up again.
+ // It never lifts on its own while the car still slides: the rear tyres would
+ // bite at once and throw the car straight. Ending the slide is for the driver.
+ // With driven front wheels it may lift: they pull the car straight, not throw it.
+ // A slide nobody asked for, with neither handbrake nor E, is first left to grip.
+ const asked=!d.meant?handsRules.slip:d.push>0?d.wheel*d.rearAngle>.02?handsRules.keep:share>0?1:handsRules.stay:1;
+ const slide=smooth((Math.abs(d.rearAngle)-handsRules.slideFrom*asked)/((handsRules.slideFull-handsRules.slideFrom)*asked))*smooth((Math.hypot(d.v,d.side)-2)/2);
+ if(slide>0&&share<1){
+  const [a,b]=d.patches,dir=Math.sign(d.rearAngle),across=Math.abs(a.slipY+b.slipY)/2,spin=(a.speed+b.speed)/2-d.v,all=Math.max(1,(a.peak+b.peak)*.8); // both rear wheels may be in the air
+  let nose=0;for(const w of d.frontPatches)nose+=-w.s*w.fx+w.c*w.fz;
+  // A countersteer turns the nose out, and gas enough to hold the angle against
+  // it would fight the driver's own hands. The foot then keeps the tail biting.
+  const least=lerp(.12,handsRules.agree,sat(-d.wheel*dir*1.5));
+  const need=clamp(-dir*nose*(chassis.halfBase-chassis.cg)/(chassis.halfBase+chassis.cg)/all,least,.95);
+  const deeper=(d.beta-d.lastBeta)/dt*Math.sign(d.beta);
+  const k=clamp(Math.sqrt(1/(need*need)-1)+handsRules.deepen*sat(d.wheel*dir)-(motor.turbo?handsRules.litSteady:handsRules.steady)*deeper,.25,handsRules.pushMost);
+  // The least pedal of a turbo is for a slide the driver began. It goes down when
+  // the tail is about to pass the car, unless a held key wants the slide deeper.
+  const deep=sat(d.wheel*dir*4),run=smooth((Math.hypot(d.v,d.side)-handsRules.litFrom)/1.5);
+  const brink=(1-deep)*smooth((Math.abs(d.rearAngle)+.15*deeper-handsRules.brink)/.25);
+  const floor=motor.turbo&&d.meant?Math.max(run,deep)*lerp(handsRules.lit,handsRules.litLeast,brink):0;
+  d.push=lerp(d.push,k,1-Math.exp(-dt*12));
+  most=lerp(most,clamp(pedalFor(d,all*d.push/Math.hypot(1,d.push)/(1-share))+(d.push*across-spin)*.06,floor,1),slide);
+ }else d.push=0;
+ d.lastBeta=d.beta;
  // From one bend straight into the next the foot stays careful for a moment.
  d.busy=Math.max(busy,d.busy-dt/handsRules.careful);
  return lerp(1,most,d.busy*smooth((Math.hypot(d.v,d.side)-1.5)/3));
 }
 // Returns the pedal as the rest of the drivetrain knows it: gas above zero,
-// brake below.
+// brake below. With the handbrake on, a turbo is kept spinning with a full pedal.
 function moveFeet(d,dt,h){
- const goal=h.brake>0?-h.brake:h.gas*(carModel.foot&&!h.floor?footLimit(d,dt):1);
+ if(h.hand||h.floor&&h.gas>0)d.meant=true;else if(Math.abs(d.rearAngle)<.06)d.meant=false;
+ // Two pedals at once, on a pad: the left foot slows the car while the gas keeps
+ // the tail out. With grip a hard brake still takes the gas off, so holding both
+ // does not make the road to a stop any longer.
+ const lift=h.pad&&h.brake>0&&h.gas>.05&&d.v>4?1-smooth((h.brake-handsRules.bothFrom)/(handsRules.bothEnd-handsRules.bothFrom))*(1-d.slid):0;
+ d.left=lift>0?h.brake:0;d.graded=h.pad;
+ const goal=h.brake>0?lift>0?h.gas*lift:-h.brake:h.gas*(carModel.foot&&!h.floor&&!(h.hand&&motor.turbo)?footLimit(d,dt):1);
  if(h.pad||goal===0)d.foot=goal;
  else if(goal<0)d.foot=Math.max(goal,Math.min(0,d.foot)-dt*handsRules.pressBrake);
- else{const from=Math.max(0,d.foot);d.foot=from+clamp(goal-from,-dt*handsRules.gasDown,dt*(h.floor?20:handsRules.gasUp))}
+ else{const from=Math.max(0,d.foot);d.foot=from+clamp(goal-from,-dt*(d.meant&&!drivenFront(d)?handsRules.slideDown:handsRules.gasDown),dt*(h.floor?20:handsRules.gasUp))}
  return d.foot;
 }
 </script>
 <script>'use strict';
-// Four-wheel rigid body. Local +X forward, +Z right, positive yaw left.
-// Wheel forces are in N, torques in N m. ABS and stability control live in
-// systems.js and reach the car only through its pedals and brakes.
+// How the axles share the drive. Forces at the tread in N, torques in N m.
 function differential(d,drive,dt,front=false){
  const [left,right]=front?d.frontPatches:d.patches;
  const delta=(right.speed-left.speed)/tyreRadius;
@@ -3438,204 +3280,8 @@ function centreTransfer(d,drive,dt){
  // Limited-slip coupling opposes relative rotation, never overshoots
  // synchronism. Release with the handbrake for a free rear lock.
  const match=Math.abs(delta)/(dt*(1/(fl.inertia+fr.inertia)+1/(rl.inertia+rr.inertia)));
- const lock=awd.awdLock/50*(1-.8*d.rearward);
+ const lock=awd.awdLock/50;
  return Math.sign(delta)*Math.min(match,Math.abs(delta)*64*lock,(75+.18*Math.abs(drive*tyreRadius))*lock);
-}
-let steeringSpeed=1,steeringReturn=1;
-// Digital input is a request for rack speed. Build speed progressively
-// from neutral, keeping a quick unwind and the full mechanical lock.
-// No key means no steering command, including during a spin.
-function keyboardForces(d,dt,pedal,key,hand){
- if(key!==d.keyDirection){d.keyTime=0;d.keyDirection=key}
- const speed=Math.hypot(d.v,d.side);
- const reversing=key*d.steer<0;
- if(key&&!reversing)d.keyTime+=dt;
- else d.keyTime=0;
- const road=smooth((speed-1.5)/7);
- const initial=lerp(1,.105+.16/(1+(speed/13)**2),road);
- const build=smooth((d.keyTime-.065)/(.26+.21*smooth((speed-9)/20)));
- const rate=lerp(initial,1,build);
- // A handbrake entry or existing rear slip calls for faster hands.
- // The driver still chooses the direction and when to stop.
- const slide=smooth((Math.abs(d.rearAngle)-.045)/.17)*road;
- // Once the rack points near the direction of travel, give the driver
- // more time to release the countersteer key. Holding it still adds lock.
- const counter=smooth((-key*d.rearAngle-.03)/.12);
- const nearTravel=smooth((key*(d.beta+d.steer)+.09)/.09);
- const response=hand?1:lerp(rate,1,slide)*(1-.9*counter*nearTravel);
- const unwind=lerp(.39,1,Math.max(slide,smooth(Math.abs(d.steer)/.13)));
- forces(d,dt,pedal,key,hand,false,steeringSpeed*(reversing?unwind:response));
-}
-// A key turns the wheels only as far as the tyres still pull, at any speed.
-// Full lock on a fast car would just push the front straight on.
-function steerGoal(d,input){
- const counter=smooth((-input*d.beta-.12)/.15); // a tap corrects, a held key throws the car over
- const most=lerp(chassis.lock,frontAxle.slip,smooth((Math.hypot(d.v,d.side)-3)/6))*(1-.75*counter*(1-smooth((d.keyTime-.08)/.35))),lock=Math.max(chassis.lock,frontAxle.lock);
- // Close to a spin the power steering no longer lets you turn further in.
- const hold=input*d.espBrake>0?Math.abs(d.espBrake):0;
- return input*clamp(input*frontTravel(d)+most*(1-1.8*hold),lerp(.05,-lock,hold),lock);
-}
-// Hands off the wheel in a slide: caster turns the front wheels towards the
-// way the car is really going, as on any car with a sound front axle.
-function casterSteer(d,dt){
- const pull=smooth((Math.abs(d.rearAngle)-.07)/.10)*smooth((d.v-3)/4);
- if(!pull)return false;
- const travel=frontTravel(d),side=Math.sign(d.beta),angle=Math.abs(d.beta);
- // The damped column gives way to a slide that grows and holds back one that
- // collapses, so the car comes straight at a steady pace.
- const short=clamp(frontAxle.caster-frontAxle.damping*(side*d.swing+frontAxle.fade*angle),-.14,.13)*smooth(angle/.2);
- const goal=clamp(travel+side*short,-frontAxle.lock,frontAxle.lock);
- const step=dt*frontAxle.quick*pull;
- d.returnRate=0;d.steer+=clamp((goal-d.steer)*(1-Math.exp(-dt*13)),-step,step);
- return true;
-}
-function stepSteering(d,dt,input,scale=steeringSpeed){
- if(newDrive(d)&&!d.locking){steerMotion(d,dt,Math.sign(input));return}
- const geared=systems.chassis&&!d.powertrain.scripted&&!d.locking&&d.v>0;
- if(input!==0){
-  // Use chassis speed in m/s, including sideways travel. Wheelspin
-  // during a stationary burnout must not slow the steering rack.
-  d.returnRate=0;
-  const speed2=d.v*d.v+d.side*d.side;
-  const rate=.50+1.65/(1+speed2/(15*15));
-  let time=dt*scale;
-  if(geared){
-   // Towards the way the car travels the wheels almost turn by themselves.
-   const off=steerGoal(d,input)-d.steer,easy=off*(frontTravel(d)-d.steer)>0?smooth((Math.abs(d.rearAngle)-.05)/.1):0;
-   const step=Math.max(time*rate,dt*easy*frontAxle.quick);
-   if(easy||input*d.steer>=0){d.steer+=clamp(off*(1-(easy?Math.exp(-dt*30):0)),-step,step);return}
-  }
-  if(input*d.steer<0){
-   // Quicker manual unwind, then use only the remaining time to
-   // build opposite lock at the normal speed-dependent rate.
-   const unwind=4.3*Math.sqrt(rate/2.55);
-   const toCentre=Math.abs(d.steer)/unwind;
-   if(time<toCentre){d.steer-=Math.sign(d.steer)*unwind*time;return}
-   d.steer=0;time-=toCentre;
-  }
-  const travel=time*rate;
-  d.steer+=clamp((geared?steerGoal(d,input):chassis.lock*input)-d.steer,-travel,travel);
-  return;
- }
- if(geared&&casterSteer(d,dt))return;
- if(!d.steer){d.returnRate=0;return}
- // Use each front contact from the last 240 Hz step. Positive steer
- // points left, so a leftward tyre force (negative wheel Z) unwinds it.
- // Mechanical trail remains as pneumatic trail falls away in a slide.
- let moment=0,rolling=0;
- for(const w of d.frontPatches){
-  const speed=Math.abs(w.speed);
-  const roll=speed/(speed+3);
-  const trail=.022+.032/(1+64*w.flex*w.flex);
-  moment+=roll*trail*w.fz;
-  rolling+=roll*.5;
- }
- const sign=Math.sign(d.steer),angle=Math.abs(d.steer);
- // A damped steering column with light centring assist. Bound the road
- // torque near centre so that a slide cannot command opposite lock.
- // Effective inertia, damping and spring are tuned for keyboard input.
- const feedback=clamp(-sign*moment*.34,-60*angle,90*angle);
- // Take up the last few degrees faster on a rolling tyre. Fade this
- // out at large rack angles and in a slide so the driver can hold lock.
- const smallAngle=.055+.07*smooth((Math.abs(d.v)-14)/6);
- const trim=(1-smooth(angle/smallAngle))*smooth((Math.abs(d.v)-3)/12)
-  *(1-smooth(Math.abs(d.rearAngle)/.16));
- // More caster feedback when the front contact is heavily loaded.
- // As the rear comes back, unload excess opposite lock before it
- // can start a second slide. Only unwind, never cross rack centre.
- const caster=smooth((-sign*moment-15)/90)*smooth(angle/.12)*smooth((Math.abs(d.v)-3)/10);
- const excess=smooth((sign*(d.beta+d.steer)+.01)/.08)*smooth((-sign*d.beta-.009)/.07)*smooth((Math.abs(d.v)-3)/7);
- const h=dt*steeringReturn*(.38+.82*rolling)*(1+.92*trim)*(1+.32*caster+1.6*excess);
- d.returnRate+=(h/6)*(120*angle+feedback-72*d.returnRate);
- const remaining=angle-h*d.returnRate;
- if(remaining<.0008){d.steer=0;d.returnRate=0}
- else d.steer=sign*remaining;
-}
-function forces(d,dt,pedal,steeringInput,hand,line=false,steerScale=steeringSpeed){
- if(simulated(d)){stepCar(d,dt,pedal,steeringInput,hand,line);return}
- const steering=clamp(steeringInput,-1,1);
- if(steerScale)stepSteering(d,dt,steering,steerScale);
- d.hand=hand;d.locking=line;
- d.awdSpin=!!(line&&drivenFront(d)&&pedal>0&&steering&&d.powertrain.gear===1);
- pedal=stepSystems(d,dt,pedal,hand,line);
- const drive=driveDemand(d,dt,pedal,line);
- const front=drivenFront(d);
- d.centreTorque=front&&!hand&&(!line||d.awdSpin)?centreTransfer(d,drive,dt):0;
- const driveFront=drive*front+d.centreTorque/tyreRadius,driveRear=drive-driveFront;
- const diff=differential(d,driveRear,dt);
- const frontDiff=front?differential(d,driveFront,dt,true):0;
- cornerLoads(d);
- const speed=Math.hypot(d.v,d.side);
- const drag=chassis.mass*(.17/Math.max(.5,speed)+.00043*speed);
- const f={x:-d.v*drag,z:-d.side*drag,yaw:0},long={x:f.x,z:f.z};
- let locked=false;
- for(const w of d.wheels){
-  contactVelocity(w,d);
-  const torqueForce=w.front?driveFront*.5-w.side*frontDiff:driveRear*.5-w.side*diff;
-  let brake=0;
-  if(d.awdSpin){
-   // Hold the inside front and optionally drag the outer brake.
-   // Both axles remain driven; no yaw or pivot is imposed.
-   if(w.front)brake=steering*w.side<0?9800:50*awd.awdBrake*pedal;
-  }else if(line&&front)brake=12500;
-  else if(w.front&&line){
-   // During a burnout the driver can hold the inner front brake with
-   // W+S+A/D. The other wheel can roll. The contact forces decide yaw.
-   brake=pedal>0&&steering*w.side>0?0:15000;
-  }else if(!w.front&&hand)brake=17500*(1-Math.abs(d.espBrake));
-  else if(w.front&&!front&&d.powertrain.flick&&d.v<-.4)brake=3000*(1-Math.abs(d.steer)/chassis.lock);
-  else if(d.brake&&!line&&!hand)brake=(systems.abs?w.front?brakes.front:brakes.rear:w.front?5450:2770)*Math.abs(pedal);
-  if(d.espBrake)brake=espBrakeFor(w,d,brake);
-  if(!line&&!(hand&&!w.front))brake=antiLock(w,d,dt,brake,torqueForce);
-  rollWheel(w,dt,torqueForce,brake);
-  if(w.locked){w.lockX=w.lockZ=0;locked=true;continue}
-  const x=w.c*w.fx+w.s*w.fz,z=-w.s*w.fx+w.c*w.fz;
-  long.x+=w.c*w.fx;long.z-=w.s*w.fx;
-  f.x+=x;f.z+=z;f.yaw+=w.z*x-(w.x-chassis.cg)*z;
- }
- // On a hill gravity pulls along the road. It acts at the centre of mass, so
- // it moves the car and holds locked tyres to account, but tips nothing.
- const pull=hillPull(d,pedal);
- f.x+=pull.x;f.z+=pull.z;
- if(locked)lockedContacts(d,dt,f);
- integrateBody(d,dt,f.x-pull.x,f.z-pull.z);
- const was=newDrive(d)&&{x:d.x,z:d.z,yaw:d.yaw,v:d.v,side:d.side,turn:d.turn};
- d.ax=f.x/chassis.mass;d.ay=-f.z/chassis.mass;
- const newTurn=d.turn+dt*f.yaw/chassis.yawInertia;
- const dyaw=.5*dt*(d.turn+newTurn);
- // Forces act on the centre of gravity, d.v and d.side describe the middle
- // of the wheelbase, so carry the lever between the two points.
- const cg=chassis.cg;
- const forward=d.v+dt*d.ax,right=d.side-cg*d.turn-dt*d.ay,middle=right+cg*newTurn;
- const c=Math.cos(d.yaw),s=Math.sin(d.yaw);
- d.x+=.5*dt*(c*(d.v+forward)+s*(d.side+middle));
- d.z+=.5*dt*(-s*(d.v+forward)+c*(d.side+middle));
- // Keep linear momentum in world space while the body rotates.
- d.yaw+=dyaw;d.turn=newTurn;
- const cs=Math.cos(dyaw),sn=Math.sin(dyaw);
- d.v=cs*forward-sn*right;d.side=sn*forward+cs*right+cg*newTurn;
- if(was){
-  const go=Math.max(.5,speed),ux=was.v/go,uz=was.side/go,push=long.x*ux+long.z*uz;
-  moveCar(d,dt,was,Math.sign(steering),pedal,hand,line,push,(f.x-pull.x)*ux+(f.z-pull.z)*uz-push,pull);
- }
- d.beta=Math.atan2(d.side,Math.max(.08,Math.abs(d.v)));
- d.rearAngle=Math.atan2(d.side+chassis.halfBase*d.turn,Math.max(1.45,Math.abs(d.v)));
- d.spinOut=smooth((Math.abs(d.beta)-.74)/.6)*smooth(speed/4);
- tyreTelemetry(d,dt);
- // Camera lag only. These values never feed the tyre model.
- const camTarget=.84*clamp(d.beta,-1,1)*smooth((d.v-1.2)/4.3);
- d.camYaw=lerp(d.camYaw,d.turn,1-Math.exp(-dt*6));
- d.camSlip=lerp(d.camSlip+dyaw,camTarget,1-Math.exp(-dt*9.5));
-}
-function frontLock(d,dt,level,steeringInput=0){
- d.keyDirection=d.keyTime=0;
- // W+S while moving first clamps the front brakes and revs the engine on
- // an open clutch. Once stopped the driven wheels spin against them.
- if(!d.locking&&Math.hypot(d.v,d.side)>.65){
-  d.preRev=level;
-  forces(d,dt,0,steeringInput,false,true);
-  d.preRev=0;d.locking=false;
- }else forces(d,dt,level,steeringInput,false,true);
 }
 </script>
 <script>'use strict';
@@ -3907,9 +3553,6 @@ function pushOff(d,at,nx,nz,deep,bounce=.18,grip=.16){
   d.v+=(c*jx-s*jz)/chassis.mass;const twist=lever(jx,jz)/chassis.yawInertia;
   d.side+=(s*jx+c*jz)/chassis.mass+cg*twist;d.turn+=twist;
   d.beta=Math.atan2(d.side,Math.max(.08,Math.abs(d.v)));
-  // The nose in the barrier, or a real blow: the car needs a moment before it
-  // slides again. The tail may brush it in a slide.
-  if(at.x>0?into<-.4:into<-2.5)d.scrape=.5;
   return -into;
 }
 // Rails and walls run along both sides of the whole mountain road. The sides
@@ -3955,8 +3598,9 @@ function blastFront(age,reach=blastShape.reach){
 function stepBlast(d,dt){
  const p=d.powertrain,e=p.exhaust,rpm=revs(d);
  blast.age+=dt;
- const work=sat((d.throttle-.5)/.3)*sat((rpm/motor.cut-.45)/.2);
+ // A driver who holds a slide feeds the gas, about half of the pedal is hard work there.
  const slide=sat(d.emission*2.5);
+ const work=sat((d.throttle-lerp(.5,.15,slide))/.3)*sat((rpm/motor.cut-.45)/.2);
  if(work>.05)blast.charge=Math.min(1,blast.charge+dt*work*lerp(1/blastShape.load,1/blastShape.slide,slide));
  else blast.charge=Math.max(0,blast.charge-dt*.22);
  // The report comes a moment after the throttle closes, so full charge holds.
@@ -4518,7 +4162,7 @@ function layHill(c,s,x,z){
 }
 function positionTrack(){
  // Wheel groups remain on the pavement. The chassis pivots about its CG.
- const [roll,pitch]=bodyLean(driver);
+ const {roll,pitch}=driver;
  car.rotation.set(roll,0,pitch,'ZXY');
  car.position.set(0,-chassis.height,0).applyQuaternion(car.quaternion);
  car.position.y+=chassis.height+driver.heave;
@@ -4614,15 +4258,16 @@ function setHud(){
  if(!$('gripPanel').hidden)showWheelLoads(driver);
  let d=driver,km=Math.round(Math.hypot(d.v,d.side)*3.6);
  $('velocity').textContent=km;
-
- $('speedHud').hidden=false;
+ // From 115 to 250 km/h the digits warm up and grow a little.
+ $('speedo').style.setProperty('--rush',smooth((km-115)/135).toFixed(2));
+ $('speedo').hidden=$('speedHud').hidden=false;
  $('hint').hidden=true;$('shortcuts').hidden=d.active;
  $('rpm').textContent=Math.round(revs(d)/10)*10+' obr./min';
  $('emissionRate').textContent=d.emission>0&&d.emission<.005?'<1%':Math.round(d.emission*100)+'%';
  $('jetValue').textContent=U.exitSpeed.value.toFixed(1).replace('.',',')+' m/s';
  const p=d.powertrain;
  $('loadBar').style.width=100*sat(revs(d)/motor.cut)+'%';
- $('speedHud').classList.toggle('redline',p.cut||revs(d)>motor.cut-500);
+ for(const id of ['speedHud','speedo'])$(id).classList.toggle('redline',p.cut||revs(d)>motor.cut-500);
  const manual=p.manual&&!automatic&&!passage&&d.active;
  $('shiftMode').textContent=manual?'Ręczna':'Auto';
  $('shiftMode').setAttribute('aria-pressed',String(manual));
@@ -4735,7 +4380,6 @@ function wallContact(d,x,z){
  if(hitZ)vz*=-.12;
  d.x=x;d.z=z;
  if(impact<=0)return 0;
- if(impact>.4)d.scrape=.5;
  const slide=Math.exp(-.029*impact);
  d.v=(vx*c-vz*s)*slide;d.side=(vx*s+vz*c)*slide;
  d.turn*=Math.exp(-.16*impact);
@@ -4746,30 +4390,22 @@ function stepDrive(dt){
  const d=driver,oldX=d.x,oldZ=d.z,oldYaw=d.yaw,oldThrottle=d.throttle;
  const count=Math.max(1,Math.ceil(dt*240-1e-5)),h=dt/count;
  let firing=0,missed=0,shaftTorque=0;
- if(carModel.on){readHands(gas);padTakesOver()}
+ readHands(gas);padTakesOver();
  for(let i=0;i<count;i++){
   const p=d.powertrain;
   p.scripted=automatic||!!passage||!d.active;
   p.clutchPedal=!p.scripted&&held('KeyU');
   const limit=held('KeyE')?1:gas;
-  let pedal=limit*(Number(held('KeyW','ArrowUp'))-Number(held('KeyS','ArrowDown')));
-  let steer=Number(held('KeyA','ArrowLeft'))-Number(held('KeyD','ArrowRight'));
-  if(automatic)[pedal,steer]=pilot(d,limit);
-  if(passage){pedal=passageControl(d,h);steer=0}
+  const key=hands.pad?Math.abs(hands.steer)>.3?Math.sign(hands.steer):0:hands.steer;
+  const run=passage?passageControl(d,h):0;
   feelGround(d,h);
-  const own=simulated(d)&&!automatic&&!passage,burn=own?wantsBurnout(d):!automatic&&held('KeyW','ArrowUp')&&held('KeyS','ArrowDown');
-  if(passage===1){frontLock(d,h,.92)}
-  else if(!d.active||burn&&!(own&&hands.pad)){
-   frontLock(d,h,limit,steer);
-  }else if(burn){
-   frontLock(d,h,hands.gas,Math.abs(hands.steer)>.3?Math.sign(hands.steer):0);
-  }else{
-   if(automatic||passage){
-    d.keyDirection=d.keyTime=0;
-    forces(d,h,pedal,steer,false,false,1);
-   }else if(simulated(d))driveCar(d,h,hands);
-   else keyboardForces(d,h,pedal,steer,held('ShiftLeft','ShiftRight'));
-  }
+  // A burnout takes the whole pedal. With less, the clutch of the V8 only slips.
+  if(passage===1)frontLock(d,h,1);
+  else if(passage)driveScript(d,h,run,0);
+  else if(automatic)driveScript(d,h,...pilot(d,limit));
+  else if(!d.active)frontLock(d,h,1,key);
+  else if(wantsBurnout(d))frontLock(d,h,hands.pad?hands.gas:1,key);
+  else driveCar(d,h,hands);
   // A 30 Hz display can miss an entire limiter cut between two frames.
   if(p.cut)missed++;else firing+=p.load;
   shaftTorque+=p.clutchTorque;
@@ -4891,8 +4527,9 @@ function driverInput(){
   if(e.target.tagName==='SELECT'&&e.code.startsWith('Arrow'))return;
   if(e.code.startsWith('Arrow')){e.preventDefault();document.activeElement?.blur()}
   if(e.code==='KeyB')driveMode(!driver.active);
-  if(e.code==='KeyL')lamps();if(e.code==='F2'){e.preventDefault();setModel(!carModel.on);tip('Model jazdy: '+(carModel.on?'nowy':'stary'))}
-  if(e.code==='F4'&&carModel.on){e.preventDefault();setTyres(carModel.tyres==='real'?'strong':'real');tip('Opony: '+tyreSets[carModel.tyres].label.toLowerCase())}if(e.code==='KeyN')twilight();
+  if(e.code==='KeyL')lamps();
+  if(e.code==='F2'){e.preventDefault();nextCoast()}
+  if(e.code==='F4'){e.preventDefault();setTyres(carModel.tyres==='real'?'strong':'real');tip('Opony: '+tyreSets[carModel.tyres].label.toLowerCase())}if(e.code==='KeyN')twilight();
   if(e.code==='KeyX')home();
   down(e.code)
  });
@@ -4916,7 +4553,7 @@ function startPassage(){
  if(passage){endPassage();tip('Sterujesz autem');return}
  if(paused)$('pause').click();
  home(0);$('tip').hidden=true;
- U.emissionPhase.value.set(5,14);driver.throttle=.92;driver.burst=0;
+ U.emissionPhase.value.set(5,14);driver.throttle=1;driver.burst=0;
  passage=1;passTime=0;view(2);passCamera=true;focus.set(-3.2,.46,0);theta=-.37;phi=.48;radius=17.6;
  $('passBtn').setAttribute('aria-pressed','true');$('passBtn').textContent='Zakończ próbę (G)';
  $('passStatus').hidden=false;
@@ -9056,6 +8693,13 @@ const signSheet=(()=>{
  road('zigzag',90,330,(w,h)=>{g.lineWidth=11;g.beginPath();for(let i=0;i<=6;i++)g.lineTo(i%2?74:16,8+i*52);g.stroke()});
  // Later additions go last, so that nothing above moves on the sheet.
  add('oil',470,130,(w,h)=>{plate(w,h,'#f6f4ee','#e2560f',9,16);words('夜霧石油',178,h/2+3,64,'#c23f06');g.fillStyle='#e2560f';g.fillRect(332,26,5,h-52);words('24h',398,h/2+3,48,'#e2560f')});
+ // Light boards: amber dots on black, drawn as words with a grid of gaps.
+ const board=(name,text,tail)=>add(name,640,140,(w,h)=>{
+  g.fillStyle='#050505';g.fillRect(0,0,w,h);words(text,tail?w*.42:w/2,h/2+4,88,'#ffa21a',tail?w*.76:w*.92);
+  if(tail)for(let i=0;i<2;i++){g.strokeStyle='#ff3b1f';g.lineWidth=15;g.beginPath();g.moveTo(w-110+i*42,34);g.lineTo(w-78+i*42,h/2);g.lineTo(w-110+i*42,h-34);g.stroke()}
+  g.fillStyle='#050505';for(let i=0;i<w;i+=6)g.fillRect(i,0,1.6,h);for(let i=0;i<h;i+=6)g.fillRect(0,i,w,1.6);
+ });
+ board('ledBend','この先急カーブ',true);board('ledSlow','スピード注意');board('ledBath','ようこそ夜霧温泉');
  const texture=new T.CanvasTexture(canvas);texture.generateMipmaps=true;texture.minFilter=T.LinearMipmapLinearFilter;texture.anisotropy=8;
  return {texture,canvas,art:name=>{if(!places[name])throw Error('Nie ma znaku '+name);return places[name]}};
 })();
@@ -9179,6 +8823,9 @@ void main(){
  vec3 n=normalize(N)*(gl_FrontFacing?1.:-1.),base=patterned(T.rgb,st,K.x,P,n);
  vec3 col=base*hillLight(P,n);
  if(K.y>0.)col+=T.rgb*K.y*dot(ledPair(P),vec2(1.));
+ // Cat's eyes on the rail send the headlights straight back, so a chain of
+ // them shows from far away and goes out as the car passes.
+ if(K.y>6.5)col+=T.rgb*2.1*headlights*smoothstep(-1.,9.,P.x)*(1.-smoothstep(.45,1.05,abs(P.z)/max(9.,P.x)))*(1.-smoothstep(90.,190.,P.x));
  gl_FragColor=vec4(hillHaze(hillTones(col),P),toon>.5?.5:1.);
 }`;
 // Lit things: windows, lamp heads, lanterns. Pattern draws what is behind.
@@ -9388,14 +9035,14 @@ if(hilly){
     pull(side,run.from,run.to,beam,P.white);
     let n=0;for(let s=run.from+.6;s<run.to;s+=Math.abs(R.at(s).k)>1/30?2:4){
      const f=beside(s,side*(R.rail(s)+.09),0);f.box(P.steel,0,.36,0,.10,.94,.10,'u');
-     if(n++%2===0){f.box(P.steel,0,.93,0,.05,.22,.05,'u');f.box(n%4===1?P.amber:P.reflector,0,1.03,.035,.10,.13,.02,'b')}
+     if(n++%2===0){f.box(P.steel,0,.96,0,.05,.28,.05,'u');f.box(n%4===1?P.amber:P.reflector,0,1.08,.035,.17,.21,.03,'b')}
     }
    }else if(run.kind==='wall'){
     const top=s=>R.wallTop(s,side),stone=run.to-run.from>60?P.stone:P.concrete;
     pull(side,run.from,run.to,[[.10,-.12],[.42,0,1]],stone,2.2,top);
     pull(side,run.from,run.to,[[.36,-.02,1],[.34,.16,1],[.74,.16,1],[.76,-.35,1]],P.concrete,2.2,top);
     for(const s of [run.from,run.to]){const f=beside(s,side*(R.rail(s)+.42),0);f.box(P.concrete,0,top(s)/2,0,.5,top(s)+.3,.7)}
-    for(let s=run.from+5;s<run.to;s+=8){const f=beside(s,side*(R.rail(s)+.12),0);f.box(P.amber,0,.95,.02,.10,.14,.03,'b')}
+    for(let s=run.from+5;s<run.to;s+=8){const f=beside(s,side*(R.rail(s)+.12),0);f.box(P.amber,0,1.0,.02,.17,.21,.03,'b')}
    }else if(run.kind==='town'){
     pull(side,run.from,run.to,[[-.05,-.02],[-.03,.17],[.13,.18],[.13,0]],P.concrete,3);
     // White pipes, the kind that guards a pavement.
@@ -9421,7 +9068,7 @@ if(hilly){
  // The short road names every lamp. The long one gives rows: a lamp stands on
  // the outside of a bend, on a straight they change sides.
  let turn=1;const lampList=plan.lamps||plan.rows.flatMap(([from,to,step,color])=>{
-  const row=[];for(let s=from;s<to-step*.4;s+=step){if(R.town(s)>.5||R.onBridge(s,2))continue;const k=R.at(s).k;turn=Math.abs(k)>1/200?-Math.sign(k):-turn;row.push([s,turn,color])}return row});
+  const row=[];for(let s=from;s<to-step*.4;s+=step){if(R.town(s)>.5||R.onBridge(s,2)||plan.gates?.some(([a,b])=>s>a-9&&s<b+9)||plan.boards?.some(([a])=>Math.abs(s-a)<7))continue;const k=R.at(s).k;turn=Math.abs(k)>1/200?-Math.sign(k):-turn;row.push([s,turn,color])}return row});
  for(const [s,side,color] of lampList)lampPost(s,side,lampColours[color]);
  hillKit.lamps=lamps;
  // --- Poles and wires ---------------------------------------------------------
@@ -9583,6 +9230,49 @@ void main(){float a=texture2D(signs,st).a;if(a<.04)discard;vec2 p=pavement(P);
  float rubber=texture2D(skidTex,skidUV(p)).a;
  gl_FragColor=vec4(hillHaze(vec3(.60)*(1.-.7*rubber)*hillLight(P,vec3(0.,1.,0.)),P),a*worn*.9);}`}));
   node.renderOrder=2;
+ }
+}
+</script>
+<script>'use strict';
+// What makes speed visible along the long mountain road: things that pass over
+// the car in an even beat. Rows of red gates and light boards, places in
+// src/drive/road-plans.js. Nothing here touches the road or stands on it.
+if(hilly){
+ const R=circuit,plan=R.plan,P=hillPaint,{facing,plate,lit,shine}=hillKit;
+ // One gate like at a shrine, wide enough for the whole road. The beams hang
+ // above the drone at speed, below it at a walk: then fadeHiders() clears them.
+ const gate=(s,i)=>{
+  const f=facing(s,0,0),h=R.rail(s)+.62,top=7.5;
+  for(const k of [-1,1]){
+   f.bar(P.red,[k*h,-.6,0],[k*(h-.16),top,0],.27,.23,12,false);f.bar(P.dark,[k*h,-.6,0],[k*h,.85,0],.33,.32,12);
+   roadsideThings.push([s,k*h,1.25]);
+  }
+  f.box(P.red,0,6.55,0,2*h+1.5,.36,.24);f.box(P.red,0,7.05,0,.46,.72,.20);
+  // The top beam bends up towards its ends and carries a dark cap.
+  const n=8,w=h+1.35,lift=t=>.46*t*t;
+  for(let j=0;j<n;j++){
+   const a=-1+2*j/n,b=-1+2*(j+1)/n,[x0,x1,y0,y1]=[a*w,b*w,top+lift(a),top+lift(b)];
+   for(const [m,lo,hi,d] of [[P.red,0,.34,.17],[P.dark,.34,.52,.27]]){
+    const c=[[x0,y0+lo],[x1,y1+lo],[x1,y1+hi],[x0,y0+hi]];
+    f.face(m,c.map(([x,y])=>[x,y,d]));f.face(m,[c[1],c[0],c[3],c[2]].map(([x,y])=>[x,y,-d]));
+    f.face(m,[[x0,y0+lo,-d],[x1,y1+lo,-d],[x1,y1+lo,d],[x0,y0+lo,d]]);if(m===P.dark)f.face(m,[[x0,y0+hi,d],[x1,y1+hi,d],[x1,y1+hi,-d],[x0,y0+hi,-d]]);
+   }
+  }
+  // A lantern on each side, under the lower beam, every other gate.
+  if(i%2===0)for(const k of [-1,1]){
+   const x=k*(h-1.5);f.bar(P.dark,[x,6.4,0],[x,6.22,0],.02,.02,4,false);f.box(P.dark,x,6.20,0,.30,.06,.30);f.box(lit([1,.46,.16],5.2,9),x,5.88,0,.34,.56,.34,'tu');f.box(P.dark,x,5.58,0,.30,.06,.30);
+   shine(f,x,0,5.7,[1,.40,.17],2.5,10.5);
+  }
+ };
+ for(const [from,to,step] of plan.gates||[])for(let s=from,i=0;s<=to;s+=step)gate(s,i++);
+ // Light boards on a frame across the road.
+ for(const [s,name] of plan.boards||[]){
+  const f=facing(s,0,0),h=R.rail(s)+.75;
+  for(const k of [-1,1]){f.bar(P.steel,[k*h,-.6,0],[k*h,8.1,0],.15,.13,10);roadsideThings.push([s,k*h,1])}
+  for(const y of [7.15,8.0])f.bar(P.steel,[-h,y,0],[h,y,0],.07,.07,8,false);
+  for(let i=0;i<12;i++){const x=-h+2*h*i/12,w=h/6;f.bar(P.steel,[x,i%2?7.15:8,0],[x+w,i%2?8:7.15,0],.04,.04,5,false)}
+  f.box(P.dark,0,7.3,.16,6.5,1.5,.22);plate(f,name,0,7.3,.29,1.32,{glow:1.5,retro:.4,back:false});
+  shine(f,0,1.4,6.4,[1,.50,.12],2.2,11);
  }
 }
 </script>
@@ -11984,7 +11674,7 @@ uniform('edgeImage',edgeFrame.texture);
 uniform('edgeStrength',1);
 // Things that stand still leave a short streak while the shutter is open. The
 // car is what the eye follows, so it stays sharp.
-uniform('streaks',1);uniform('streakMove',new T.Vector4());uniform('streakTime',0);uniform('wasOnScreen',new T.Matrix4());
+uniform('streaks',1);uniform('streakEdge',0);uniform('streakMove',new T.Vector4());uniform('streakTime',0);uniform('wasOnScreen',new T.Matrix4());
 const streakEye={x:0,y:0,z:0,time:0};
 function trackStreaks(){
  const p=camera.position,e=streakEye,m=U.motion.value,dt=e.time;
@@ -11993,11 +11683,12 @@ function trackStreaks(){
  if(cut)U.wasOnScreen.value.copy(U.toScreen.value);
  e.x=p.x;e.y=p.y;e.z=p.z;e.time=0;
  U.streakMove.value.set(m.x,m.y,m.z,dt);
+ U.streakEdge.value=droneView&&!calmDrone()?drone.haste:0;
  U.streakTime.value=cut||overview||dt<=0||dt>.12?0:U.streaks.value*Math.min(1.2,1/(80*dt));
 }
 const smoothEdges=pass(depthGL+`
 uniform sampler2D edgeImage;uniform float edgeStrength;
-uniform vec4 streakMove;uniform float streakTime;uniform mat4 wasOnScreen;
+uniform vec4 streakMove;uniform float streakTime,streakEdge;uniform mat4 wasOnScreen;
 vec3 seenAt(vec2 uv,float z){vec3 rd=normalize((raysToWorld*vec4(uv*2.-1.,1.,1.)).xyz);return eye+rd*(z/dot(forward,rd));}
 bool isCar(vec2 uv){vec3 p=abs(seenAt(uv,zAt(uv))-vec3(0.,.92,0.));return p.x<2.85&&p.z<1.4&&p.y<.87;}
 vec4 streaked(vec2 uv){
@@ -12006,15 +11697,21 @@ vec4 streaked(vec2 uv){
  vec4 was=wasOnScreen*vec4(p,1.);
  if(was.w<.2)return vec4(0.);
  vec2 size=vec2(textureSize(edgeImage,0)),way=(uv-was.xy/was.w*.5-.5)*streakTime;
+ // At high speed the shutter stays open longer away from the middle of the
+ // picture. The car and the road ahead of it stay sharp.
+ vec2 out_=(uv-vec2(.5,.52))*vec2(1.,.82);
+ float edge=streakEdge*smoothstep(.16,.52,length(out_));
+ way*=1.+1.1*edge;
  float len=length(way*size);
  if(len<1.2)return vec4(0.);
- way*=min(1.,.035*size.x/len);
+ way*=min(1.,mix(.035,.085,edge)*size.x/len);
  vec2 px=3./size;
  if(isCar(uv)||isCar(uv+vec2(px.x,0.))||isCar(uv-vec2(px.x,0.))||isCar(uv+vec2(0.,px.y))||isCar(uv-vec2(0.,px.y)))return vec4(0.);
  float shift=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5;
  vec3 sum=texture2D(edgeImage,uv).rgb;float total=1.;
- for(int i=-5;i<=5;i++){
-  vec2 at=uv+way*(float(i)+shift)/11.;
+ int half_=edge>.05?9:5;
+ for(int i=-half_;i<=half_;i++){
+  vec2 at=uv+way*(float(i)+shift)/float(2*half_+1);
   if(i==0||any(lessThan(at,vec2(0.)))||any(greaterThan(at,vec2(1.)))||isCar(at))continue;
   sum+=texture2D(edgeImage,at).rgb;total+=1.;
  }
@@ -12173,17 +11870,22 @@ function stepBurst(dt){
 // follows the direction of travel, not the nose, and looks into the corner.
 // It sits about 22 degrees above the car, so the road ahead fills the frame.
 const droneIndex=9,droneHome={theta:-90*rad,phi:22*rad,radius:25};
-const drone={ready:false,x:0,z:0,heading:0,turn:0,path:0,pathRate:0,leadX:0,leadZ:0,stretch:0,surge:0,pullBack:0,aside:0,wide:0,burst:0,time:0,bank:0,nod:0,push:0,follow:0,followRate:0,carYaw:0,vx:0,vz:0,glideX:0,glideZ:0,slipX:0,slipZ:0,backing:0,pace:0,placed:0};
+const drone={ready:false,x:0,z:0,heading:0,turn:0,path:0,pathRate:0,leadX:0,leadZ:0,stretch:0,haste:0,surge:0,pullBack:0,aside:0,wide:0,time:0,bank:0,nod:0,push:0,follow:0,followRate:0,carYaw:0,vx:0,vz:0,glideX:0,glideZ:0,slipX:0,slipZ:0,backing:0,pace:0,placed:0};
 let droneView=false;
 // A drone in pursuit. It keeps looking down at the same angle, but the faster
 // the car, the closer it flies, so the road runs under the car faster on the
 // screen than on the speedometer. It is heavy: it falls behind when the car
 // shoots off, comes up on the brakes and swings wide in a corner. The lens
 // opens for a moment only, when the car is thrown out of a slide.
-const droneRush={lens:21,wide:23.5,near:.43,down:.03,lag:.42,brake:.13,dive:.0011,swing:.17,lean:.085,kick:4.5,gain:1};
+const droneRush={lens:21,wide:23.5,near:.43,down:.03,lag:.42,brake:.13,dive:.0011,swing:.17,lean:.085,gain:1};
+// The first stage is over at 115 km/h, the speed of a fast drift. From there to
+// 250 a second one goes on: it comes down to the road and the lens opens while
+// it flies closer, so the car keeps its size and the roadside runs by faster.
+const droneHaste={from:32,to:70,wide:30,near:.56,down:.10};
+const hasting=()=>droneRush.gain*drone.haste;
 const rushing=()=>droneRush.gain*drone.stretch;
-const droneLens=()=>calmDrone()?droneRush.lens:lerp(droneRush.lens,droneRush.wide,rushing())+droneRush.kick*droneRush.gain*drone.burst;
-const dronePitch=()=>calmDrone()||phi>.8?phi:Math.max(Math.min(phi,.27),phi-droneRush.down*rushing());
+const droneLens=()=>calmDrone()?droneRush.lens:lerp(lerp(droneRush.lens,droneRush.wide,rushing()),droneHaste.wide,hasting());
+const dronePitch=()=>calmDrone()||phi>.8?phi:Math.max(Math.min(phi,.27),phi-lerp(droneRush.down,droneHaste.down,hasting())*rushing());
 // Only the player's own slider at 0% calms the camera. The system switch for
 // animations is not asked: people turn it off to speed Windows up, and the game
 // then lost every camera effect without a word.
@@ -12195,7 +11897,7 @@ function travel(d){
 }
 function placeDrone(d){
  const [vx,vz]=travel(d);
- Object.assign(drone,{vx,vz,glideX:0,glideZ:0,slipX:0,slipZ:0,pace:smooth((d.v-3)/8),placed:drone.placed+1,ready:true,x:d.x,z:d.z,heading:d.yaw,turn:0,path:d.yaw,pathRate:0,leadX:0,leadZ:0,stretch:0,surge:0,pullBack:0,aside:0,wide:0,burst:0,bank:0,nod:0,push:0,follow:clamp(d.camSlip-.056*d.camYaw,-1.05,1.05),followRate:0,carYaw:d.yaw});
+ Object.assign(drone,{vx,vz,glideX:0,glideZ:0,slipX:0,slipZ:0,pace:smooth((d.v-3)/8),placed:drone.placed+1,ready:true,x:d.x,z:d.z,heading:d.yaw,turn:0,path:d.yaw,pathRate:0,leadX:0,leadZ:0,stretch:0,haste:0,surge:0,pullBack:0,aside:0,wide:0,bank:0,nod:0,push:0,follow:clamp(d.camSlip-.056*d.camYaw,-1.05,1.05),followRate:0,carYaw:d.yaw});
 }
 function followDrone(dt){
  const d=driver;streakEye.time+=dt;
@@ -12234,6 +11936,7 @@ function followDrone(dt){
  const lead=Math.min(.25,4.2/Math.max(1,speed))*moving*(calmDrone()?1:1-.4*rushing()),ease=1-Math.exp(-dt*2.4);
  drone.leadX=lerp(drone.leadX,vx*lead,ease);drone.leadZ=lerp(drone.leadZ,vz*lead,ease);
  drone.stretch=lerp(drone.stretch,smooth(speed/32),1-Math.exp(-dt*1.6));
+ drone.haste=lerp(drone.haste,smooth((speed-droneHaste.from)/(droneHaste.to-droneHaste.from)),1-Math.exp(-dt*1.6));
  drone.bank=lerp(drone.bank,calmDrone()?0:clamp(lerp(.05,droneRush.lean,droneRush.gain)*drone.turn,-.115,.115),1-Math.exp(-dt*2.6));
  // Chase view: which way it looks. A blow can turn the slip around within one
  // step, the view swings over instead of jumping.
@@ -12246,7 +11949,6 @@ function followDrone(dt){
  drone.surge=lerp(drone.surge,drone.pullBack,1-Math.exp(-dt*4));
  const thrown=calmDrone()?0:droneRush.gain*clamp(-droneRush.swing*speed*drone.pathRate,-2.7,2.7)*moving;
  drone.wide=lerp(drone.wide,thrown,1-Math.exp(-dt*4));drone.aside=lerp(drone.aside,drone.wide,1-Math.exp(-dt*4));
- drone.burst=lerp(drone.burst,calmDrone()?0:d.kick||0,1-Math.exp(-dt*7));
  // It dips its nose under power and a little on the brakes.
  // Twice smoothed: along a rail the force on the car flickers every step.
  drone.push=lerp(drone.push,calmDrone()?0:clamp((d.ax>0?-.0065:droneRush.dive)*d.ax,-.035,0)*moving,1-Math.exp(-dt*5));
@@ -12263,7 +11965,7 @@ function droneAim(aimed){
  aimed.set(c*x-s*z,.35,s*x+c*z);
  return theta+wrapAngle(drone.heading-driver.yaw);
 }
-function droneRadius(){return radius*(1-(calmDrone()?0:droneRush.near*rushing()))+(calmDrone()?0:.3*Math.sin(.47*drone.time));}
+function droneRadius(){return radius*(1-(calmDrone()?0:lerp(droneRush.near,droneHaste.near,hasting())*rushing()))+(calmDrone()?0:.3*Math.sin(.47*drone.time));}
 // Lift the lens off the car: it drives in the lower part of the picture. A
 // view turned towards the top needs no horizon and keeps the car centred.
 function tiltDrone(){
@@ -12273,6 +11975,120 @@ function tiltDrone(){
  const wave=8*blast.age,kick=calmDrone()||blast.age>1?0:.0045*blast.power*wave*wave*Math.exp(2-2*wave);
  camera.rotateX(Math.atan(down*Math.tan(droneLens()*rad))+drone.nod+kick+(calmDrone()?0:.0035*Math.sin(.61*drone.time+.8)));
  camera.rotateZ(drone.bank);
+}
+</script>
+<script>'use strict';
+// What shows the speed besides the camera: leaves lying on the road that the
+// car tears up, grit from under the rear wheels, and dust hanging in the air
+// that runs past the drone. Only to look at, the drive does not know about it.
+// Track coordinates, metres, seconds. Heights count from the road below.
+const slipRules={leaves:hilly?300:0,grit:120,motes:260,from:25,full:62,box:17,shutter:1/115};
+const slipstream=(()=>{
+ let state=771;const any=(a=0,b=1)=>{state=(state*1664525+1013904223)>>>0;return a+(b-a)*state/4294967296};
+ const lift=looseLiftGL.replace('#ifdef LOOSE','#if 1');
+ const place=`
+vec3 fromTrack(vec3 at){vec2 g=at.xz-pose.xy-trackOffset;return vec3(mat2(pose.z,pose.w,-pose.w,pose.z)*g,at.y).xzy;}
+`;
+ const attribute=(g,name,n)=>{const a=new T.InstancedBufferAttribute(new Float32Array(4*n),4);a.setUsage(T.DynamicDrawUsage);g.setAttribute(name,a);return a};
+ const head=(hilly?lift+'\n':'uniform vec4 pose;uniform vec2 trackOffset;\n'+lift)+place;
+ // --- Leaves ---------------------------------------------------------------
+ const n=slipRules.leaves,leaves=Array.from({length:n},()=>({x:1e6,y:0,z:0,vx:0,vy:0,vz:0,a:0,b:0,turn:any(0,6.283),spin:0,size:any(.12,.22),hue:any(),lies:true}));
+ let leafAt=null,leafTurn=null;
+ if(n){
+  const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([-.62,0,0,-.05,.08,.30,.62,0,0,-.05,.08,-.30],3));g.setIndex([0,2,1,0,3,2]);
+  leafAt=attribute(g,'at',n);leafTurn=attribute(g,'turn',n);g.instanceCount=n;
+  const node=new T.Mesh(g,new T.ShaderMaterial({uniforms:U,side:T.DoubleSide,transparent:true,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.ZeroFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor,
+   vertexShader:head+`attribute vec4 at,turn;varying vec3 P,N,C;
+mat2 spun(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
+void main(){
+ vec3 c=lifted(fromTrack(at.xyz)),p=position*at.w,m=vec3(0.,1.,0.);
+ p.yz=spun(turn.x)*p.yz;m.yz=spun(turn.x)*m.yz;p.xy=spun(turn.y)*p.xy;m.xy=spun(turn.y)*m.xy;p.xz=spun(turn.z)*p.xz;m.xz=spun(turn.z)*m.xz;
+ // A leaf right in front of the lens would cover the picture.
+ P=c+p*smoothstep(1.2,3.2,length(c-cameraPosition));N=m.y<0.?-m:m;C=mix(vec3(.42,.05,.012),vec3(.56,.23,.03),turn.w);
+ gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}`,
+   fragmentShader:common+hillGL+`varying vec3 P,N,C;void main(){gl_FragColor=vec4(hillHaze(C*(.35*neonLight(P)+hillLight(P,normalize(N))),P),1.);}`}));
+  node.frustumCulled=false;world.add(node);
+ }
+ // --- Grit and dust: short soft streaks along their way past the drone ------
+ const m=slipRules.grit+slipRules.motes,g=new T.InstancedBufferGeometry();
+ g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,1,1,0,-1,1,0],3));g.setIndex([0,1,2,0,2,3]);
+ const at=attribute(g,'at',m),way=attribute(g,'way',m);g.instanceCount=m;
+ const node=new T.Mesh(g,new T.ShaderMaterial({uniforms:U,side:T.DoubleSide,transparent:true,depthWrite:false,blending:T.CustomBlending,blendSrc:T.SrcAlphaFactor,blendDst:T.OneMinusSrcAlphaFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor,
+  vertexShader:head+`attribute vec4 at,way;varying vec2 q;varying vec3 P;varying vec2 look; // place, half width (grit below 0); way times half shutter, strength
+void main(){
+ vec3 c=lifted(fromTrack(at.xyz)),d=vec3(mat2(pose.z,pose.w,-pose.w,pose.z)*way.xz,way.y).xzy;
+ float wide=abs(at.w),l=length(d);d*=max(l,wide)/max(l,1e-5);
+ vec3 u=normalize(cross(d+vec3(1e-5,0.,0.),cameraPosition-c));
+ q=position.xy;look=vec2(way.w,step(at.w,0.));P=c+d*q.x+u*q.y*wide;
+ gl_Position=way.w>0.?projectionMatrix*viewMatrix*vec4(P,1.):vec4(2.,2.,2.,1.);}`,
+  fragmentShader:common+`varying vec2 q;varying vec3 P;varying vec2 look;
+void main(){
+ vec2 lamps=ledPair(P);
+ vec3 light=vec3(.10,.115,.16)*environmentGain()+sunColor()*(1.-deepNight)+neonLight(P)+tailLight(P)+ledTint*(lamps.x+lamps.y)*.9;
+ float a=look.x*(1.-q.y*q.y)*(1.-q.x*q.x);
+ gl_FragColor=vec4(mix(vec3(.80,.80,.76),vec3(.46,.38,.31),look.y)*light,a);}`}));
+ node.frustumCulled=false;node.renderOrder=3;world.add(node);
+ const grit=Array.from({length:slipRules.grit},()=>({x:0,y:0,z:0,vx:0,vy:0,vz:0,age:1,life:1}));
+ const motes=Array.from({length:slipRules.motes},()=>[any(0,2*slipRules.box),any(.25,1),any(0,2*slipRules.box),any(.6,1)]);
+ return {any,leaves,leafAt,leafTurn,grit,motes,at,way,due:0,next:0,torn:0,strength:0};
+})();
+// Put a leaf back on the road, somewhere the car is going to.
+function layLeaf(q,from,to){
+ const {any}=slipstream,s=from+(to-from)*any(),p=circuit.at(s),edge=circuit.rail(s)-.3;
+ // Traffic sweeps the middle, a few more of them lie towards the edges.
+ const r=(any()<.5?-1:1)*edge*any(.02,1)**.8;
+ Object.assign(q,{x:p.x-r*p.dz,z:p.z+r*p.dx,y:.012,vx:0,vy:0,vz:0,a:any(-.12,.12),b:any(-.12,.12),turn:any(0,6.283),spin:0,lies:true});
+}
+function stepLeaves(dt,c,s,V,vx,vz){
+ const {leaves,any,leafAt,leafTurn}=slipstream,d=driver,power=Math.min(1,V/48);
+ let here=null,sign=1;
+ leaves.forEach((q,i)=>{
+  let rx=q.x-d.x,rz=q.z-d.z;const far=rx*rx+rz*rz;
+  if(far>190*190||V>3&&(rx*vx+rz*vz)/V<-45){
+   if(here===null){here=circuit.place(d.x,d.z).s;const p=circuit.at(here);sign=(V>3?p.dx*vx+p.dz*vz:p.dx*c-p.dz*s)<0?-1:1}
+   if(far>190*190)layLeaf(q,here-sign*30,here+sign*150);else layLeaf(q,here+sign*75,here+sign*150);
+   rx=q.x-d.x;rz=q.z-d.z;
+  }
+  if(q.lies){
+   const along=c*rx-s*rz,across=s*rx+c*rz,reach=1.25+.95*power;
+   if(V>5&&Math.abs(across)<reach&&along<2.3&&along>-3.4){
+    const near=1-.6*Math.abs(across)/reach,pull=any(.16,.52)*near,out=Math.sign(across||.1)*any(.3,3)*power;
+    q.vx=vx*pull+s*out;q.vz=vz*pull+c*out;q.vy=(any(.8,5.2)*near+.4)*power;q.spin=any(8,22)*(any()<.5?-1:1);q.lies=false;slipstream.torn++;
+   }
+  }else{
+   const k=Math.exp(-1.5*dt);q.vx*=k;q.vz*=k;q.vy+=(-1.05-q.vy)*(1-Math.exp(-2.1*dt));q.spin*=Math.exp(-.7*dt);
+   q.x+=dt*(q.vx+.7*Math.sin(q.a));q.z+=dt*(q.vz+.7*Math.cos(q.b));q.y+=dt*q.vy;q.a+=dt*q.spin;q.b+=.63*dt*q.spin;
+   if(q.y<.02&&q.vy<0)Object.assign(q,{y:.012,lies:true,a:.1,b:-.08});
+  }
+  leafAt.setXYZW(i,q.x,q.y,q.z,q.size);leafTurn.setXYZW(i,q.a,q.b,q.turn,q.hue);
+ });
+ leafAt.needsUpdate=leafTurn.needsUpdate=true;
+}
+function stepSlipstream(dt){
+ const o=slipstream,{any,grit,motes,at,way}=o,R=slipRules,d=driver,c=Math.cos(d.yaw),s=Math.sin(d.yaw),V=Math.hypot(d.v,d.side),vx=c*d.v+s*d.side,vz=-s*d.v+c*d.side;
+ if(o.leaves.length)stepLeaves(dt,c,s,V,vx,vz);
+ const fast=smooth((V-R.from)/(R.full-R.from)),half=R.shutter/2;
+ o.strength=fast*(calmDrone()?0:Math.min(1.5,U.streaks.value));
+ // Grit leaves the rear tyres backwards, seen from the car.
+ o.due=Math.min(8,o.due+dt*130*fast);
+ for(;o.due>=1;o.due--){
+  const side=any()<.5?-1:1,[x,z]=carToWorld(-1.45-any(0,.05)*V*.3,side*any(.55,.95)),pull=any(.30,.72),out=side*any(-.4,1.7);
+  Object.assign(grit[o.next++%R.grit],{x,z,y:.05,vx:vx*pull+s*out,vz:vz*pull+c*out,vy:any(.8,4.2),age:0,life:any(.35,.85)});
+ }
+ grit.forEach((q,i)=>{
+  if((q.age+=dt)>=q.life){at.setXYZW(i,0,0,0,-.01);way.setXYZW(i,0,0,0,0);return}
+  const k=Math.exp(-1.1*dt);q.vx*=k;q.vz*=k;q.vy-=9.81*dt;q.x+=dt*q.vx;q.z+=dt*q.vz;q.y+=dt*q.vy;if(q.y<.03){q.y=.03;q.vy*=-.35}
+  at.setXYZW(i,q.x,q.y,q.z,-.011);way.setXYZW(i,(q.vx-vx)*half*.6,q.vy*half,(q.vz-vz)*half*.6,.55*o.strength*(1-q.age/q.life));
+ });
+ // Dust stands still in the air. The box it lives in goes with the drone.
+ const [ex,ez]=carToWorld(camera.position.x,camera.position.z),l=Math.hypot(d.x-ex,d.z-ez)||1,B=R.box,X=ex+(d.x-ex)/l*.62*B,Z=ez+(d.z-ez)/l*.62*B;
+ const wrap=v=>v-2*B*Math.floor(v/(2*B))-B;
+ motes.forEach((q,j)=>{
+  const i=R.grit+j,dx=wrap(q[0]-X+trackTime*.3),dz=wrap(q[2]-Z),x=X+dx,z=Z+dz,y=.2+q[1]*q[1]*6.5,near=Math.hypot(x-ex,z-ez,y-camera.position.y);
+  const seen=(1-smooth((Math.max(Math.abs(dx),Math.abs(dz))/B-.78)/.2))*smooth((near-1.4)/2.4);
+  at.setXYZW(i,x,y,z,.0085*q[3]);way.setXYZW(i,-vx*half,0,-vz*half,.62*o.strength*seen);
+ });
+ at.needsUpdate=way.needsUpdate=true;
 }
 </script>
 <script>'use strict';
@@ -12815,16 +12631,13 @@ function referenceSound(rpm,reset){
 const gearSong={v8:[41,.45,1.12],jz:[43,.6,.9],boxer:[58,1,1.45]};
 // Tyres in the new driving model. The howl follows how fast the tread is
 // dragged sideways: a deeper or faster slide is louder and higher. On grip the
-// front tyres begin to sing just below the limit of the corner.
-function tyreVoice(d,slip,V){
- const reach=chassis.halfBase*d.turn,rear=Math.abs(d.side-reach),front=Math.abs(d.side+reach);
- const limit=.34*smooth((Math.abs(d.bend)*V/(ownFeel().grip*9.81)-.6)/.4)*smooth(V/14)*(1-d.drift);
- const drag=x=>smooth((x-.6)/15);
- return slip.map((old,i)=>i<2?Math.max(limit,.55*drag(front)*d.drift,.4*old):Math.max(.6*limit,.18*old+drag(rear)*Math.max(d.drift,.3)));
-}
-// Tyres of the physical car begin to sing before they let go, so the ear knows
-// how much is left.
-const nearVoice=(d,slip,V)=>slip.map((old,i)=>Math.max(old,.32*smooth((d.wheels[i].near-.70)/.6)*smooth(V/14)));
+// Tyres begin to sing before they let go, so the ear knows how much is left.
+// In a slide they get louder with the speed at which the rubber really rubs
+// over the road, so a deeper angle is heard as well.
+const nearVoice=(d,slip,V)=>slip.map((old,i)=>{
+ const w=d.wheels[i],rub=Math.max(Math.abs(w.slipY),.6*Math.abs(w.slipX));
+ return Math.max(old*lerp(.3,1,smooth((rub-3.5)/8.5)),.32*smooth((w.near-.70)/.6)*smooth(V/14));
+});
 // The drone hovers far above the car. nearness keeps the engine present.
 function carSoundState(d,cam,stationary,reset,nearness=1){
  const {x,y,z}=cam.position,axis=cam.matrixWorld.elements;
@@ -12838,7 +12651,7 @@ function carSoundState(d,cam,stationary,reset,nearness=1){
  const slip=d.wheels.map(w=>{
    const scrub=Math.hypot(Math.max(0,Math.abs(w.slipX)-.09*Math.abs(w.road??0)),w.slipY);
    return smooth((scrub-.72)/5.8)*sat(w.usage)*Math.sqrt(sat(w.load));
-  }),tyres=simulated(d)?nearVoice(d,slip,V):newDrive(d)&&d.hold>.5?tyreVoice(d,slip,V):slip;
+  }),tyres=nearVoice(d,slip,V);
  // Idling as before. The engine gives way at town speed and has the last word at full speed or
  // with the wheels spinning. Each gear starts a little higher than the last,
  // so the note keeps climbing with the car.
@@ -12985,7 +12798,7 @@ const carAudio=(()=>{
  function configure(vehicle,pipe,header=boxerHeader){
   if(vehicleId!==vehicle){
    const swap=vehicleCatalog[vehicleId].engine!==vehicleCatalog[vehicle].engine;
-   selectVehicle(vehicle);if(carModel.on)layPace();
+   selectVehicle(vehicle);layPace();
    if(swap){
     resetAxles(driver);warmTyres(driver);showVehicleBody();clearFire();
     publishShot(driver.powertrain.exhaust,10);
@@ -12997,9 +12810,9 @@ const carAudio=(()=>{
   $('vehicleId').value=vehicleId;
   $('awdPanel').hidden=!motor.frontShare;
   $('vehicleHelp').textContent=motor.single?
-   'Lekki i sztywny, duże turbo. Przerzuca się najszybciej i trzyma największy kąt. Turbo potrzebuje chwili, potem mocno wyrzuca z zakrętu. Powyżej 90 km/h wejdź hamulcem albo ręcznym. W + E daje pełny gaz. Anti-lag jest w zakładce Wydech.':motor.frontShare?
-   'Cztery koła ciągną, więc sam się prostuje. Drift płytki i szybki, najlepsze wyjście z zakrętu, głęboki kąt go hamuje. Powyżej 90 km/h stuknij S i dodaj gazu ze skrętem. W + S przygotowuje start. Dodaj A lub D, żeby kręcić bączki. E daje pełny gaz. Puść S, żeby ruszyć. B i G odłączają przód na czas palenia gumy.':
-   'Ciężki, ciągnie od dołu. Gaz ze skrętem zrywa tył nawet przy 100 km/h. Długo się ślizga i wolno przerzuca, więc odpuszczaj wcześniej. Przełożenie 4,10 skraca biegi względem 3,73.';
+   'Lekki i sztywny, duże turbo. Trzyma największy kąt i najszybciej się przerzuca. Turbo potrzebuje chwili, więc dodawaj gazu wcześniej. W drifcie poniżej 70 km/h zwalnia, szybciej nabiera prędkości. Długo trzymane E kończy się obrotem. Anti-lag jest w zakładce Wydech.':motor.frontShare?
+   'Cztery koła ciągną, więc na gazie sam się prostuje i najlepiej wychodzi z zakrętu. Drift otwiera ręczny (Shift), a bokiem jedzie, dopóki trzymasz skręt. W + S na postoju przygotowuje start. Dodaj A lub D, żeby kręcić bączki. Puść S, żeby ruszyć. B i G odłączają przód na czas palenia gumy.':
+   'Ciężki, ciągnie od dołu. W drift wchodzi z ręcznego (Shift) albo z E w zakręcie, potem samo W trzyma kąt. Kontrujesz sam. Przełożenie 4,10 skraca biegi względem 3,73.';
   $('driveType').textContent=motor.frontShare?'Napęd 4×4':'Napęd na tył';
   $('bar').title='Obroty silnika · odcięcie przy '+motor.cut+' obr./min';
   const choices=$('pipeChoice');
@@ -13280,85 +13093,67 @@ const startSettings={
  "style": true,
  "inkWidth": 100,
  "neonGain": 100,
- "model": "new",
- "drive": "car",
- "tyres": "strong",
+ "ride": 11,
+ "tyres": "real",
+ "coast": "free",
  "foot": true,
  "traction": false,
  "stability": false,
- "calmSlide": 50,
+ "calmSlide": 25,
  "paceHint": true,
  "abs": true,
- "esp": "sport",
  "speedCam": 100,
  "streaks": 100
 };
 </script>
 <script>'use strict';
-// Switches and warning lamps for src/drive/systems.js and the choice between
-// the physical car (src/drive/car-model.js) and the older one that follows a
-// formula (src/drive/motion.js). Saved with the profile,
-// see storage.js. An older profile without them gets ABS and stability control
-// in Sport, which is how a new game starts.
-systems.chassis=true;
-const espNames={full:'Pełne',sport:'Sport',off:'Wył.'};
-const espHelp={
- full:'Auto trzyma się drogi, koła nie buksują. Bez driftu.',
- sport:'Auto trzyma się drogi. Ręczny (Shift) otwiera poślizg: gaz i A go trzymają, puszczone A go wygasza, D przerzuca. ESP pilnuje tylko, żeby nie obróciło.',
- off:'Nic nie pilnuje auta. Hamulec ma dalej ABS, jeśli jest włączony.'};
-const modelHelp='Gaz i A: auto wchodzi w drift. A pogłębia, krótkie D prostuje, dłuższe przerzuca na drugą stronę, puszczone klawisze wyprowadzają. Bez gazu skręcasz z pełną przyczepnością. Ręczny albo stuknięcie S rzuca auto w poślizg także przy dużej prędkości.';
-const carHelp='A i D skręcają tym mocniej, im dłużej trzymasz. W daje w zakręcie tyle gazu, ile opony uniosą, E zawsze wciska do dna i zrywa tył. Kontrujesz sam.';
-function setModel(fresh){
- if(carModel.on!==!!fresh){resetMotion(driver);resetCar(driver);driver.sliding=0}
- carModel.on=!!fresh;motion.on=!fresh;selectVehicle(vehicleId);layPace();
- for(const b of $('driveModels').children)b.setAttribute('aria-pressed',String((b.dataset.model==='new')===carModel.on));
- $('espRow').hidden=true;$('carRows').hidden=!carModel.on;
- $('espLamp').title=motion.on||carModel.on?'Świeci, gdy auto jest w drifcie':'ESP · kliknij, by zmienić tryb: Pełne, Sport, wyłączone';
- setSystems(systems.abs,systems.esp);
-}
+// Switches for what helps the driver and the two lamps under the speedometer.
+// The car itself is in src/drive/car-model.js. Saved with the profile, see
+// storage.js.
 function setTyres(id){
- carModel.tyres=Object.hasOwn(tyreSets,id)?id:'strong';layPace();
+ carModel.tyres=Object.hasOwn(tyreSets,id)?id:'real';layPace();
  for(const b of $('tyreSets').children)b.setAttribute('aria-pressed',String(b.dataset.tyres===carModel.tyres));
+}
+// What a drift does when the gas goes off: coastSets in src/drive/hands.js. F2 and
+// left or right on the cross of the pad go through them.
+function setCoast(id){
+ carModel.coast=Object.hasOwn(coastSets,id)?id:'free';
+ for(const b of $('coastSets').children)b.setAttribute('aria-pressed',String(b.dataset.coast===carModel.coast));
+}
+function nextCoast(way=1){
+ const all=Object.keys(coastSets);setCoast(all[(all.indexOf(carModel.coast)+way+all.length)%all.length]);
+ tip('Drift bez gazu: '+coastSets[carModel.coast].tip);
 }
 function setAid(id,on){carModel[id]=!!on;$(id+'Toggle').setAttribute('aria-checked',String(carModel[id]))}
 function setPaceHint(on){paceHint.on=!!on;$('paceToggle').setAttribute('aria-checked',String(paceHint.on))}
-function setSystems(abs,esp){
- systems.abs=!!abs;systems.esp=Object.hasOwn(espNames,esp)?esp:'sport';
- $('absToggle').setAttribute('aria-checked',String(systems.abs));
- for(const b of $('espModes').children)b.setAttribute('aria-pressed',String(b.dataset.esp===systems.esp));
- $('espInfo').textContent=carModel.on?carHelp:motion.on?modelHelp:espHelp[systems.esp];
- showLamps();
-}
-// Amber while a system works, as on a dashboard. Off is lit all the time.
-const lampAge={abs:9,esp:9};
+function setABS(on){setAid('abs',on);showLamps()}
+// Amber while a system works, as on a dashboard. Switched off is lit all the time.
+const lampAge={abs:9,drift:9};
 function showLamps(dt=0){
- const d=driver,own=motion.on||carModel.on,slide=own?d.drift>.5:systems.esp==='sport'&&d.sliding>.3;
+ const d=driver;
  lampAge.abs=d.absWork>.25&&d.brake?0:lampAge.abs+dt;
- lampAge.esp=Math.max(Math.abs(d.espBrake),d.espCut)>.12?0:lampAge.esp+dt;
- for(const [lamp,age,on,text] of [['absLamp',lampAge.abs,systems.abs,systems.abs?'ABS':'BEZ ABS'],
-  ['espLamp',lampAge.esp,own||systems.esp!=='off',own?'DRIFT':systems.esp==='off'?'BEZ ESP':slide?'DRIFT':'ESP']]){
-  const e=$(lamp),state=!on?'off':age<.12?'work':slide&&lamp==='espLamp'?'slide':'';
-  if(e.className!==state)e.className=state;if(e.textContent!==text)e.textContent=text;
+ lampAge.drift=Math.max(Math.abs(d.espBrake),d.espCut)>.12?0:lampAge.drift+dt;
+ for(const [lamp,state,text] of [['absLamp',!carModel.abs?'off':lampAge.abs<.12?'work':'',carModel.abs?'ABS':'BEZ ABS'],
+  ['driftLamp',lampAge.drift<.12?'work':d.drift>.5?'slide':'','DRIFT']]){
+  const e=$(lamp);if(e.className!==state)e.className=state;if(e.textContent!==text)e.textContent=text;
  }
 }
-for(const [id,name] of Object.entries(espNames)){
- const b=document.createElement('button');b.dataset.esp=id;b.textContent=name;b.title=espHelp[id];
- b.onclick=()=>{setSystems(systems.abs,id);tip('ESP: '+name)};$('espModes').append(b);
-}
-$('absToggle').onclick=()=>{setSystems(!systems.abs,systems.esp);tip(systems.abs?'ABS włączony':'ABS wyłączony')};
+$('absToggle').onclick=()=>{setABS(!carModel.abs);tip(carModel.abs?'ABS włączony':'ABS wyłączony')};
 $('absLamp').onclick=()=>$('absToggle').click();
-for(const b of $('driveModels').children)b.onclick=()=>{setModel(b.dataset.model==='new');tip('Model jazdy: '+(carModel.on?'nowy':'stary'))};
 for(const [id,set] of Object.entries(tyreSets)){
  const b=document.createElement('button');b.dataset.tyres=id;b.textContent=set.label;b.onclick=()=>{setTyres(id);tip('Opony: '+set.label.toLowerCase())};$('tyreSets').append(b);
 }
+for(const [id,set] of Object.entries(coastSets)){
+ const b=document.createElement('button');b.dataset.coast=id;b.textContent=set.label;b.onclick=()=>{setCoast(id);tip('Drift bez gazu: '+set.tip)};$('coastSets').append(b);
+}
 for(const [id,name] of [['foot','W z wyczuciem'],['traction','Kontrola trakcji'],['stability','Kontrola stabilności']])$(id+'Toggle').onclick=()=>{setAid(id,!carModel[id]);tip(name+(carModel[id]?' · włączone':' · wyłączone'))};
-$('espLamp').onclick=()=>{if(motion.on||carModel.on)return;const all=Object.keys(espNames);$('espModes').children[(all.indexOf(systems.esp)+1)%all.length].click()};
 $('paceToggle').onclick=()=>setPaceHint(!paceHint.on);
-setSystems(true,'sport');setModel(true);setTyres('strong');
+setABS(true);setTyres('real');setCoast('free');
 </script>
 <script>'use strict';
 // Xbox pad. The stick and the triggers are read in src/drive/hands.js, here are
-// the buttons: B and X change gear, View puts the car back on the start.
+// the buttons: B and X change gear, View puts the car back on the start, left and
+// right on the cross choose what a drift does off the gas.
 padArrived=()=>tip('Pad podłączony · LT hamulec, RT gaz, A ręczny');
 padPressed=i=>{
  if(i===1||i===2){
@@ -13367,6 +13162,7 @@ padPressed=i=>{
   setHud();dirty=true;
  }
  if(i===8)home();
+ if(i===14||i===15)nextCoast(i===15?1:-1);
 };
 // Touching the stick or a trigger takes the car over from the demo.
 function padTakesOver(){
@@ -13381,8 +13177,9 @@ function padTakesOver(){
 async function startPreferences(){
  const key='burnout.claude.settings.1',name='Burnout.json';
  const status=text=>$('saveStatus').textContent=text;
+ // awdGrip is no longer used. Older versions of the game refuse a profile without it.
  const snapshot=()=>({version:1,vehicle:vehicleId,exhaustLayout,boxerHeader,antiLagEnabled,gi:giEnabled,reflections:reflectionsEnabled,tuning:readTuning(),gas:+$('gas').value,
-  awd:{...awd},model:'new',drive:carModel.on?'car':'formula',tyres:carModel.tyres,foot:carModel.foot,traction:carModel.traction,stability:carModel.stability,calmSlide:+$('calmSlide').value,paceHint:paceHint.on,abs:systems.abs,esp:systems.esp,style:styleEnabled,inkWidth:+$('inkWidth').value,speedCam:+$('speedCam').value,streaks:+$('streaks').value,neonGain:+$('neonGain').value,edgeAA:+$('edgeAA').value,bloomIntensity:+$('bloomIntensity').value,bloomRadius:+$('bloomRadius').value,
+  awd:{...awd,awdGrip:92},ride:11,tyres:carModel.tyres,coast:carModel.coast,foot:carModel.foot,traction:carModel.traction,stability:carModel.stability,calmSlide:+$('calmSlide').value,paceHint:paceHint.on,abs:carModel.abs,style:styleEnabled,inkWidth:+$('inkWidth').value,speedCam:+$('speedCam').value,streaks:+$('streaks').value,neonGain:+$('neonGain').value,edgeAA:+$('edgeAA').value,bloomIntensity:+$('bloomIntensity').value,bloomRadius:+$('bloomRadius').value,
   smoke:+$('smoke').value,az:+$('az').value,shadow:!!U.castCar.value,night:lotDaylight===null?!!U.twilight.value:lotDaylight>0,deepNight:lotDaylight===null?!!U.deepNight.value:lotDaylight===2,lights:!!U.headlights.value});
  let last='',previous=null,db,linked=null,timer;
  const invalid=()=>{throw Error('Nieprawidłowy plik ustawień')};
@@ -13405,12 +13202,10 @@ async function startPreferences(){
   if(data.deepNight!==undefined&&typeof data.deepNight!=='boolean')invalid();
   if(data.gi!==undefined&&typeof data.gi!=='boolean')invalid();
   if(data.style!==undefined&&typeof data.style!=='boolean')invalid();
-  if(data.model!==undefined&&!['new','old'].includes(data.model))invalid();
-  if(data.drive!==undefined&&!['car','formula'].includes(data.drive))invalid();
   if(data.tyres!==undefined&&!Object.hasOwn(tyreSets,data.tyres))invalid();
+  if(data.coast!==undefined&&!Object.hasOwn(coastSets,data.coast))invalid();
   for(const id of ['paceHint','foot','traction','stability'])if(data[id]!==undefined&&typeof data[id]!=='boolean')invalid();
   if(data.abs!==undefined&&typeof data.abs!=='boolean')invalid();
-  if(data.esp!==undefined&&!Object.hasOwn(espNames,data.esp))invalid();
   if(data.antiLagEnabled!==undefined&&typeof data.antiLagEnabled!=='boolean')invalid();
   if(data.reflections!==undefined&&typeof data.reflections!=='boolean')invalid();
   const ids=Object.keys(defaultProfile.ranges);
@@ -13430,16 +13225,24 @@ async function startPreferences(){
   if(!applyTuning(data.tuning)){
    applyTuning(old);throw Error('Brak pamięci na wybrane siatki');
   }
-  for(const id of ['gas','smoke','az'])setRangeNumber(id,data[id],false);
+  // 88% was where the pedal started before the present driving model. Profiles
+  // from that time still name esp or do not know the tyres.
+  const older=data.esp!==undefined||data.tyres===undefined;
+  for(const id of ['gas','smoke','az'])setRangeNumber(id,older&&id==='gas'&&data.gas===88?100:data[id],false);
   setStyle(data.style??true);
-  setSystems(data.abs??true,data.esp??'sport');setModel(data.drive!=='formula');setTyres(data.tyres??'strong');setAid('foot',data.foot??true);setAid('traction',data.traction??false);setAid('stability',data.stability??false);setPaceHint(data.paceHint??true);
-  setRangeNumber('calmSlide',data.calmSlide??50,false);
+  // Up to version 9 the front wheels ran after every turn of the body and more
+  // help hid it. Settings from then get the realistic ones once.
+  const before=!(data.ride>=10);
+  setABS(data.abs??true);setTyres(before?'real':data.tyres??'real');setCoast(data.ride>=11?data.coast??'free':'free');setAid('foot',data.foot??true);setAid('traction',data.traction??false);setAid('stability',data.stability??false);setPaceHint(data.paceHint??true);
+  setRangeNumber('calmSlide',before?25:data.calmSlide??25,false);
   for(const id of ['bloomIntensity','bloomRadius','edgeAA','inkWidth','neonGain','speedCam','streaks'])setRangeNumber(id,data[id]??100,false);
   if(data.shadow!==!!U.castCar.value)$('shadow').click();
   setDaylight(data.deepNight?2:data.night?1:0);
   setGI(data.gi??true);
   setReflections(data.reflections??true);
-  for(const id of Object.keys(awd))setRangeNumber(id,(data.awd??awdPresets.balanced)[id],false);
+  // Settings saved with the old balanced split get the present one.
+  const split=!data.awd||data.awd.awdFront===50&&data.awd.awdLock===40&&data.awd.awdRearLsd===62?awdPresets.balanced:data.awd;
+  for(const id of Object.keys(awd))setRangeNumber(id,split[id],false);
   antiLagEnabled=data.antiLagEnabled??true;
   carAudio.configure(data.vehicle??'stock',data.exhaustLayout??'h',data.boxerHeader??'uel');
   if(data.lights!==!!U.headlights.value)lamps();
@@ -14068,7 +13871,7 @@ const debugSources=(()=>{
   ['kamera_x',()=>camera.position.x],['kamera_y',()=>camera.position.y],['kamera_z',()=>camera.position.z],['widok',()=>droneView?9:overview?6:chase?5:passCamera?2:0],
   ['obraz_szer',()=>gl.drawingBufferWidth],['obraz_wys',()=>gl.drawingBufferHeight],['dym_szer',()=>fogRT.width],['dym_wys',()=>fogRT.height],
   ['limit',()=>+$('cap').value],['poziom',()=>budgetLevel],['automat',()=>+autoBudget],['lite',()=>+liteMode],['siatka_powietrza',()=>windMode],['iteracje',()=>localIterations],
-  ['abs',()=>systems.abs?driver.absWork:-1],['model',()=>carModel.on?2:+motion.on],['opony',()=>+(carModel.tyres==='strong')],['noga',()=>driver.foot],['pad',()=>+hands.pad],['skret_reki',()=>hands.steer],['pomoc_poslizgu',()=>driver.calmMoment],['drift',()=>driver.drift],['kierownica',()=>driver.wheel],['wyjscie',()=>driver.kick],['esp',()=>['off','sport','full'].indexOf(systems.esp)],['esp_kolo',()=>driver.espBrake],['esp_gaz',()=>driver.espCut],['okno_driftu',()=>driver.sliding],['siatka_dymu',()=>subdiv],['swiatlo_posrednie',()=>+giEnabled],['odbicia',()=>+reflectionsEnabled],['styl',()=>+styleEnabled],['dzien',()=>U.twilight.value+U.deepNight.value],['reflektory',()=>U.headlights.value],
+  ['abs',()=>carModel.abs?driver.absWork:-1],['trakcja',()=>+carModel.traction],['stabilnosc',()=>+carModel.stability],['opony',()=>+(carModel.tyres==='strong')],['bez_gazu',()=>Object.keys(coastSets).indexOf(carModel.coast)],['noga',()=>driver.foot],['pad',()=>+hands.pad],['pedal_gazu',()=>hands.gas],['pedal_hamulca',()=>hands.brake],['lewa_noga',()=>driver.left],['skret_reki',()=>hands.steer],['pomoc_poslizgu',()=>driver.calmMoment],['drift',()=>driver.drift],['kierownica',()=>driver.wheel],['esp_kolo',()=>driver.espBrake],['esp_gaz',()=>driver.espCut],['siatka_dymu',()=>subdiv],['swiatlo_posrednie',()=>+giEnabled],['odbicia',()=>+reflectionsEnabled],['styl',()=>+styleEnabled],['dzien',()=>U.twilight.value+U.deepNight.value],['reflektory',()=>U.headlights.value],
   ['shadery',()=>renderer.info.programs.length],['tekstury',()=>renderer.info.memory.textures]);
  return list;
 })();
@@ -14256,7 +14059,7 @@ function frame(now){
  recorder.count=count;mark(stage.drive);
  if(liteMode){stepDrive(Math.max(acc,.0001));liteCloud.tick(acc)}
  else stepCoupled(Math.max(acc,.0001),count,localIterations);
- mark(stage.camera);followDrone(acc);stepBurst(acc);showScore(acc);if(horde.on)hordeScreen(acc);
+ mark(stage.camera);followDrone(acc);stepSlipstream(acc);stepBurst(acc);showScore(acc);if(horde.on)hordeScreen(acc);
  acc=0;dirty=true
  }
  if(!acc&&dirty)frames++;

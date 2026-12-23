@@ -182,7 +182,7 @@ body.horde canvas{cursor:crosshair}body.clean #horde{display:none}
 /* Dashboard lamps of ABS and stability control */
 #lamps{display:flex;gap:6px;margin-top:9px}#lamps button{pointer-events:auto;flex:1;min-width:0;height:22px;padding:0 6px;border-radius:6px;border:1px solid var(--hair);background:#ffffff0b;color:#8d9096;font:700 11px ui-monospace,monospace;letter-spacing:.4px}
 #lamps .work{background:#ffb02e;border-color:#ffb02e;color:#1b1406}#lamps .off{border-color:#ffb02e8c;color:#ffc466}#lamps .slide{border-color:#ff713a;color:#ff985e}
-#espModes,#driveModels{display:flex;gap:5px;flex:1;max-width:72%}#espModes button,#driveModels button{flex:1;min-width:0;height:28px;padding:0 4px;font-size:12px;background:#ffffff17;border-radius:6px}#espModes [aria-pressed=true],#driveModels [aria-pressed=true]{background:#e55c25;font-weight:650}
+#espModes,#driveModels,#tyreSets,#roads{display:flex;gap:5px;flex:1;max-width:72%}#espModes button,#driveModels button,#tyreSets button,#roads button{flex:1;min-width:0;height:28px;padding:0 4px;font-size:12px;background:#ffffff17;border-radius:6px}#espModes [aria-pressed=true],#driveModels [aria-pressed=true],#tyreSets [aria-pressed=true],#roads [aria-pressed=true]{background:#e55c25;font-weight:650}
 </style>
 <style>#prefs{
  top:86px;bottom:122px;right:20px;width:min(364px,calc(100vw - 24px));
@@ -363,15 +363,22 @@ body.horde canvas{cursor:crosshair}body.clean #horde{display:none}
 <div class="control"><label for="awdBrake">Hamulec zewnętrzny · bączki<output></output></label><input id="awdBrake" type="range" min="0" max="100" step="1" value="0" data-unit="%"></div>
 <small>Blokady regulują siłę sprzęgania. Przy 0% mechanizm jest otwarty. Rozdział momentu zmienia się przy uślizgu.</small>
 </div>
-<div class="row" title="Nowy: auto od razu słucha klawiszy. Stary: sama symulacja opon z ESP. Klawisz F2 przełącza w trakcie jazdy."><span>Model jazdy</span><div id="driveModels" role="group" aria-label="Model jazdy"><button data-model="new">Nowy</button><button data-model="old">Stary</button></div></div>
+<div class="row" title="Nowy: autem ruszają tylko opony, grawitacja, powietrze i bandy. Stary: jazda ze wzoru, jak w wersji na stronie. Klawisz F2 przełącza w trakcie jazdy."><span>Model jazdy</span><div id="driveModels" role="group" aria-label="Model jazdy"><button data-model="new">Nowy</button><button data-model="old">Stary</button></div></div>
 <button id="paceToggle" role="switch" aria-checked="true" class="switch" title="Krawędzie drogi świecą na bursztynowo, gdy zaraz trzeba hamować, a na czerwono tam, gdzie jedziesz za szybko. Hamuj, aż czerwień zniknie.">Światło hamowania na drodze<i></i></button>
 <button id="absToggle" role="switch" aria-checked="true" class="switch" title="Pilnuje, żeby hamowane koła się nie blokowały. Auto hamuje krócej i da się nim wtedy skręcać.">ABS<i></i></button>
+<div id="carRows">
+<div class="row" title="Realne: około 1 g w zakręcie, ze 100 km/h hamujesz 37 m. Mocniejsze: około 1,2 g i 32 m. Klawisz F4 przełącza w trakcie jazdy."><span>Opony</span><div id="tyreSets" role="group" aria-label="Opony"></div></div>
+<button id="footToggle" role="switch" aria-checked="true" class="switch" title="Tylko klawiatura. W zakręcie W daje tyle gazu, ile uniosą opony, na prostej dochodzi do dna. E zawsze wciska gaz do dna. Wyłączone: W to też gaz do dna.">W z wyczuciem<i></i></button>
+<button id="tractionToggle" role="switch" aria-checked="false" class="switch" title="Odejmuje gaz, gdy napędzane koła buksują">Kontrola trakcji<i></i></button>
+<button id="stabilityToggle" role="switch" aria-checked="false" class="switch" title="Przyhamowuje pojedyncze koło i odejmuje gaz, zanim auto się obróci. Wygasza drift.">Kontrola stabilności<i></i></button>
+<div class="control" title="W poślizgu spowalnia obrót auta, żeby był czas na kontrę. Nie wybiera kąta i nie skręca kołami. To jedyna siła spoza opon, 0% ją wyłącza."><label for="calmSlide">Pomoc w poślizgu<output></output></label><input id="calmSlide" type="range" min="0" max="100" value="50" step="5" data-unit="%"></div>
+</div>
 <div class="row" id="espRow" title="Kontrola stabilności: przyhamowuje pojedyncze koło i odejmuje gaz, zanim auto się obróci"><span>ESP</span><div id="espModes" role="group" aria-label="Kontrola stabilności"></div></div>
 <small id="espInfo"></small>
 <div class="control" title="Tempo skręcania i kontry podczas trzymania A lub D. Im szybciej jedziesz, tym wolniej skręcają koła. Maksymalny kąt pozostaje taki sam."><label for="steerSpeed">Szybkość skręcania<output></output></label><input id="steerSpeed" type="range" min="25" max="200" value="100" step="5" data-unit="%"></div>
 <div class="control" title="Tempo prostowania przednich kół po puszczeniu A lub D. Niższa wartość dłużej utrzymuje skręt."><label for="steerReturn">Powrót kierownicy<output></output></label><input id="steerReturn" type="range" min="25" max="200" value="100" step="5" data-unit="%"></div>
 <button id="gripToggle" role="switch" aria-checked="false" class="switch">Obciążenie kół (Z)<i></i></button>
-<div id="driveHelp"><b>Y</b> · automat / ręczna zmiana biegów<br><b>, / .</b> · niższy / wyższy bieg (R, N, 1–6)<br><b>U</b> · trzymaj, żeby wcisnąć sprzęgło. Przy zmianie biegu i ruszaniu sprzęgło działa też samoczynnie.<br>W trybie ręcznym wybierz R i dodaj gazu klawiszem W. S tylko hamuje.<br><b id="driveType">Napęd na tył</b><br><b>A / D</b> · skręt. Z gazem tył wychodzi w drift: ta sama strona pogłębia, przeciwna prostuje i przerzuca.<br><b>Shift</b> · ręczny, rzuca auto w poślizg przy każdej prędkości.<br><b>F2</b> · nowy / stary model jazdy<br><b>Kolor krawędzi drogi</b> · bursztyn: zaraz hamuj, czerwień: za szybko, hamuj, aż zniknie.<br><b>S + A / D</b> · za późno na hamowanie? Trzymaj oba, auto zacieśni łuk i zwolni bokiem.<br><b>S</b> · hamulec. Z ABS trzymaj, nie pulsuj, i skręcaj w trakcie.<br><b>Z</b> · nacisk, ugięcie i wykorzystanie tarcia. Pomarańczowy pasek oznacza uślizg.</div>
+<div id="driveHelp"><b>Y</b> · automat / ręczna zmiana biegów<br><b>, / .</b> · niższy / wyższy bieg (R, N, 1–6)<br><b>U</b> · trzymaj, żeby wcisnąć sprzęgło. Przy zmianie biegu i ruszaniu sprzęgło działa też samoczynnie.<br>W trybie ręcznym wybierz R i dodaj gazu klawiszem W. S tylko hamuje.<br><b id="driveType">Napęd na tył</b><br><b>A / D</b> · skręt, tym większy, im dłużej trzymasz. W poślizgu przeciwny klawisz kontruje.<br><b>W</b> · gaz, w zakręcie tyle, ile uniosą opony. <b>E</b> · gaz do dna, zrywa tył.<br><b>Shift</b> · ręczny<br><b>Pad</b> · lewa gałka skręt, RT gaz, LT hamulec, A ręczny, B / X biegi, View start<br><b>F2</b> · nowy / stary model jazdy<br><b>F4</b> · opony realne / mocniejsze<br><b>Kolor krawędzi drogi</b> · bursztyn: zaraz hamuj, czerwień: za szybko, hamuj, aż zniknie.<br><b>S + A / D</b> · hamuje i skręca naraz. Im mocniej skręcasz, tym słabiej hamuje.<br><b>S</b> · hamulec. Z ABS trzymaj, nie pulsuj, i skręcaj w trakcie.<br><b>Z</b> · nacisk, ugięcie i wykorzystanie tarcia. Pomarańczowy pasek oznacza uślizg.</div>
 </div>
 <div id="group3" hidden>
 <div class="control"><label for="alt">Wysokość słońca<output></output></label><input id="alt" type="range" min="5" max="85" value="14" data-unit="°"></div>
@@ -389,6 +396,7 @@ body.horde canvas{cursor:crosshair}body.clean #horde{display:none}
 <button id="styleToggle" class="switch" aria-checked="true" role="switch" title="Kontur, płaskie cienie, neony toru, rysunkowy dym i strzały z wydechu. Duży strzał ładuje się pod gazem, odpala go puszczenie gazu lub zmiana biegu">Styl kreskówkowy · neon<i></i></button>
 <div class="control" title="Grubość czarnego konturu auta i elementów toru."><label for="inkWidth">Grubość kreski<output></output></label><input id="inkWidth" type="range" min="0" max="250" step="1" value="100" data-unit="%"></div>
 <div class="control" title="Siła światła neonów przy krawędziach toru. Działa najmocniej o zmierzchu i w nocy."><label for="neonGain">Neony toru<output></output></label><input id="neonGain" type="range" min="0" max="250" step="1" value="100" data-unit="%"></div>
+<div class="row" title="Długa: szybkie łuki, dwa nawroty, najwyższy punkt 85 m nad wsią. Krótka: poprzednia, kręta trasa. Wybór od razu wczytuje drogę."><span>Droga w górach</span><div id="roads" role="group" aria-label="Droga w górach"></div></div>
 <div class="row" id="underRow" title="Kolor światła pod progami auta. Najlepiej widać je nocą."><label>Neon pod autem</label><span id="underColours" role="group" aria-label="Neon pod autem"></span></div>
 <div class="control" title="Im szybciej jedziesz, tym niżej i bliżej leci dron, z szerszym obiektywem. 0% zostawia stałą, spokojną kamerę."><label for="speedCam">Kamera przy prędkości<output></output></label><input id="speedCam" type="range" min="0" max="130" step="5" value="100" data-unit="%"></div>
 <div class="control" title="Smugi na drodze i otoczeniu podczas jazdy. Auto zostaje ostre."><label for="streaks">Rozmycie w ruchu<output></output></label><input id="streaks" type="range" min="0" max="200" step="5" value="100" data-unit="%"></div>
@@ -509,22 +517,93 @@ uniform('windowShift',new T.Vector2());uniform('trackOffset',new T.Vector2());un
 uniform('braking',0);uniform('headlights',1);uniform('twilight',0);uniform('exitSpeed',2.3);
 </script>
 <script>'use strict';
-// Where the car drives: the flat circuit or the mountain road. Decided once,
-// while the page loads, because shaders, light maps and meshes are built for
-// one place. src/ui/venue.js saves the choice and reloads the page.
+// Where the car drives: the flat circuit or one of the two mountain roads, see
+// road-plans.js. Decided once, while the page loads, because shaders, light
+// maps and meshes are built for one place. src/ui/venue.js saves the choice and
+// reloads the page.
 const venue=(()=>{
+ const road=()=>localStorage.getItem('burnout.claude.road')==='gory'?'gory':'przelecz';
  try{
   const asked=location.hash.slice(1);
-  if(asked==='gory'||asked==='tor')return asked;
-  return localStorage.getItem('burnout.claude.venue')==='gory'?'gory':'tor';
+  if(asked==='gory'||asked==='tor'||asked==='przelecz')return asked;
+  return localStorage.getItem('burnout.claude.venue')==='gory'?road():'tor';
  }catch{return 'tor'}
 })();
-const hilly=venue==='gory';
+const hilly=venue!=='tor';
 </script>
 <script>'use strict';
-// The mountain road, about 1.5 km as a closed loop: a village on a ledge above
-// the valley, three hairpins up, a lookout on top and a fast way down with a
-// bridge. Plan in metres, +X along the village street, -Z uphill.
+// The two mountain roads as data: plan, heights and what stands where. Metres,
+// +X along the village street, -Z uphill. src/drive/mountain.js turns a plan
+// into a road, src/scene builds what stands beside it.
+// gory: the first one, 1.5 km, short and twisty.
+// przelecz: 5.2 km, long fast bends, two hairpins, made for a car with 450 HP.
+const roadPlans={
+ gory:{
+  label:'Krótka, 1,5 km',
+  corners:[[138,8.5,52],[262,-92,16],[34,-92,15],[292,-174,15],[96,-206,70],[14,-276,40],
+   [-128,-226,48],[-84,-128,30],[-214,-132,26],[-204,-56,58],[-228,8.5,37]],
+  // Station and height. Hairpins are eased, the way down has two soft steps.
+  profile:[[0,3],[30,1.2],[66,.3],[230,.2],[300,2.4],[409,10.4],[452,12.3],[536,18.6],[584,20.4],[700,29.2],[742,30.9],
+   [850,38.2],[930,41.6],[985,42.6],[1040,41.4],[1100,36.6],[1165,30.4],[1222,26.6],[1272,22.2],[1320,16.6],[1385,9.6],[1430,5.4]],
+  home:0,                 // station where the village street begins
+  tight:1/20,             // a sharper bend is a hairpin: wider, with a mirror
+  towns:[[26,262]],
+  bridges:[{from:1226,to:1266}],
+  ravines:[{x:-150,top:-196,end:-66,wide:12,deep:15}],
+  // The mountain before the road is cut into it.
+  slope:{rise:.19,turn:250,steep:.40,valley:40,edge:330,rough:.12},
+  // Level places: the lookout on top and the shrine. Station, offset, size, lift.
+  pads:[[985,-19,11,-.05],[352,-31,8,4.6]],
+  map:{width:600,depth:420,centreZ:-122},grain:1,lampCell:.25,
+  land:{x:[-620,620,-292,290],z:[-640,420,-318,70],step:3.2},
+  woods:{x:[-430,430],z:[-420,150],inner:[-320,320,-350,95],view:[-190,190],reach:1e9},
+  arms:0,                 // bends that carry lanterns: least curve
+  wires:[[40,430]],
+  lamps:[[312,1,'sodium'],[366,-1,'sodium'],[420,1,'sodium'],[449,1,'sodium'],[508,-1,'sodium'],[561,-1,'sodium'],[586,-1,'sodium'],[648,1,'sodium'],[716,1,'sodium'],[738,1,'sodium'],[800,-1,'sodium'],
+   [897,1,'cool'],[958,1,'cool'],[1004,1,'cool'],[1060,1,'cool'],[1134,1,'sodium'],[1186,-1,'sodium'],[1221,1,'cool'],[1271,-1,'cool'],[1304,1,'sodium'],[1352,-1,'sodium'],[1402,1,'sodium'],[1440,1,'sodium']],
+  chevrons:{curve:1/36,step:7},
+  warn:{tight:32,bend:26,least:0,slow:22,zigzag:46},
+  signs:[[292,'speed',.8],[300,'route',.7,2.2],[596,'rocks',1],[845,'deer',1.05],[1092,'speed',.8],[1200,'rocks',1],[1452,'speed',.8]],
+  words:[[1206,-2.7,'forty',1.7,3.6]]
+ },
+ przelecz:{
+  label:'Długa, 5,2 km',
+  corners:[[215,8.5,260],[430,42,135],[610,-165,100],[430,-310,90],[600,-490,85],[330,-620,150],[130,-510,105],[270,-330,100],[330,-125,30],[70,-160,130],
+   [-60,-340,85],[-190,-430,80],[-150,-610,72],[-430,-650,170],[-650,-520,100],[-560,-340,120],[-660,-205,46],[-440,-185,110],[-190,-270,27],[-190,-95,60],
+   [-470,-75,200],[-640,-90,48],[-640,42,48],[-440,42,220],[-300,8.5,220]],
+  // A dip and a climb after the village, down to the first hairpin, up again to
+  // the top at 85 m, then two kilometres downhill.
+  profile:[[0,1.5],[120,.3],[560,.2],[650,-1.6],[760,-2.2],[900,2.5],[1100,15],[1300,28],[1480,40],[1640,51],[1760,57],[1900,59],[2020,55],[2150,46],[2260,37],
+   [2330,33],[2470,31.5],[2620,34],[2760,42],[2900,52],[3040,64],[3180,75],[3330,82],[3470,85],[3600,83],[3740,76],[3880,66],[3980,58],[4120,49],[4270,39],
+   [4360,33],[4470,26],[4600,19],[4790,11],[4900,7.5],[5030,3.5],[5110,2]],
+  home:99.29,
+  tight:1/32,
+  towns:[[125,361],[2212,2330]],
+  bridges:[{from:3019,to:3103},{from:4446,to:4488}],
+  ravines:[{x:-290,top:-745,end:-535,wide:19,deep:23},{x:-352,top:-150,end:-36,wide:12,deep:20}],
+  slope:{rise:.135,turn:650,steep:.30,valley:78,edge:690,rough:.055},
+  pads:[[3300,-20,11,-.05],[815,-31,8,4.6]],
+  map:{width:1368,depth:780,centreZ:-300},grain:1.5,lampCell:.5,
+  land:{x:[-1010,960,-668,600],z:[-1010,520,-676,74],step:4},
+  woods:{x:[-800,740],z:[-800,170],inner:[-690,620,-690,95],view:[-250,250],reach:92},
+  arms:1/112,
+  wires:[[139,660],[2170,2640],[4500,4760]],
+  // From, to, distance and colour. The forest between them stays dark.
+  rows:[[398,860,44,'sodium'],[860,1500,62,'sodium'],[1500,1990,52,'cool'],[1990,2200,44,'sodium'],[2345,2990,96,'sodium'],[2990,3400,42,'cool'],[3400,3700,66,'cool'],
+   [3700,4120,70,'sodium'],[4120,4380,42,'sodium'],[4380,4640,44,'cool'],[4640,5210,46,'sodium']],
+  chevrons:{curve:1/140,step:13},
+  warn:{tight:105,bend:62,least:1/112,slow:75,zigzag:120},
+  signs:[[396,'speed',.8],[406,'route',.7,2.2],[1210,'rocks',1],[1870,'rocks',1],[2352,'speed',.8],[2660,'deer',1.05],[3500,'rocks',1],[3960,'deer',1.05],[4600,'speed',.8],[5040,'route',.7,2.2]],
+  words:[[2190,-2.7,'forty',1.7,3.6],[4400,-2.7,'forty',1.7,3.6]],
+  hamlet:2212,
+  maples:[[1660,1850,15],[4180,4280,11]]
+ }
+};
+</script>
+<script>'use strict';
+// A mountain road as a closed loop: a village on a ledge above the valley, the
+// way up, a lookout on top and the way down with a bridge. Plans of both roads
+// are in src/drive/road-plans.js, metres, +X along the village street, -Z uphill.
 // One source for physics, meshes and light maps. No page, no graphics.
 const hillNoise=(()=>{
  const raw=(i,j)=>{let h=Math.imul(i,374761393)+Math.imul(j,668265263)|0;h=Math.imul(h^h>>>13,1274126177);return ((h^h>>>16)>>>0)/4294967296};
@@ -540,9 +619,8 @@ function hillRandom(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>
 // The car always sits on y=0 of the drawn frame. These say how the real road
 // lies there: height and slope, world axes and car axes (forward, right).
 const hill={h:0,gx:0,gz:0,a:0,b:0};
-function mountainRoad(){
- const base=closedRoad([[138,8.5,52],[262,-92,16],[34,-92,15],[292,-174,15],[96,-206,70],[14,-276,40],
-  [-128,-226,48],[-84,-128,30],[-214,-132,26],[-204,-56,58],[-228,8.5,37]]);
+function mountainRoad(plan){
+ const base=closedRoad(plan.corners),{width,depth,centreZ}=plan.map;
  const {length,pieces,at,nearest,place}=base;
  const ease=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
  // Smooth closed curve through samples 3 m apart, with slope and bend.
@@ -559,49 +637,61 @@ function mountainRoad(){
    dd:((1-t)*a+(3*t-2)*b+(1-3*t)*c+t*d)/(step*step)};
  };
  const samples=make=>Array.from({length:count},(_,i)=>make(i*step));
- // Station and height. Hairpins are eased, the way down has two soft steps.
- const profile=[[0,3],[30,1.2],[66,.3],[230,.2],[300,2.4],[409,10.4],[452,12.3],[536,18.6],[584,20.4],[700,29.2],[742,30.9],
-  [850,38.2],[930,41.6],[985,42.6],[1040,41.4],[1100,36.6],[1165,30.4],[1222,26.6],[1272,22.2],[1320,16.6],[1385,9.6],[1430,5.4]];
+ const profile=plan.profile;
  const height=curve(blur(samples(s=>{
   let i=profile.length-1;while(i>0&&profile[i][0]>s)i--;
   const [a,h]=profile[i],[b,g]=i+1<profile.length?profile[i+1]:[length+profile[0][0],profile[0][1]];
   return h+(g-h)*(s-a)/(b-a);
  }),13));
  // Half width of the asphalt. Hairpins are wider, as on a real pass.
- const half=curve(blur(samples(s=>5.3+(Math.abs(at(s).k)>1/20?2:0)),7));
+ const half=curve(blur(samples(s=>5.3+(Math.abs(at(s).k)>plan.tight?2:0)),7));
  const rail=s=>half(s).y+.95;
- const town=s=>{s=((s%length)+length)%length;return ease((s-26)/30)*(1-ease((s-262)/30))}; // 1 in the village
- const bridge={from:1226,to:1266};
- const onBridge=s=>s>bridge.from&&s<bridge.to;
+ const town=s=>{s=((s%length)+length)%length;let most=0;for(const [a,b] of plan.towns)most=Math.max(most,ease((s-a)/30)*(1-ease((s-b)/30)));return most}; // 1 in the village
+ const {bridges,ravines,slope}=plan;
+ const onBridge=(s,more=0)=>bridges.some(b=>s>b.from-more&&s<b.to+more);
  // --- Land. A plain mountain first, then pulled to the road everywhere.
  const spots=[];
  for(let s=0;s<length;s+=3){const q=at(s);spots.push({s,x:q.x,z:q.z,h:height(s).y,rail:rail(s),town:town(s),bridge:onBridge(s)})}
  function bare(x,z){
-  const up=Math.max(0,-z-18),down=Math.max(0,z-40),n=hillNoise.at;
-  let h=.19*Math.min(up,250)+.40*Math.max(0,up-250)-.46*Math.min(down,150)+.10*Math.max(0,Math.abs(x)-330);
-  h+=(n(x/90+7,z/90)-.5)*(9+.12*up)+(n(x/34,z/34+3)-.5)*5+(n(x/12,z/12)-.5)*1.6;
-  // The stream under the bridge.
-  const across=(x+150+7*Math.sin(z*.045))/12,along=ease((-66-z)/26)*ease((z+196)/40);
-  return {h,cut:along*Math.exp(-across*across)};
+  const up=Math.max(0,-z-18),down=Math.max(0,z-slope.valley),n=hillNoise.at;
+  let h=slope.rise*Math.min(up,slope.turn)+slope.steep*Math.max(0,up-slope.turn)-.46*Math.min(down,150)+.10*Math.max(0,Math.abs(x)-slope.edge);
+  h+=(n(x/90+7,z/90)-.5)*(9+slope.rough*up)+(n(x/34,z/34+3)-.5)*5+(n(x/12,z/12)-.5)*1.6;
+  // The streams under the bridges.
+  let cut=0;
+  for(const r of ravines){const across=(x-r.x+7*Math.sin(z*.045))/r.wide,along=ease((r.end-z)/26)*ease((z-r.top)/40);if(along)cut+=r.deep*(along*Math.exp(-across*across))}
+  return {h,cut};
  }
  const smoothRest=spots.map(p=>p.h-bare(p.x,p.z).h);
+ // Which spots of the road matter at a place. On the short road all of them. A
+ // long one is too much to go through for every tree, so there each square of
+ // 40 m keeps a list: every spot close by, and one in four of those far away.
+ const every={close:spots.map((_,i)=>i),far:[]},lists=new Map();
+ function around(x,z){
+  if(spots.length<700)return every;
+  const i=Math.round(x/40),j=Math.round(z/40),key=i*4096+j;let list=lists.get(key);if(list)return list;
+  list={close:[],far:[]};let least=1e9;const far=spots.map(p=>{const d=Math.hypot(p.x-40*i,p.z-40*j);least=Math.min(least,d);return d});
+  far.forEach((d,q)=>{if(d<112)list.close.push(q);else if(q%4===0&&d<least+340)list.far.push(q)});
+  lists.set(key,list);return list;
+ }
  // Height of the road surface continued sideways: the floor for smoke, lamp
  // light and everything loose. Exact on the road, soft between two legs.
  function floor(x,z){
-  let sum=0,all=0,best=1e9,near=null;
-  for(const p of spots){
-   const d2=(p.x-x)**2+(p.z-z)**2,w=1/(d2+6)**2.5;sum+=w;all+=w*p.h;
-   if(d2<best){best=d2;near=p}
+  let sum=0,all=0,best=1e9;const list=around(x,z);
+  for(const i of list.close.length?list.close:list.far){
+   const p=spots[i],d2=(p.x-x)**2+(p.z-z)**2,w=1/(d2+6)**2.5;sum+=w;all+=w*p.h;
+   if(d2<best)best=d2;
   }
   const far=all/sum,edge=ease((Math.sqrt(best)-8)/9);
   return edge<1?far*edge+(1-edge)*height(nearest(x,z).s).y:far;
  }
  // Level places away from the road: the lookout on top and the shrine.
- const pads=[[985,-19,11,-.05],[352,-31,8,4.6]].map(([s,r,size,up])=>{const q=at(s);return {s,x:q.x-r*q.dz,z:q.z+r*q.dx,r:size,h:height(s).y+up}});
+ const pads=plan.pads.map(([s,r,size,up])=>{const q=at(s);return {s,x:q.x-r*q.dz,z:q.z+r*q.dx,r:size,h:height(s).y+up}});
  const probe={far:0,near:null}; // nearest road spot of the last question
  function land(x,z){
   let sum=0,rest=0,lo=-1e9,hi=1e9,best=1e9;
-  for(let i=0;i<spots.length;i++){
+  const list=around(x,z);
+  for(const i of list.far){const p=spots[i],d2=(p.x-x)**2+(p.z-z)**2,w=4/(d2+40)**2;sum+=w;rest+=w*smoothRest[i];if(d2<best){best=d2;probe.near=p}}
+  for(const i of list.close){
    const p=spots[i],d2=(p.x-x)**2+(p.z-z)**2,w=1/(d2+40)**2;
    sum+=w;rest+=w*smoothRest[i];if(d2<best){best=d2;probe.near=p}
    if(d2>5200)continue;
@@ -614,7 +704,7 @@ function mountainRoad(){
    lo=Math.max(lo,p.h-.70*out);hi=Math.min(hi,p.h+.95*out);
   }
   const far=probe.far=Math.sqrt(best),own=bare(x,z);
-  let h=own.h+rest/sum*Math.exp(-((far/95)**2))-15*own.cut;
+  let h=own.h+rest/sum*Math.exp(-((far/95)**2))-own.cut;
   h=lo>hi?.5*(lo+hi):Math.min(hi,Math.max(lo,h));
   return h;
  }
@@ -643,20 +733,20 @@ function mountainRoad(){
  // Lanterns on arms over the rail, on the outside of the longer bends.
  const walls=[];
  for(const p of pieces){
-  if(!p.k||p.length<38)continue;
+  if(!p.k||p.length<38||Math.abs(p.k)<plan.arms)continue;
   const side=-Math.sign(p.k),mid=p.start+.56*p.length;
   walls.push({from:mid-8,length:16,side,r:rail(mid),reach:rail(mid)-1.25,targets:[mid-5,mid,mid+5]});
  }
  // How far the slope lies below the plane the loose things live on. Asked
  // only where something flew over the rail, so it fills up on demand.
- const depths=new Float32Array(602*422).fill(NaN);
- const depth=(i,j)=>{const at=j*602+i;if(Number.isNaN(depths[at]))depths[at]=land(i-300,j-332)-floor(i-300,j-332);return depths[at]};
+ const row=width+2,x0=-width/2,z0=centreZ-depth/2,depths=new Float32Array(row*(depth+2)).fill(NaN);
+ const depthAt=(i,j)=>{const at=j*row+i;if(Number.isNaN(depths[at]))depths[at]=land(i+x0,j+z0)-floor(i+x0,j+z0);return depths[at]};
  const drop=(x,z)=>{
-  const u=Math.max(0,Math.min(600.99,x+300)),v=Math.max(0,Math.min(420.99,z+332)),i=u|0,j=v|0,f=u-i,g=v-j;
-  return (depth(i,j)*(1-f)+depth(i+1,j)*f)*(1-g)+(depth(i,j+1)*(1-f)+depth(i+1,j+1)*f)*g;
+  const u=Math.max(0,Math.min(width+.99,x-x0)),v=Math.max(0,Math.min(depth+.99,z-z0)),i=u|0,j=v|0,f=u-i,g=v-j;
+  return (depthAt(i,j)*(1-f)+depthAt(i+1,j)*f)*(1-g)+(depthAt(i,j+1)*(1-f)+depthAt(i+1,j+1)*f)*g;
  };
- return {...base,drop,hilly:true,width:600,depth:420,centreZ:-122,halfRoad:5.3,tube:0,kerbs:[],zones:[],walls,kerbAt:()=>0,
-  height,half,rail,town,bridge,floor,land,probe,edge,wallTop,pads,pieces,length};
+ return {...base,plan,drop,hilly:true,width,depth,centreZ,halfRoad:5.3,tube:0,kerbs:[],zones:[],walls,kerbAt:()=>0,
+  height,half,rail,town,bridges,onBridge,floor,land,probe,edge,wallTop,pads,pieces,length};
 }
 </script>
 <script>'use strict';
@@ -769,7 +859,7 @@ function flatCircuit(){
  // Neon tubes run just outside the kerbs.
  return {width,depth,centreZ,halfRoad,tube:7.55,length,pieces,kerbs,zones,walls,at,nearest,place,kerbAt};
 }
-const circuit=hilly?mountainRoad():flatCircuit();
+const circuit=hilly?mountainRoad(roadPlans[venue]):flatCircuit();
 </script>
 <script>'use strict';
 // Register before car materials take their shallow copy of the uniforms.
@@ -854,10 +944,12 @@ uniform('giActive',0);uniform('giField',null);uniform('giRoad',null);
 // hillFrame: height of the car minus 20 m, slope along world x and z.
 uniform('hillFrame',new T.Vector4());uniform('hillTilt',new T.Vector2());uniform('groundMap',null);uniform('bounceGain',2.5);
 // Probes of the ray traced light, see src/render/world-light.js.
-const nearProbes=40,farProbes=hilly?{x:Math.round(circuit.width/2),y:Math.round(circuit.depth/2)}:null;
+const nearProbes=40,farProbes=hilly?{x:Math.round(circuit.width/2/circuit.plan.grain),y:Math.round(circuit.depth/2/circuit.plan.grain)}:null;
 uniform('probeNear',null);uniform('probeFar',null);uniform('lampSpace',null);uniform('probeBox',new T.Vector4(0,0,1,0));
 const lightMapGL=hilly?`
 uniform sampler2D probeNear,probeFar,lampSpace;uniform vec4 probeBox;
+// Metres between the lamp probes. A long road gets a coarser grid.
+const float grain=${circuit.plan.grain.toFixed(2)};
 const vec2 farGrid=vec2(${farProbes.x}.,${farProbes.y}.),lampGrid=2.*farGrid;
 float probeHeight(float k){return .35+k+.12*k*k;}
 // Mean light plus its direction gives the light on a face turned to n.
@@ -893,14 +985,14 @@ vec3 worldLit(vec3 p,vec3 n,float lamps){
  float h=p.y-texture2D(neonMap,(g-mapAt)/mapSize+.5).a+hillPlane(g),close=smoothstep(.5,4.,min(e.x,e.y))*probeBox.w;
  vec3 m=n,lit=vec3(0.);m.xz=trackVec(n.xz);
  #ifndef TRACED_COAT
- if(close<1.)lit=probeLight(probeFar,(g-mapAt+.5*mapSize)/2.,farGrid,h,m,vec2(0.,3.))*lampPower();
+ if(close<1.)lit=probeLight(probeFar,(g-mapAt+.5*mapSize)/(2.*grain),farGrid,h,m,vec2(0.,3.))*lampPower();
  #endif
  if(close>0.)lit=mix(lit,probeLight(probeNear,c,vec2(${nearProbes}.),h,m,vec2(0.,6.)),close);
  lit*=giActive*bounceGain;
  #ifdef TRACED_COAT
  return lit+lamps*probeLight(probeNear,c,vec2(${nearProbes}.),h,m,vec2(3.,6.));
  #else
- return lit+lamps*lampPower()*probeLight(lampSpace,g-mapAt+.5*mapSize,lampGrid,h,m,vec2(0.,3.));
+ return lit+lamps*lampPower()*probeLight(lampSpace,(g-mapAt+.5*mapSize)/grain,lampGrid,h,m,vec2(0.,3.));
  #endif
 }
 vec2 skidUV(vec2 g){return g/vec2(320.,192.);}
@@ -1185,7 +1277,7 @@ vec3 roadRadiance(vec3 P,vec3 view,float dist,float e,bool onRoad,vec2 st,float 
  vec3 base=vec3(.062,.067,.078)*max(.35,1.+grain);
  float pool=0.,damp=.25,stud=0.;vec3 warm=vec3(0.);
  if(onRoad){
-  float arc=st.x,town=step(38.,arc)*step(arc,274.),tight=smoothstep(6.2,6.7,wide);
+  float arc=st.x,town=${circuit.plan.towns.map(([a,b])=>`step(${(a+12).toFixed(1)},arc)*step(arc,${(b+12).toFixed(1)})`).join('+')},tight=smoothstep(6.2,6.7,wide);
   // Repairs: long rectangles of newer asphalt with a sealed edge.
   vec2 cell=vec2(floor(arc/13.),st.y<0.?0.:1.),in_=vec2(fract(arc/13.)*13.,r-1.5);
   float pick=hash(cell+5.),size=3.+7.*hash(cell+19.);
@@ -2036,7 +2128,7 @@ function newPatch(side,front=false){
   heat:weather.air,bulk:weather.air,contactHeat:weather.air,flash:0,
   bands:new Float64Array(16).fill(weather.air),turns:0,phase:0,angle:0,
   speed:0,phase0:.02*side+(front?.03:0),slipX:0,slipY:0,work:0,rate:0,flex:0,skid:0,
-  fx:0,fz:0,peak:0,usage:0,locked:false,driveTorque:0};
+  fx:0,fz:0,peak:0,near:0,usage:0,locked:false,driveTorque:0};
 }
 function resetAxles(d){
  d.patches=[newPatch(-1),newPatch(1)];
@@ -2048,7 +2140,7 @@ function resetAxles(d){
   spinOut:0,treadSpeed:d.v,locking:false,burning:false,tyreHeat:weather.air,
   tyreWork:0,emission:0,heave:0,heaveRate:0,pitch:0,pitchRate:0,roll:0,
   rollRate:0,diffTorque:0,awdSpin:false,preRev:0});
- resetSystems(d);resetMotion(d);
+ resetSystems(d);resetMotion(d);resetCar(d);
  resetPowertrain(d);
 }
 
@@ -2168,6 +2260,76 @@ function tyreTelemetry(d,dt){
 }
 </script>
 <script>'use strict';
+// What each car is made of, for src/drive/car-model.js. Only physical figures,
+// grouped the way a workshop would change them, so that a tuning screen can
+// later edit these numbers and nothing else. No entry says how a car should feel.
+const carModel={on:false,
+ tyres:'strong',  // which set of tyres is fitted, see tyreSets
+ traction:false,  // traction control, for every device
+ stability:false, // stability control
+ foot:true,       // W presses the pedal as far as the tyres take it. Keyboard only, E goes past it
+ calm:.5,         // slows the rotation of a slide, 0 to 1. The one moment that no tyre makes
+};
+// Grip and stiffness against the sheet below.
+const tyreSets={real:{label:'Realne',grip:1,stiff:1},strong:{label:'Mocniejsze',grip:1.22,stiff:1.12}};
+const carSheets={
+ // Street muscle: much torque, a live rear axle, wide rear tyres, soft springs.
+ v8:{
+  body:{mass:1500,sprungMass:1300,height:.50,cg:-.03,yawInertia:2550,rollInertia:590,pitchInertia:2200},
+  springs:{travel:.085,
+   front:{spring:27500,compression:2700,rebound:3700,bar:4800},
+   rear:{spring:25000,compression:2500,rebound:3400,bar:2200}},
+  // grip: friction at the rest load. side, along: stiffness per unit of load.
+  // fall: what is lost in a full slide. sense: what a more loaded tyre loses.
+  // rub, melt: what fast sliding and melting tread lose on top. relax: metres
+  // of road before a tyre has built up its side force.
+  tyres:{front:{grip:1.12,side:14,along:17,fall:.09},rear:{grip:1.25,side:19,along:17,fall:.10},sense:.13,relax:.28,rub:.12,melt:.16},
+  steering:{lock:.61},
+  brakes:{front:8600,rear:4600},
+  // axle: share of the propeller shaft torque that a live axle passes on to
+  // its tyres. It presses one rear tyre down and lifts the other.
+  drive:{axle:.25,torque:[[0,130],[900,250],[1800,380],[3000,490],[4300,550],[5350,545],[6050,524],[6750,456],[7100,360],[7600,236]],clutch:900},
+  air:{drag:.42,liftFront:0,liftRear:0}
+ },
+ // Drift build: light, low and stiff, much lock. Not tuned yet, stage 3.
+ jz:{
+  body:{mass:1340,sprungMass:1175,height:.44,cg:.05,yawInertia:2350,rollInertia:470,pitchInertia:1900},
+  springs:{travel:.05,
+   front:{spring:58000,compression:4300,rebound:5700,bar:9000},
+   rear:{spring:50000,compression:3900,rebound:5200,bar:5200}},
+  tyres:{front:{grip:1.18,side:16,along:18,fall:.08},rear:{grip:1.19,side:19.5,along:18,fall:.09},sense:.12,relax:.26,rub:.12,melt:.16},
+  steering:{lock:.80},
+  brakes:{front:8400,rear:4600},
+  drive:{axle:0},
+  air:{drag:.41,liftFront:-.05,liftRear:-.12}
+ },
+ // Tall rally saloon, all four wheels driven. Not tuned yet, stage 3.
+ boxer:{
+  body:{mass:1430,sprungMass:1255,height:.55,cg:.16,yawInertia:2330,rollInertia:640,pitchInertia:2280},
+  springs:{travel:.11,
+   front:{spring:27500,compression:2700,rebound:3600,bar:5200},
+   rear:{spring:25500,compression:2500,rebound:3400,bar:7200}},
+  tyres:{front:{grip:1.10,side:14.5,along:17,fall:.08},rear:{grip:1.09,side:17.5,along:17,fall:.08},sense:.12,relax:.28,rub:.12,melt:.16},
+  steering:{lock:.61},
+  brakes:{front:8800,rear:4400},
+  drive:{axle:0},
+  air:{drag:.42,liftFront:-.05,liftRear:-.08}
+ }
+};
+let sheet=carSheets.v8;
+// Puts the sheet of the chosen car under the parts that the old model shares:
+// springs, engine and gearbox. Called by selectVehicle().
+function fitSheet(id){
+ sheet=carSheets[id];
+ if(!carModel.on)return;
+ const s=sheet.springs;
+ Object.assign(chassis,sheet.body,{travel:s.travel,lock:sheet.steering.lock,
+  front:{...chassis.front,...s.front},rear:{...chassis.rear,...s.rear}});
+ nominalLoad=chassis.mass*chassis.gravity/4;
+ if(sheet.drive.torque){motor.curve=sheet.drive.torque;motor.clutchCapacity=sheet.drive.clutch;motor.peakTorque=Math.max(...motor.curve.map(p=>p[1]))}
+}
+</script>
+<script>'use strict';
 // Four-stroke, evenly spaced firings. Cylinder IDs are zero-based, in
 // numerical order except for order[] which is indexed by firing event.
 const engineCatalog={
@@ -2225,7 +2387,7 @@ function selectVehicle(id){
   peakTorque:Math.max(...engine.curve.map(point=>point[1])),
   firingBanks:engine.order.map(id=>engine.banks[id]),
   pulsesPerRev:engine.order.length/2};
- selectChassis(spec.body);
+ selectChassis(spec.body);fitSheet(spec.body);
  vehicleId=id;
 }
 selectVehicle(vehicleId);
@@ -2608,6 +2770,7 @@ const dropRevs=()=>motor.frontShare?4100:3000;
 // straight: with lock on or the tail out the power stays on for a slide.
 function launchTrim(d,dt,pedal,auto,line){
  const p=d.powertrain;
+ if(simulated(d))return p.trim=1; // the player lifts, not the game
  if(!auto||line||d.hand||pedal<.88||p.gear!==1){
   if(!p.shift)p.launch=0;
   p.trim=Math.min(1,p.trim+4*dt);return p.trim;
@@ -2919,9 +3082,12 @@ const paceStep=.25,paceRules={
  corner:12.4,  // sideways pull a driver can count on, m/s2
  brake:11,     // braking a driver can count on. The car can do about half as much again
  most:78};
+// The physical car counts on its own tyres, with a little in hand.
+function carPace(){const pull=sheet.tyres.front.grip*tyreSets[carModel.tyres].grip*9.81;return {corner:.80*pull,brake:.74*pull,most:78}}
 let paceTable=null;
 function buildPace(rules=paceRules){
- const n=Math.round(circuit.length/paceStep),ds=circuit.length/n,limit=new Float32Array(n),marks=new Float32Array(n);
+ // It becomes one row of a texture, and those end at 16384.
+ const n=Math.min(15000,Math.round(circuit.length/paceStep)),ds=circuit.length/n,limit=new Float32Array(n),marks=new Float32Array(n);
  for(let i=0;i<n;i++)limit[i]=Math.min(rules.most,Math.sqrt(rules.corner/Math.max(1e-3,Math.abs(circuit.at(i*ds).k||0))));
  // Backwards along the loop, twice, so that the first bend is known too.
  for(let i=2*n;i--;){const v=limit[(i+1)%n];limit[i%n]=Math.min(limit[i%n],Math.sqrt(v*v+2*rules.brake*ds))}
@@ -2949,7 +3115,7 @@ function paceAt(s){
 const paceHint={on:true};
 uniform('paceMap',null);uniform('paceSpeed',0);uniform('paceSpot',0);
 function layPace(){
- const {n,limit,marks}=buildPace(motion.on?paceRules:{...paceRules,corner:8.4,brake:9}),data=new Uint16Array(2*n),half=T.DataUtils.toHalfFloat;
+ const {n,limit,marks}=buildPace(carModel.on?carPace():motion.on?paceRules:{...paceRules,corner:8.4,brake:9}),data=new Uint16Array(2*n),half=T.DataUtils.toHalfFloat;
  for(let i=0;i<n;i++){data[2*i]=half(limit[i]/80);data[2*i+1]=half(marks[i])}
  U.paceMap.value?.dispose();
  const map=new T.DataTexture(data,n,1,T.RGFormat,T.HalfFloatType);
@@ -2986,6 +3152,269 @@ float paceBars(float arc,float e){return textureLod(paceMap,vec2(arc/paceLoop,.5
 vec3 paceTint(vec2 w){return mix(vec3(1.,.50,.05),vec3(1.,.035,.02),w.y);}
 `;
 layPace();
+</script>
+<script>'use strict';
+// The car as a body on four tyres. Whatever moves it is a force with a name:
+// tyres, air, gravity, barriers. The same tyre forces load the springs, so the
+// body rolls and dives because of what the car does, and it is drawn as computed.
+// One moment comes from elsewhere, calmSlide(), and a slider turns it off.
+const simulated=d=>carModel.on&&!d.powertrain.scripted;
+function resetCar(d){Object.assign(d,{handA:0,wheel:0,foot:0,busy:0,calmMoment:0,near:0,bend:0})}
+// Share of its best force that a tyre gives. near is the slip against the slip
+// where a straight line would reach the peak. Best at 1.3, then a gentle fall.
+const gripShare=near=>near<.7?near:near<1.3?1-(1.3-near)**2/1.2:1;
+function touchGround(w,d){
+ w.angle=w.front?Math.atan2(Math.tan(d.steer),1+w.z*Math.tan(d.steer)/(2*chassis.halfBase)):0;
+ w.c=Math.cos(w.angle);w.s=Math.sin(w.angle);
+ const u=d.v+w.z*d.turn,v=d.side-w.x*d.turn;
+ w.road=w.c*u-w.s*v;w.slipY=w.s*u+w.c*v;
+ // Hot rubber goes off slowly. Grip falls as a tyre is pressed harder.
+ const t=w.front?sheet.tyres.front:sheet.tyres.rear,set=tyreSets[carModel.tyres],hot=smooth((w.heat-150)/170);
+ w.peak=w.normal*t.grip*set.grip*(1-.09*hot)*w.surfaceGrip*(1-.06*w.kerb)*Math.max(.6,1-sheet.tyres.sense*(w.load-1));
+}
+// One slip along and across the wheel, one limit for both.
+function turnTyre(w,dt,drive,brake){
+ const t=w.front?sheet.tyres.front:sheet.tyres.rear,set=tyreSets[carModel.tyres],inv=tyreRadius*tyreRadius/w.inertia;
+ w.driveTorque=drive*tyreRadius;
+ const free=w.speed+dt*drive*inv,slowdown=dt*brake*inv,velocity=Math.max(1.25,Math.abs(w.road));
+ // Implicit along the wheel, so that it is steady at rest.
+ const k=t.along*set.stiff*w.normal/velocity,reaction=(free-w.road)*k/(1+dt*inv*k);
+ const pre=free-Math.sign(free-dt*inv*reaction)*slowdown;
+ w.locked=brake>0&&Math.abs(free+dt*inv*clamp(w.road*k,-w.peak,w.peak))<=slowdown;
+ if(w.locked){w.speed=0;w.flex=0;w.fx=w.fz=0;w.near=2;return}
+ // Across it the carcass needs some road to build up its force.
+ const speed=Math.max(velocity,.38*Math.abs(w.speed));
+ w.flex=lerp(w.flex,w.slipY/speed,1-Math.exp(-dt*speed/sheet.tyres.relax));
+ const x=(pre-w.road)*k/(1+dt*inv*k),y=-w.normal*t.side*set.stiff*w.flex,want=Math.hypot(x,y);
+ w.near=want/Math.max(1,w.peak);
+ // Fast sliding rubber grips worse, and melting rubber worse still: a burnout
+ // is held by the two front tyres that stand still.
+ const rub=Math.hypot(w.speed-w.road,w.slipY),melt=smooth((w.contactHeat-190)/110)*smooth(rub/6);
+ const force=w.peak*gripShare(w.near)*(1-t.fall*smooth((w.near-1.3)/3.2))*(1-sheet.tyres.rub*smooth((rub-5)/13))*(1-sheet.tyres.melt*melt),scale=Math.min(1,force/Math.max(1e-5,want));
+ w.fx=x*scale;w.fz=y*scale;
+ const after=free-dt*inv*w.fx;w.speed=Math.sign(after)*Math.max(0,Math.abs(after)-slowdown);
+}
+// Anti-lock: keeps a braked wheel near its best slip. A front tyre that also
+// corners is let slip more, because its force points where it slides: so a full
+// brake with a full key gives about as much braking as turning. The rear is held
+// back in a bend to keep the tail behind the car.
+function easeBrake(w,d,dt,brake,drive){
+ const road=Math.abs(w.road);
+ if(!systems.abs||road<1.6||brake<=0)return brake;
+ const inv=tyreRadius*tyreRadius/w.inertia,sign=Math.sign(w.road),pulse=1+.2*Math.sin(2*PI*13*w.phase0);
+ const slip=(w.front?.098:.080)*pulse*(1-(w.front?-.3:.5)*smooth((Math.abs(w.flex)-.02)/(w.front?.08:.05)));
+ const room=(w.speed*sign-road*(1-slip))/(dt*inv),most=Math.max(0,-sign*w.fx+.3*room+sign*drive);
+ w.phase0+=dt;
+ if(most<brake*.94)d.absWork=Math.min(1,d.absWork+dt*30);
+ return Math.min(brake,most);
+}
+// Both off unless the player asks for them. They only lift the gas and brake
+// single wheels.
+function keepStable(d,dt,pedal,line){
+ let cut=0,hold=0;const V=Math.hypot(d.v,d.side);
+ if(!line&&d.v>2){
+  if(carModel.traction){
+   const spin=Math.max(d.patches[0].speed,d.patches[1].speed,...(motor.frontShare?d.frontPatches.map(w=>w.speed):[]))-d.v;
+   cut=clamp((spin-.6-.07*d.v)*.45,0,.95);
+  }
+  if(carModel.stability){
+   const ahead=d.beta+.3*(d.turn-d.bend),need=smooth((V-3)/5)*clamp((Math.abs(ahead)-.07)/.10,0,1)*(d.turn*ahead>-.05?1:0);
+   hold=Math.sign(ahead)*need;cut=Math.max(cut,.92*need);
+  }
+ }
+ d.espBrake=lerp(d.espBrake,hold,1-Math.exp(-dt*22));d.espCut=lerp(d.espCut,cut,1-Math.exp(-dt*(cut>d.espCut?22:7)));
+ d.absWork*=Math.exp(-dt*9);
+ return pedal>0?pedal*(1-d.espCut):pedal;
+}
+// Help for the driver, no tyre does this: in a slide the nose swings round more
+// slowly, so there is time to answer. It picks no angle and turns no wheel. The
+// handbrake and a burnout switch it off.
+function calmSlide(d,V,hand,line){
+ if(!carModel.calm||hand||line||d.v<=0)return 0;
+ const slide=smooth((Math.abs(d.rearAngle)-.13)/.16)*smooth((V-5)/6);
+ return -3*carModel.calm*slide*chassis.yawInertia*(d.turn-d.bend);
+}
+// One step. The steering angle has been set before, see hands.js.
+function stepCar(d,dt,pedal,steering,hand,line=false){
+ const V=Math.hypot(d.v,d.side);
+ if(line){const goal=clamp(steering,-1,1)*chassis.lock;d.steer+=clamp(goal-d.steer,-2.6*dt,2.6*dt);d.handA=d.wheel=d.steer/chassis.lock}
+ d.hand=hand;d.locking=line;d.bite=d.braking=1;d.parallel=d.rearward=d.sliding=d.kick=0;
+ d.awdSpin=!!(line&&drivenFront(d)&&pedal>0&&steering&&d.powertrain.gear===1);
+ pedal=keepStable(d,dt,pedal,line);
+ const drive=driveDemand(d,dt,pedal,line),front=drivenFront(d);
+ d.centreTorque=front&&!hand&&(!line||d.awdSpin)?centreTransfer(d,drive,dt):0;
+ const driveFront=drive*front+d.centreTorque/tyreRadius,driveRear=drive-driveFront;
+ const diff=differential(d,driveRear,dt),frontDiff=front?differential(d,driveFront,dt,true):0;
+ cornerLoads(d);
+ // The shaft that turns a live axle also tries to tip it over.
+ const tip=sheet.drive.axle*driveRear*tyreRadius/motor.finalDrive/(2*chassis.halfTrack);
+ for(const w of d.patches)if(tip){w.normal=Math.max(0,w.normal+w.side*tip);w.load=w.normal/nominalLoad}
+ const drag=chassis.mass*.17/Math.max(.5,V)+sheet.air.drag*V;
+ const f={x:-d.v*drag,z:-d.side*drag,yaw:0};
+ let locked=false;
+ for(const w of d.wheels){
+  const press=-(w.front?sheet.air.liftFront:sheet.air.liftRear)*.61*d.v*d.v;
+  if(press){w.normal+=press;w.load=w.normal/nominalLoad}
+  touchGround(w,d);
+  const push=w.front?driveFront*.5-w.side*frontDiff:driveRear*.5-w.side*diff;
+  let brake=0;
+  if(d.awdSpin){if(w.front)brake=steering*w.side<0?9800:50*awd.awdBrake*pedal}
+  else if(line&&front)brake=12500;
+  // Burnout: the front brakes hold the car. With a key the inner one lets go.
+  else if(w.front&&line)brake=pedal>0&&steering*w.side>0?0:15000;
+  else if(!w.front&&hand)brake=14000;
+  else if(d.brake&&!line&&(!hand||pedal*d.v<0))brake=(w.front?sheet.brakes.front:sheet.brakes.rear)*Math.abs(pedal);
+  else if(!pedal&&V<.6)brake=900; // left alone it stays where it stopped
+  if(d.espBrake)brake=espBrakeFor(w,d,brake);
+  if(!line&&!(hand&&!w.front))brake=easeBrake(w,d,dt,brake,push);
+  turnTyre(w,dt,push,brake);
+  if(press){w.normal-=press} // the air presses on the tyre, not on the springs
+  if(w.locked){w.lockX=w.lockZ=0;locked=true;continue}
+  const x=w.c*w.fx+w.s*w.fz,z=-w.s*w.fx+w.c*w.fz;
+  f.x+=x;f.z+=z;f.yaw+=w.z*x-(w.x-chassis.cg)*z;
+ }
+ const pull=hillPull(d,pedal);
+ f.x+=pull.x;f.z+=pull.z;
+ if(locked)lockedContacts(d,dt,f);
+ integrateBody(d,dt,f.x-pull.x,f.z-pull.z);
+ d.ax=f.x/chassis.mass;d.ay=-f.z/chassis.mass;
+ // How fast the path itself turns, for calmSlide() and the sound.
+ d.bend=lerp(d.bend,V>1?(d.ay*d.v+d.ax*d.side)/Math.max(9,V*V):d.turn,1-Math.exp(-dt*30));
+ d.calmMoment=calmSlide(d,V,hand,line);f.yaw+=d.calmMoment;
+ const turn=d.turn+dt*f.yaw/chassis.yawInertia,swing=.5*dt*(d.turn+turn);
+ // Forces act on the centre of gravity, d.v and d.side belong to the middle of
+ // the wheelbase.
+ const cg=chassis.cg,forward=d.v+dt*d.ax,right=d.side-cg*d.turn-dt*d.ay,middle=right+cg*turn;
+ const c=Math.cos(d.yaw),s=Math.sin(d.yaw),cs=Math.cos(swing),sn=Math.sin(swing);
+ d.x+=.5*dt*(c*(d.v+forward)+s*(d.side+middle));d.z+=.5*dt*(-s*(d.v+forward)+c*(d.side+middle));
+ d.yaw+=swing;d.turn=turn;
+ d.v=cs*forward-sn*right;d.side=sn*forward+cs*right+cg*turn;
+ d.beta=Math.atan2(d.side,Math.max(.08,Math.abs(d.v)));
+ d.rearAngle=Math.atan2(d.side+chassis.halfBase*d.turn,Math.max(1.45,Math.abs(d.v)));
+ d.spinOut=smooth((Math.abs(d.beta)-.74)/.6)*smooth(V/4);
+ // Measured, not chosen: how much the rear really slides. Smoke and lamps use it.
+ d.drift=line?0:smooth((Math.abs(d.rearAngle)-.16)/.16)*smooth((V-3)/4);
+ tyreTelemetry(d,dt);
+ const camTarget=.84*clamp(d.beta,-1,1)*smooth((d.v-1.2)/4.3);
+ d.camYaw=lerp(d.camYaw,d.turn,1-Math.exp(-dt*6));
+ d.camSlip=lerp(d.camSlip+swing,camTarget,1-Math.exp(-dt*9.5));
+}
+// From the player's hands to the road.
+// W and S together burn the tyres on the spot, but only from a standstill. In
+// motion the brake wins, as it does in a car. A donut may drift about a little.
+function wantsBurnout(d){
+ const both=hands.pad?hands.gas>.4&&hands.brake>.4:held('KeyW','ArrowUp')&&held('KeyS','ArrowDown'),V=Math.hypot(d.v,d.side);
+ return d.lineLock=both&&(V<1.2||!!d.lineLock&&V<9);
+}
+function driveCar(d,dt,h){
+ moveHands(d,dt,h);
+ stepCar(d,dt,moveFeet(d,dt,h),h.steer,h.hand);
+}
+</script>
+<script>'use strict';
+// The driver between the keys or the pad and the car. Both devices end up as
+// the same four things: how far the wheel is turned, gas, brake, handbrake.
+// Nothing in this file can push or turn the car. It moves the steering rack and
+// the pedals as hands and feet would, and the tyres do the rest.
+const handsRules={
+ swift:.062,padSwift:.028, // lag of the steering, s. Twice in a row, so it starts and ends softly
+ near:1.10,                // a fully held key loads the front tyres this far, 1.3 is their best angle
+ catchNear:1.0,            // the same past the direction of travel, when catching a slide
+ gasUp:5.5,gasDown:14,     // how fast the foot moves, 1/s
+ share:.88,wait:.95,careful:.5, // of the grip left over by cornering, how much W may use for drive
+ pressBrake:12,            // how fast the foot goes down on the brake, 1/s
+ dead:.12,bow:1.55         // pad: dead zone of the stick and how gentle it is about the centre
+};
+const hands={steer:0,gas:0,brake:0,hand:false,floor:false,pad:false,live:false};
+const padSeen={index:-1,buttons:[]};
+// Read once per frame. Whoever moved last drives: touching the pad takes over
+// from the keys and the other way round.
+function readHands(limit){
+ const up=held('KeyE'),w=held('KeyW','ArrowUp'),s=held('KeyS','ArrowDown'),left=held('KeyA','ArrowLeft'),right=held('KeyD','ArrowRight');
+ const pad=readPad();
+ hands.live=!!pad&&(Math.abs(pad.steer)>.05||pad.gas>.05||pad.brake>.05||pad.hand);
+ if(up||w||s||left||right||held('ShiftLeft','ShiftRight'))hands.pad=false;
+ else if(hands.live)hands.pad=true;
+ if(hands.pad&&pad)Object.assign(hands,{steer:pad.steer,gas:pad.gas,brake:pad.brake,hand:pad.hand,floor:true});
+ else Object.assign(hands,{steer:Number(left)-Number(right),gas:up?1:w?limit:0,brake:Number(s),hand:held('ShiftLeft','ShiftRight'),floor:up});
+ return hands;
+}
+// Xbox layout: left stick, right trigger gas, left trigger brake, A handbrake,
+// X and B gears, View back to the start.
+function readPad(){
+ if(typeof navigator==='undefined'||!navigator.getGamepads)return null;
+ let pad=null;
+ for(const p of navigator.getGamepads())if(p&&p.connected&&(p.mapping==='standard'||p.axes.length>=2)){pad=p;break}
+ if(!pad){padSeen.index=-1;return null}
+ if(padSeen.index!==pad.index){padSeen.index=pad.index;padSeen.buttons=pad.buttons.map(b=>b.pressed);padArrived()}
+ const value=i=>pad.buttons[i]?.value||0,raw=-pad.axes[0],size=Math.max(0,Math.abs(raw)-handsRules.dead)/(1-handsRules.dead);
+ pad.buttons.forEach((b,i)=>{if(b.pressed&&!padSeen.buttons[i])padPressed(i);padSeen.buttons[i]=b.pressed});
+ return {steer:Math.sign(raw)*Math.min(1,size)**handsRules.bow,gas:clamp((value(7)-.03)/.95,0,1),brake:clamp((value(6)-.03)/.95,0,1),hand:!!pad.buttons[0]?.pressed};
+}
+let padArrived=()=>{},padPressed=()=>{}; // src/ui/pad.js
+// How far the wheels may turn at this speed: the angle that brings the front
+// tyres close to their best in a steady corner. Past it they would only slide.
+function steerRange(V){
+ const f=sheet.tyres.front,r=sheet.tyres.rear,set=tyreSets[carModel.tyres],near=handsRules.near;
+ const front=near*f.grip*set.grip/(f.side*set.stiff),rear=(near-.12)*f.grip*set.grip/(r.side*set.stiff);
+ const pull=gripShare(near)*f.grip*set.grip*chassis.gravity;
+ return Math.min(chassis.lock,2*chassis.halfBase*pull/Math.max(9,V*V)+Math.max(.012,front-rear));
+}
+function moveHands(d,dt,h){
+ const V=Math.hypot(d.v,d.side),lag=(h.pad?handsRules.padSwift:handsRules.swift)/(h.steer?steeringSpeed:steeringReturn),k=1-Math.exp(-dt/lag);
+ // A filter without a rate limit: the car turns in proportion to how long the
+ // key is held, a tap as much as a long press.
+ d.handA+=(h.steer-d.handA)*k;d.wheel+=(d.handA-d.wheel)*k;
+ const side=Math.sign(d.wheel),range=steerRange(V);
+ // Catching a slide: towards the way the car really goes the wheels may turn
+ // as far as it takes. Only the driver's key turns them there.
+ const f=sheet.tyres.front,set=tyreSets[carModel.tyres],best=handsRules.catchNear*f.grip*set.grip/(f.side*set.stiff);
+ const open=side*frontTravel(d)*smooth((V-2)/3)+best;
+ d.returnRate=0;d.steer=d.wheel*clamp(Math.max(range,open),0,chassis.lock);
+}
+// Torque the engine could give now with the pedal on the floor.
+function torqueOnTap(p,rpm){
+ let wide=fullTorque(rpm);
+ if(motor.single){const s=smooth((rpm-1850)/2500);wide=lerp(fullTorque(rpm,motor.offBoost),wide,sat(p.boost/Math.max(.15,s*s)))}
+ else if(motor.turbo){const potential=smooth((rpm-1550)/1950);wide*=(1-.41*Math.max(0,potential-p.boost))*(1+(awd.awdTorque/100-1)*p.boost)}
+ return wide;
+}
+// Pedal that gives this much drive at the tread, N.
+function pedalFor(d,force){
+ const p=d.powertrain,ratio=overallRatio(p.gear);
+ if(p.gear<=0||p.shift>0)return 1;
+ const rpm=revs(d),drag=22+.006*rpm,torque=force*tyreRadius/(ratio*motor.efficiency);
+ return clamp((torque+drag)/(torqueOnTap(p,rpm)+drag),0,1)**(1/1.8);
+}
+// W on a keyboard is a foot, not a switch. Straight on it goes to the floor and
+// the wheels may spin. In a corner it gives what the driven tyres still have to
+// spare. E is the floor, always.
+function footLimit(d,dt){
+ const share=drivenFront(d);let most=1,busy=0;
+ for(const [pair,part] of [[d.patches,1-share],[d.frontPatches,share]]){
+  if(part<=0)continue;
+  const peak=pair[0].peak+pair[1].peak,side=Math.abs(pair[0].fz+pair[1].fz);
+  const spin=Math.max(pair[0].speed,pair[1].speed)-Math.abs(d.v),slip=spin/Math.max(4,Math.abs(d.v));
+  // Nothing left once a tyre is past its best: then the foot waits for grip.
+  const past=smooth((Math.max(pair[0].near,pair[1].near)-handsRules.wait)/.5);
+  const room=Math.sqrt(Math.max(0,peak*peak-side*side))*(1-.75*smooth((slip-.10)/.18))*(1-past);
+  most=Math.min(most,pedalFor(d,Math.max(250,handsRules.share*room)/part));
+  busy=Math.max(busy,smooth((side/Math.max(1,peak)-.16)/.26));
+ }
+ busy=Math.max(busy,smooth((Math.abs(d.wheel)-.12)/.4),smooth((Math.abs(d.rearAngle)-.05)/.08));
+ // From one bend straight into the next the foot stays careful for a moment.
+ d.busy=Math.max(busy,d.busy-dt/handsRules.careful);
+ return lerp(1,most,d.busy*smooth((Math.hypot(d.v,d.side)-1.5)/3));
+}
+// Returns the pedal as the rest of the drivetrain knows it: gas above zero,
+// brake below.
+function moveFeet(d,dt,h){
+ const goal=h.brake>0?-h.brake:h.gas*(carModel.foot&&!h.floor?footLimit(d,dt):1);
+ if(h.pad||goal===0)d.foot=goal;
+ else if(goal<0)d.foot=Math.max(goal,Math.min(0,d.foot)-dt*handsRules.pressBrake);
+ else{const from=Math.max(0,d.foot);d.foot=from+clamp(goal-from,-dt*handsRules.gasDown,dt*(h.floor?20:handsRules.gasUp))}
+ return d.foot;
+}
 </script>
 <script>'use strict';
 // Four-wheel rigid body. Local +X forward, +Z right, positive yaw left.
@@ -3123,6 +3552,7 @@ function stepSteering(d,dt,input,scale=steeringSpeed){
  else d.steer=sign*remaining;
 }
 function forces(d,dt,pedal,steeringInput,hand,line=false,steerScale=steeringSpeed){
+ if(simulated(d)){stepCar(d,dt,pedal,steeringInput,hand,line);return}
  const steering=clamp(steeringInput,-1,1);
  if(steerScale)stepSteering(d,dt,steering,steerScale);
  d.hand=hand;d.locking=line;
@@ -3298,10 +3728,10 @@ function resetLoose(){for(const b of loose.items)if(b.moved||b.awake)standUp(b)}
 // On the mountain: a stretch of roadworks at the end of the village, boxes by
 // the shops and a few cones on the hairpins. All stand on the road.
 function placeRoadside(){
- const spot=(s,r,kind,tint=0,turn=0)=>{const q=circuit.at(s);placeLoose(kind,q.x-r*q.dz,q.z+r*q.dx,Math.atan2(-q.dz,q.dx)+turn,tint)};
- for(let i=0;i<7;i++)spot(288+i*3.2,3.1+.32*Math.min(i,3),'cone');
- for(const [s,r] of [[94,5.7],[96,5.5],[212,-5.6],[214,-5.8],[215,-5.4]])spot(s,r,'block',(s|0)%2,.4*r);
- for(const p of circuit.pieces)if(Math.abs(p.k)>1/20)for(const f of [.2,.5,.8]){
+ const {home,tight}=circuit.plan,spot=(s,r,kind,tint=0,turn=0)=>{const q=circuit.at(s);placeLoose(kind,q.x-r*q.dz,q.z+r*q.dx,Math.atan2(-q.dz,q.dx)+turn,tint)};
+ for(let i=0;i<7;i++)spot(home+288+i*3.2,3.1+.32*Math.min(i,3),'cone');
+ for(const [s,r] of [[94,5.7],[96,5.5],[212,-5.6],[214,-5.8],[215,-5.4]])spot(home+s,r,'block',(s|0)%2,.4*r);
+ for(const p of circuit.pieces)if(Math.abs(p.k)>tight)for(const f of [.2,.5,.8]){
   const s=p.start+f*p.length;spot(s,-Math.sign(p.k)*(circuit.half(s).y+.15),'cone');
  }
 }
@@ -4316,6 +4746,7 @@ function stepDrive(dt){
  const d=driver,oldX=d.x,oldZ=d.z,oldYaw=d.yaw,oldThrottle=d.throttle;
  const count=Math.max(1,Math.ceil(dt*240-1e-5)),h=dt/count;
  let firing=0,missed=0,shaftTorque=0;
+ if(carModel.on){readHands(gas);padTakesOver()}
  for(let i=0;i<count;i++){
   const p=d.powertrain;
   p.scripted=automatic||!!passage||!d.active;
@@ -4326,14 +4757,18 @@ function stepDrive(dt){
   if(automatic)[pedal,steer]=pilot(d,limit);
   if(passage){pedal=passageControl(d,h);steer=0}
   feelGround(d,h);
+  const own=simulated(d)&&!automatic&&!passage,burn=own?wantsBurnout(d):!automatic&&held('KeyW','ArrowUp')&&held('KeyS','ArrowDown');
   if(passage===1){frontLock(d,h,.92)}
-  else if(!d.active||(!automatic&&held('KeyW','ArrowUp')&&held('KeyS','ArrowDown'))){
+  else if(!d.active||burn&&!(own&&hands.pad)){
    frontLock(d,h,limit,steer);
+  }else if(burn){
+   frontLock(d,h,hands.gas,Math.abs(hands.steer)>.3?Math.sign(hands.steer):0);
   }else{
    if(automatic||passage){
     d.keyDirection=d.keyTime=0;
     forces(d,h,pedal,steer,false,false,1);
-   }else keyboardForces(d,h,pedal,steer,held('ShiftLeft','ShiftRight'));
+   }else if(simulated(d))driveCar(d,h,hands);
+   else keyboardForces(d,h,pedal,steer,held('ShiftLeft','ShiftRight'));
   }
   // A 30 Hz display can miss an entire limiter cut between two frames.
   if(p.cut)missed++;else firing+=p.load;
@@ -4456,7 +4891,8 @@ function driverInput(){
   if(e.target.tagName==='SELECT'&&e.code.startsWith('Arrow'))return;
   if(e.code.startsWith('Arrow')){e.preventDefault();document.activeElement?.blur()}
   if(e.code==='KeyB')driveMode(!driver.active);
-  if(e.code==='KeyL')lamps();if(e.code==='F2'){e.preventDefault();setModel(!motion.on);tip('Model jazdy: '+(motion.on?'nowy':'stary'))}if(e.code==='KeyN')twilight();
+  if(e.code==='KeyL')lamps();if(e.code==='F2'){e.preventDefault();setModel(!carModel.on);tip('Model jazdy: '+(carModel.on?'nowy':'stary'))}
+  if(e.code==='F4'&&carModel.on){e.preventDefault();setTyres(carModel.tyres==='real'?'strong':'real');tip('Opony: '+tyreSets[carModel.tyres].label.toLowerCase())}if(e.code==='KeyN')twilight();
   if(e.code==='KeyX')home();
   down(e.code)
  });
@@ -8618,6 +9054,8 @@ const signSheet=(()=>{
  road('slow',150,260,(w,h)=>{g.save();g.scale(1,2.1);font(66,900);['徐','行'].forEach((c,i)=>g.fillText(c,w/2,32+i*60));g.restore()});
  road('forty',150,230,(w,h)=>{g.save();g.scale(1,2.3);font(92,900);g.fillText('40',w/2,52);g.restore()});
  road('zigzag',90,330,(w,h)=>{g.lineWidth=11;g.beginPath();for(let i=0;i<=6;i++)g.lineTo(i%2?74:16,8+i*52);g.stroke()});
+ // Later additions go last, so that nothing above moves on the sheet.
+ add('oil',470,130,(w,h)=>{plate(w,h,'#f6f4ee','#e2560f',9,16);words('夜霧石油',178,h/2+3,64,'#c23f06');g.fillStyle='#e2560f';g.fillRect(332,26,5,h-52);words('24h',398,h/2+3,48,'#e2560f')});
  const texture=new T.CanvasTexture(canvas);texture.generateMipmaps=true;texture.minFilter=T.LinearMipmapLinearFilter;texture.anisotropy=8;
  return {texture,canvas,art:name=>{if(!places[name])throw Error('Nie ma znaku '+name);return places[name]}};
 })();
@@ -8809,7 +9247,7 @@ function castHills(material){
 }
 if(hilly){
  // --- Land ------------------------------------------------------------------
- const R=circuit,L=R.length,geometry=(data,index)=>{
+ const R=circuit,L=R.length,plan=R.plan,geometry=(data,index)=>{
   const g=new T.BufferGeometry();for(const [key,list,size] of data)g.setAttribute(key,new T.Float32BufferAttribute(list,size));g.setIndex(index);return g;
  };
  const landMat=new T.ShaderMaterial({uniforms:U,side:T.DoubleSide,vertexShader:`attribute float soil;varying vec3 P,N;varying vec2 g;varying float bare;
@@ -8832,10 +9270,10 @@ void main(){
  gl_FragColor=vec4(hillHaze(hillTones(base*groundLight(P,n,carShade(P))),P),1.);
 }`});
  {
-  // Grid lines 3.2 m apart near the road, wider outside.
-  const lines=(lo,hi,mid0,mid1)=>{const out=[];let v=mid0,gap=3.2;const left=[];while(v>lo){gap*=1.16;v-=gap;left.push(v)}out.push(...left.reverse());
-   for(v=mid0;v<mid1;v+=3.2)out.push(v);gap=3.2;while(v<hi){out.push(v);gap*=1.16;v+=gap}out.push(v);return out};
-  const xs=lines(-620,620,-292,290),zs=lines(-640,420,-318,70),pos=[],soil=[],index=[],W=xs.length;
+  // Grid lines a few metres apart near the road, wider outside.
+  const lines=(lo,hi,mid0,mid1)=>{const out=[],near=plan.land.step;let v=mid0,gap=near;const left=[];while(v>lo){gap*=1.16;v-=gap;left.push(v)}out.push(...left.reverse());
+   for(v=mid0;v<mid1;v+=near)out.push(v);gap=near;while(v<hi){out.push(v);gap*=1.16;v+=gap}out.push(v);return out};
+  const xs=lines(...plan.land.x),zs=lines(...plan.land.z),pos=[],soil=[],index=[],W=xs.length;
   for(const z of zs)for(const x of xs){
    let h=R.land(x,z);const {far,near}=R.probe;
    // Hide the coarse grid under the exact strip along the road.
@@ -8860,7 +9298,7 @@ void main(){
     if(dy===null&&wall)y=Math.max(y,h+Math.min(e.top,.6));
     pos.push(x,y,z);soil.push(k);
    }
-   const b=R.bridge,cut=s>b.from+.5&&s<b.to-.5;
+   const cut=R.onBridge(s,-.5);
    if(run>=0&&!cut)for(let i=0;i+1<offs;i++){
     if(wall&&i===2)continue; // the wall stands here
     const a=(j-1)*offs+i,c=j*offs+i;index.push(a,a+1,c,c,a+1,c+1);
@@ -8870,9 +9308,9 @@ void main(){
   const g=geometry([['position',pos,3],['soil',soil,1]],index);g.computeVertexNormals();
   const node=mesh(hillRoot,g,landMat);node.frustumCulled=false;node.userData.cast=true;
  }
- { // Stream in the ravine below the bridge
+ for(const r of plan.ravines){ // Stream in the ravine below the bridge
   const pos=[],soil=[],index=[];let j=0;
-  for(let z=-204;z<=-58;z+=3,j++){const x=-150-7*Math.sin(z*.045);let low=1e9;for(let o=-4;o<=4;o+=2)low=Math.min(low,R.land(x+o,z));
+  for(let z=r.top-8;z<=r.end+8;z+=3,j++){const x=r.x-7*Math.sin(z*.045);let low=1e9;for(let o=-4;o<=4;o+=2)low=Math.min(low,R.land(x+o,z));
    for(const o of [-5,0,5]){pos.push(x+o,low+.55,z);soil.push(o/5)}
    if(j)for(let i=0;i<2;i++){const a=3*j-3+i,c=3*j+i;index.push(a,c,a+1,a+1,c,c+1)}}
   const g=geometry([['position',pos,3],['soil',soil,1]],index);g.computeVertexNormals();
@@ -8910,7 +9348,7 @@ const hillPaint={
  glass:{c:[.014,.019,.030]},amber:{c:[.9,.30,.02],retro:7},reflector:{c:[.9,.9,.86],retro:8},moss:{c:[.24,.25,.22]}
 };
 if(hilly){
- const R=circuit,L=R.length,{frame,beside}=hillKit,P=hillPaint,random=hillRandom(77);
+ const R=circuit,L=R.length,plan=R.plan,home=plan.home,{frame,beside}=hillKit,P=hillPaint,random=hillRandom(77);
  const any=(a,b)=>a+(b-a)*random();
  const lit=(c,glow,pat=0)=>({c,glow,pat});
  // Sign plate: picture in front, grey back.
@@ -8944,7 +9382,7 @@ if(hilly){
  const beam=[[0,.36],[0,.41],[-.055,.45],[-.055,.52],[0,.57],[0,.61],[-.055,.66],[-.055,.73],[0,.77],[0,.81],[.03,.81]];
  for(const side of [-1,1]){
   // Runs of the same kind of edge.
-  const runs=[];for(let s=0;s<L;s+=3){const k=R.edge(s,side).kind,on=s>R.bridge.from-3&&s<R.bridge.to+3?'bridge':k;if(runs.length&&runs.at(-1).kind===on)runs.at(-1).to=Math.min(L,s+3);else runs.push({kind:on,from:s,to:Math.min(L,s+3)})}
+  const runs=[];for(let s=0;s<L;s+=3){const k=R.edge(s,side).kind,on=R.onBridge(s,3)?'bridge':k;if(runs.length&&runs.at(-1).kind===on)runs.at(-1).to=Math.min(L,s+3);else runs.push({kind:on,from:s,to:Math.min(L,s+3)})}
   for(const run of runs){
    if(run.kind==='rail'){
     pull(side,run.from,run.to,beam,P.white);
@@ -8968,7 +9406,7 @@ if(hilly){
   }
  }
  // --- Lamps -----------------------------------------------------------------
- const sodium=[1,.47,.11],warm=[1,.74,.42],cool=[.62,.84,1];
+ const warm=[1,.74,.42],lampColours={sodium:[1,.47,.11],cool:[.62,.84,1]};
  const lamps=[];
  function lampPost(s,side,color,power=6.2){
   const rail=R.rail(s),f=beside(s,side*(rail+.62),0),base=R.land(f.x,f.z)-f.y;roadsideThings.push([s,side*(rail+.62),1]);
@@ -8979,13 +9417,16 @@ if(hilly){
   shine(f,0,arm+.18,top,color,power,town?15:18.5);
   const at=f.to([0,0,arm+.18]);lamps.push({x:at[0],y:f.y,z:at[2],h:top,color});
  }
- for(let i=0;i<7;i++)lampPost(60+i*33,i%2?-1:1,warm,4.6);
- for(const [s,side,color] of [[312,1,sodium],[366,-1,sodium],[420,1,sodium],[449,1,sodium],[508,-1,sodium],[561,-1,sodium],[586,-1,sodium],[648,1,sodium],[716,1,sodium],[738,1,sodium],[800,-1,sodium],
-  [897,1,cool],[958,1,cool],[1004,1,cool],[1060,1,cool],[1134,1,sodium],[1186,-1,sodium],[1221,1,cool],[1271,-1,cool],[1304,1,sodium],[1352,-1,sodium],[1402,1,sodium],[1440,1,sodium]])lampPost(s,side,color);
+ for(let i=0;i<7;i++)lampPost(home+60+i*33,i%2?-1:1,warm,4.6);
+ // The short road names every lamp. The long one gives rows: a lamp stands on
+ // the outside of a bend, on a straight they change sides.
+ let turn=1;const lampList=plan.lamps||plan.rows.flatMap(([from,to,step,color])=>{
+  const row=[];for(let s=from;s<to-step*.4;s+=step){if(R.town(s)>.5||R.onBridge(s,2))continue;const k=R.at(s).k;turn=Math.abs(k)>1/200?-Math.sign(k):-turn;row.push([s,turn,color])}return row});
+ for(const [s,side,color] of lampList)lampPost(s,side,lampColours[color]);
  hillKit.lamps=lamps;
  // --- Poles and wires ---------------------------------------------------------
- {
-  let last=null;const spots=[];for(let s=40;s<430;s+=29)spots.push(s);
+ for(const [from,to] of plan.wires){
+  let last=null;const spots=[];for(let s=from;s<to;s+=29)spots.push(s);
   spots.forEach((s,i)=>{
    roadsideThings.push([s,-(R.rail(s)+1.75),1.15]);
    const rail=R.rail(s),f=beside(s,-(rail+1.75),null,0),top=R.height(s).y+9.6-f.y;
@@ -9010,9 +9451,9 @@ if(hilly){
  };
  for(const b of R.pieces){
   if(!b.k)continue;
-  const tight=Math.abs(b.k)>1/20,left=b.k<0,out=left?1:-1;
-  if(b.length>30&&b.start>300)sign(b.start-(tight?32:26),-1,tight?(left?'hairLeft':'hairRight'):(left?'bendLeft':'bendRight'),1.05);
-  if(tight||Math.abs(b.k)>1/36)for(let s=b.start+2;s<b.start+b.length-1;s+=tight?5.2:7){
+  const tight=Math.abs(b.k)>plan.tight,left=b.k<0,out=left?1:-1,{warn,chevrons}=plan;
+  if(b.length>30&&b.start>300&&Math.abs(b.k)>warn.least)sign(b.start-(tight?warn.tight:warn.bend),-1,tight?(left?'hairLeft':'hairRight'):(left?'bendLeft':'bendRight'),1.05);
+  if(tight||Math.abs(b.k)>chevrons.curve)for(let s=b.start+2;s<b.start+b.length-1;s+=tight?5.2:chevrons.step){
    const wall=R.edge(s,out).kind==='wall',f=beside(s,out*(R.rail(s)+(wall?.10:.20)),0),y=wall?1.35:1.42;
    if(!wall)f.box(P.steel,0,.9,-.07,.06,1.1,.06);
    plate(f,'chevron',0,y,.06,.86,{flip:out<0,retro:3.2});
@@ -9023,9 +9464,9 @@ if(hilly){
    for(const k of [-1,1]){const m=f.sub(k*.52,3.25,.12,k*.5);m.disc(P.orange,[0,0,-.03],.50,18);m.disc({c:[.10,.13,.17],retro:1.6},[0,0,.02],.44,18);m.box(P.orange,0,.46,.10,.72,.04,.26)}
   }
  }
- sign(292,-1,'speed',.8);sign(300,-1,'route',.7,2.2);sign(596,-1,'rocks',1);sign(845,-1,'deer',1.05);sign(1092,-1,'speed',.8);sign(1200,-1,'rocks',1);sign(1452,-1,'speed',.8);
+ for(const [s,name,tall,y] of plan.signs)sign(s,-1,name,tall,y);
  { // big blue guide board on an arm, at the end of the village
-  const s=270,f=facing(s,-(R.rail(s)+.8),0);
+  const s=home+270,f=facing(s,-(R.rail(s)+.8),0);
   f.bar(P.white,[0,-.2,0],[0,6.6,0],.12,.10,10);f.bar(P.white,[0,6.2,0],[4.2,6.45,0],.07,.05,8);f.bar(P.white,[0,5.2,0],[3.9,5.35,0],.06,.045,8);
   plate(f,'guide',2.65,5.75,.10,1.85,{retro:3.4,glow:.10});
  }
@@ -9036,7 +9477,7 @@ if(hilly){
  }
  // --- Welcome arch of the spa town ---------------------------------------------
  {
-  const s=287,h=R.half(s).y+1.75,f=facing(s,0,0);
+  const s=home+287,h=R.half(s).y+1.75,f=facing(s,0,0);
   for(const k of [-1,1]){
    f.bar(P.red,[k*h,-.3,0],[k*h,6.1,0],.20,.17,10);f.bar(P.red,[k*h,-.3,-1.1],[k*h,6.1,-1.1],.16,.13,8);
    for(let y=.8;y<6;y+=1.3)f.bar(P.red,[k*h,y,0],[k*h,y+.65,-1.1],.05,.05,5,false);
@@ -9052,14 +9493,16 @@ if(hilly){
   shine(f,0,.6,5.4,[1,.42,.30],3.6,15);
  }
  // --- Bridge ------------------------------------------------------------------
- {
-  const {from,to}=R.bridge,span=to-from,arch=t=>-1.1-7.4*(1-4*t*(1-t));
+ for(const {from,to} of R.bridges){
+  // A long one stands on several arches with a pillar where they meet.
+  const span=to-from,arches=Math.max(1,Math.round(span/42)),arch=t=>{t=t*arches%1;return -1.1-7.4*(1-4*t*(1-t))};
+  for(let i=1;i<arches;i++){const s=from+span*i/arches,q=R.at(s),f=facing(s,0,0),deep=R.height(s).y-Math.min(...[-5,0,5].map(o=>R.land(q.x-o*q.dz,q.z+o*q.dx)))+1;f.box(P.concrete,0,-(deep+7.6)/2,0,12.4,deep-7.6,2.2);f.box(P.concrete,0,-8.1,0,13.4,1.2,3)}
   for(const side of [-1,1]){
    pull(side,from-1,to+1,[[.22,-.02],[-.02,.12],[.34,.14],[.34,-.75],[-1.2,-.95],[-6.4,-.95]],P.concrete,2);
    for(const y of [.42,.74,1.08])pull(side,from-2,to+2,[[.06,y-.04],[.02,y],[.06,y+.04],[.10,y],[.06,y-.04]],P.red,2);
    for(let s=from-2;s<=to+2.1;s+=2)beside(s,side*(R.rail(s)+.06),0).box(P.red,0,.55,0,.11,1.2,.13,'u');
    const at=(s,y)=>{const q=R.at(s),r=side*(R.rail(s)-.7);return [q.x-r*q.dz,R.height(s).y+y,q.z+r*q.dx]};
-   const n=14;for(let i=0;i<n;i++){
+   const n=14*arches;for(let i=0;i<n;i++){
     const a=at(from+span*i/n,arch(i/n)),b=at(from+span*(i+1)/n,arch((i+1)/n)),f=frame(...a),d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]];
     f.bar(P.red,[0,0,0],d,.30,.30,6,false);if(i)f.bar(P.red,[0,0,0],[0,-arch(i/n)-.8,0],.11,.11,6,false);
    }
@@ -9127,9 +9570,9 @@ if(hilly){
    }
   };
   // Traffic keeps left here, so the words sit in the left lane.
-  for(const s of [40,230])word(s,-2.6,'forty',1.7,3.6);
-  for(const b of R.pieces)if(Math.abs(b.k)>1/20){word(b.start-22,-2.7,'slow',2,5.2);word(b.start-46,-4.35,'zigzag',.7,12);word(b.start-46,-1.0,'zigzag',.7,12)}
-  word(118,-2.6,'slow',1.9,5);word(1206,-2.7,'forty',1.7,3.6);word(262,-2.7,'stop',1.9,6);
+  for(const s of [40,230])word(home+s,-2.6,'forty',1.7,3.6);
+  for(const b of R.pieces)if(Math.abs(b.k)>plan.tight){const {slow,zigzag}=plan.warn;word(b.start-slow,-2.7,'slow',2,5.2);word(b.start-zigzag,-4.35,'zigzag',.7,12);word(b.start-zigzag,-1.0,'zigzag',.7,12)}
+  word(home+118,-2.6,'slow',1.9,5);for(const w of plan.words)word(...w);word(home+262,-2.7,'stop',1.9,6);
   const g=new T.BufferGeometry();for(const [k,d,n] of [['position',pos,3],['uv',uv,2],['lane',st,2]])g.setAttribute(k,new T.Float32BufferAttribute(d,n));g.setIndex(index);
   const node=mesh(hillRoot,g,new T.ShaderMaterial({uniforms:U,side:T.DoubleSide,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4,
    blending:T.CustomBlending,blendSrc:T.SrcAlphaFactor,blendDst:T.OneMinusSrcAlphaFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor,
@@ -9147,7 +9590,9 @@ void main(){float a=texture2D(signs,st).a;if(a<.04)discard;vec2 p=pavement(P);
 // Yogiri, the spa village on the road: homes, shops, neon, lanterns. All of
 // it is poured into the shared meshes, light goes into the baked map.
 if(hilly){
- const R=circuit,{frame,beside,plate,lit,shine}=hillKit,P=hillPaint,random=hillRandom(4242);
+ const R=circuit,{frame,plate,lit,shine}=hillKit,P=hillPaint,random=hillRandom(4242);
+ // Places in the village count from the start of its street.
+ let street=R.plan.home;const beside=(s,...rest)=>hillKit.beside(s+street,...rest);
  const any=(a,b)=>a+(b-a)*random(),pick=list=>list[Math.floor(random()*list.length)];
  const warm=[1,.60,.25],amber=[1,.70,.36],tv=[.42,.62,1],white=[.93,.97,1];
  const quad=(f,m,x0,x1,y0,y1,z,uv=true)=>f.face(m,[[x0,y0,z],[x1,y0,z],[x1,y1,z],[x0,y1,z]],uv?[[0,0],[x1-x0,0],[x1-x0,y1-y0],[0,y1-y0]]:null,[0,0,1]);
@@ -9339,6 +9784,38 @@ if(hilly){
    last=top;
   }
  }
+ // --- Hamlet below the first hairpin, on the long road only --------------------
+ if(R.plan.hamlet){
+  street=R.plan.hamlet;
+  house(13,-1,{floors:1,lights:.5});house(27,-1,{lights:.55,wall:P.wood});house(42,-1,{lights:.4});house(70,-1,{lights:.5,wall:P.frame});house(85,-1,{floors:1,lights:.6});house(100,-1,{lights:.35});
+  house(17,1,{lights:.5,wall:P.wood});house(82,1,{floors:1,lights:.45});house(97,1,{lights:.55});
+  { // petrol station, open all night
+   const s=50,f=beside(s,R.rail(s+street)+9.6,0),orange={c:[.62,.17,.02]};
+   f.box({c:[.075,.078,.082]},0,.03,4.4,24,.10,8.8,'u');
+   f.box({c:[.42,.43,.42]},-7.2,1.65,-2.3,8.4,3.3,4.6,'u');f.box(orange,-7.2,3.38,-2.2,8.8,.36,5.0);
+   quad(f,lit(white,3.6,7),-11.0,-6.6,.45,2.55,.05);bay(f,-6.2,-4.9,.12,2.5,'warm');vend(f,-3.0+.55,-.2,'vendBlue');
+   // Roof over the pumps, lit from below.
+   f.box({c:[.46,.47,.46]},3.2,4.95,3.9,14.6,.50,6.8);f.box(orange,3.2,4.95,7.32,14.7,.34,.06);
+   for(const x of [-1.2,3.2,7.6])for(const z of [2.4,5.4])f.box(lit(white,8.5),x,4.68,z,1.5,.05,.62);
+   for(const x of [-1.6,8.0])f.bar(P.white,[x,.05,3.9],[x,4.7,3.9],.17,.17,10);
+   plate(f,'oil',3.2,5.72,7.30,1.15,{glow:1.5,retro:0,back:false});f.box(P.dark,3.2,5.72,7.20,4.3,1.2,.12);
+   f.box({c:[.30,.31,.30]},3.2,.14,3.9,8.6,.18,1.15,'u');
+   for(const x of [.8,5.6]){
+    f.box(P.white,x,1.0,3.9,.95,1.60,.52);f.box(orange,x,1.92,3.9,1.0,.26,.56);
+    for(const k of [-1,1]){f.box(lit([.55,.85,1],2.4),x,1.42,3.9+k*.268,.62,.30,.012);f.box(P.dark,x+.56,1.05,3.9+k*.14,.10,.46,.10);f.bar(P.dark,[x+.58,1.28,3.9+k*.14],[x+.72,.55,3.9+k*.3],.022,.022,5,false)}
+   }
+   for(let i=0;i<3;i++)for(let j=0;j<3+i%2;j++)f.bar({c:[.020,.020,.022]},[-11.9+i*.72,.09+j*.215,.7],[-11.9+i*.72,.275+j*.215,.7],.31,.31,13);
+   hillKit.van(f.sub(5.2,.08,1.9,Math.PI/2),[.10,.20,.34]);
+   shine(f,.2,2.2,4.2,white,8,17,true);shine(f,6.4,2.2,4.2,white,8,17,true);shine(f,-8.6,1,2.2,white,4.2,11,true);
+   // Tall sign at the kerb.
+   const g=beside(s-14.5,R.rail(s+street)+1.8,0);g.bar(P.white,[0,0,0],[0,5.3,0],.12,.12,8);g.box(P.dark,0,5.9,0,.18,1.1,3.8);
+   for(const k of [-1,1])plate(g.sub(k*.13,0,0,k*Math.PI/2),'oil',0,5.9,0,1.04,{glow:1.5,retro:0,back:false});
+   shine(g,0,3.6,0,[1,.50,.16],3,11);
+  }
+  { // two vending machines and a bench where the bus turns
+   const s=66,f=beside(s,-(R.rail(s+street)+2.6),0);vend(f,-.6,0,'vendRed');vend(f,.6,0,'vendWhite');shine(f,0,.7,1.3,[.86,.94,1],3.4,9,true);
+  }
+ }
 }
 </script>
 <script>'use strict';
@@ -9350,7 +9827,7 @@ uniform float clock;
 vec3 swayed(vec3 p,vec3 root,float reach){float t=clock*.9+root.x*.21+root.z*.17;p.xz+=reach*vec2(sin(t)+.4*sin(2.7*t),.6*cos(1.3*t));return p;}
 `:'';
 if(hilly){
- const R=circuit,{pours}=hillKit,random=hillRandom(90210),any=(a,b)=>a+(b-a)*random();
+ const R=circuit,plan=R.plan,woods=plan.woods,{pours}=hillKit,random=hillRandom(90210),any=(a,b)=>a+(b-a)*random();
  // Where houses, the bridge, the shrine steps and poles stand.
  const taken=[];for(const kind of ['solid','glow','sign'])for(const g of pours[kind].values())for(let i=0;i<g.p.length;i+=36)taken.push([g.p[i],g.p[i+2]]);
  const cellOf=(x,z)=>Math.floor(x/4)+','+Math.floor(z/4),busy=new Set(taken.map(([x,z])=>cellOf(x,z)));
@@ -9421,17 +9898,18 @@ void main(){
  const near=[cedar(6,8,.2),cedar(7,8,.7),cedar(5,8,.45)],far=[cedar(3,5,.3),cedar(4,5,.8)];
  // --- The forest --------------------------------------------------------------
  let trees=0;
- for(let z=-420;z<150;z+=5.4)for(let x=-430;x<430;x+=5.4){
+ for(let z=woods.z[0];z<woods.z[1];z+=5.4)for(let x=woods.x[0];x<woods.x[1];x+=5.4){
   const X=x+any(-2.4,2.4),Z=z+any(-2.4,2.4),thick=hillNoise.at(X/46+11,Z/46);
-  const outer=X<-320||X>320||Z<-350||Z>95;if(outer&&random()<.45)continue;
-  const y=R.land(X,Z),d=R.probe.far,spot=R.probe.near,out=d-spot.rail;
+  const [left,right,top,low_]=woods.inner,outer=X<left||X>right||Z<top||Z>low_;if(outer&&random()<.45)continue;
+  const y=R.land(X,Z),d=R.probe.far;if(d>woods.reach&&random()<Math.min(.86,.35+(d-woods.reach)/180))continue;
+  const spot=R.probe.near,out=d-spot.rail;
   if(thick<.24&&d>30||out<6.4||(spot.town>.3&&d<27)||(spot.bridge&&d<15)||!free(X,Z))continue;
   if(out<9.5&&random()<.55)continue;
   if(R.pads.some(p=>Math.hypot(p.x-X,p.z-Z)<p.r+3))continue;
  // Open slope in front of the lookout, so the village shows below.
   const over=R.pads[0];if(Z>over.z-2&&Z<over.z+62&&Math.abs(X-over.x)<13+.62*(Z-over.z)&&out<60)continue;
   // Keep the view of the valley open below the village and the lookout.
-  const low=Z>32&&X>-190&&X<190;if(low&&(random()<.72||Z<60))continue;
+  const low=Z>32&&X>woods.view[0]&&X<woods.view[1];if(low&&(random()<.72||Z<60))continue;
   const size=any(10.5,18)*(low?.62:1)*(out<11?.86:1),tone=any(.72,1.22),hue=[tone*any(.9,1.15),tone,tone*any(.82,1.05)];
   if(d<46){if(random()<.10)plant('p',pine,X,y,Z,size*.72,1,hue);else {const k=Math.floor(random()*3);plant('n'+k,near[k],X,y,Z,size,any(.9,1.25),hue)}}
   else {const k=Math.floor(random()*2);plant('f'+k,far[k],X,y,Z,size,any(1,1.4),hue,false,110)}
@@ -9441,7 +9919,7 @@ void main(){
  const reds=[[.36,.036,.012],[.44,.085,.012],[.50,.17,.018],[.30,.022,.016]];
  for(let s=0;s<R.length;s+=.62)for(const side of [-1,1]){
   const town=R.town(s),e=R.edge(s,side),rail=R.rail(s),q=R.at(s);
-  if(s>R.bridge.from-2&&s<R.bridge.to+2)continue;
+  if(R.onBridge(s,2))continue;
   if(q.k*side>0&&rail+2.5>1/Math.abs(q.k))continue;
   const place=o=>{const r=side*(rail+o),x=q.x-r*q.dz,z=q.z+r*q.dx;return [x,Math.max(R.land(x,z),o<1.4?R.height(s).y-.02:-99),z]};
   const lush=hillNoise.at(s*.11,side*7+3);
@@ -9451,11 +9929,13 @@ void main(){
  const maples=[];
  const mapleAt=(x,z,size=any(5.2,7.6))=>{const y=R.land(x,z);maples.push([x,y,z,size]);plant('m',maple,x,y,z,size,any(.95,1.2),reds[Math.floor(random()*4)],true,80)};
  for(const l of hillKit.lamps){
-  const q=R.place(l.x,l.z),side=Math.sign(q.offset||1)||1;if(R.town(q.s)>.4||R.bridge.from-6<q.s&&q.s<R.bridge.to+6)continue;
+  const q=R.place(l.x,l.z),side=Math.sign(q.offset||1)||1;if(R.town(q.s)>.4||R.onBridge(q.s,6))continue;
   for(const [ds,o] of [[any(-7,-4),any(4.4,6)],[any(4,8),any(4.6,7)]]){const a=R.at(q.s+ds),r=side*(R.rail(q.s+ds)+o);if(a.k*side>0&&Math.abs(r)>1/Math.abs(a.k)-1)continue;const x=a.x-r*a.dz,z=a.z+r*a.dx;if(free(x,z)&&random()<.85)mapleAt(x,z)}
  }
  {const f=hillKit.lookout;for(const [a,b] of [[-9,3.2],[9.2,2.4],[8.4,-6.4]]){const p=f.to([a,0,b]);mapleAt(p[0],p[2],6.4)}
-  for(const [s,o] of [[88,-21],[122,-20],[156,-21],[189,-19],[218,-21],[90,20],[116,21],[152,18],[188,20],[229,19],[46,-13],[270,12],[266,-13]]){const q=R.at(s);mapleAt(q.x-o*q.dz,q.z+o*q.dx,any(5.5,8))}
+  for(const [s,o] of [[88,-21],[122,-20],[156,-21],[189,-19],[218,-21],[90,20],[116,21],[152,18],[188,20],[229,19],[46,-13],[270,12],[266,-13]]){const q=R.at(plan.home+s);mapleAt(q.x-o*q.dz,q.z+o*q.dx,any(5.5,8))}
+  // Avenues of maples on the long road.
+  for(const [from,to,step] of plan.maples||[])for(let s=from;s<to;s+=step)for(const side of [-1,1]){const q=R.at(s),r=side*(R.rail(s)+any(3.6,5.2)),x=q.x-r*q.dz,z=q.z+r*q.dx;if(free(x,z))mapleAt(x,z,any(6,8.4))}
   const p=R.pads[1];for(let i=0;i<150;i++){const a=any(0,6.283),r=p.r+any(1.5,13),x=p.x+r*Math.cos(a),z=p.z+r*Math.sin(a),y=R.land(x,z);if(R.probe.far-R.probe.near.rail>5&&free(x,z))plant('a',bamboo,x,y,z,any(8,13),1,Array(3).fill(any(.8,1.3)),true,80)}}
  // Fallen leaves: small flat scraps around each maple, some on the asphalt.
  {const g=make().g;g.p=[-.5,0,0,0,0,-.42,.5,0,0,0,0,.42];g.n=[0,1,0,0,1,0,0,1,0,0,1,0];g.t=[0,.9,0,.9,0,.9,0,.9];g.h=Array(12).fill(1);g.i=[0,1,2,0,2,3];
@@ -10088,7 +10568,7 @@ if(hilly){
  for(let j=0;j<h;j++)for(let i=0;i<w;i++)ground[j*w+i]=R.floor(x0+2*i+1,z0+2*j+1);
  const heights=new T.DataTexture(ground,w,h,T.RedFormat,T.FloatType);heights.needsUpdate=true;U.groundMap.value=heights;
  // Lamp light every half metre and the same heights in alpha.
- const cell=.5,W=R.width/cell,H=R.depth/cell,light=new Float32Array(W*H*4);
+ const cell=.5*R.plan.grain,W=R.width/cell,H=R.depth/cell,light=new Float32Array(W*H*4);
  for(const l of hillLamps){
   const reach=l.reach,cx=(l.x-x0)/cell,cz=(l.z-z0)/cell,n=reach/cell,up=l.h*l.h;
   for(let j=Math.max(0,Math.ceil(cz-n));j<=Math.min(H-1,cz+n);j++)for(let i=Math.max(0,Math.ceil(cx-n));i<=Math.min(W-1,cx+n);i++){
@@ -10162,7 +10642,7 @@ function drawMirror(){
 const hillView={lean:new T.Matrix4(),ceiling:null,lift:0,rise:0,seen:0,gx:0,gz:0,mode:''};
 if(hilly){
  camera.matrixWorldAutoUpdate=false;
- const size=4,w=150,h=106,x0=-300,z0=-334,raw=new Float32Array(w*h),top=new Float32Array(w*h);
+ const size=4,w=circuit.width/4,h=Math.ceil(circuit.depth/4)+1,x0=-circuit.width/2,z0=circuit.centreZ-circuit.depth/2-2,raw=new Float32Array(w*h),top=new Float32Array(w*h);
  for(let j=0;j<h;j++)for(let i=0;i<w;i++)raw[j*w+i]=circuit.land(x0+i*size,z0+j*size);
  for(let j=0;j<h;j++)for(let i=0;i<w;i++){let m=-1e9;for(let v=-1;v<2;v++)for(let u=-1;u<2;u++)m=Math.max(m,raw[clamp(j+v,0,h-1)*w+clamp(i+u,0,w-1)]);top[j*w+i]=m}
  hillView.ceiling=(x,z)=>{
@@ -10732,7 +11212,7 @@ function worldTriangles(){
  for(const node of hillRoot.children){
   const g=node.geometry;if(node.isInstancedMesh||node.userData.pour||!(node===circuitMesh||node.userData.cast))continue;
   const p=g.attributes.position.array,index=g.index.array,road=node===circuitMesh,close=road?null:new Uint8Array(p.length/3);
-  if(close)for(let i=0;i<close.length;i++){const x=p[3*i],z=p[3*i+2];if(Math.abs(x)<310&&Math.abs(z-R.centreZ)<220){R.land(x,z);close[i]=R.probe.far<27}}
+  if(close)for(let i=0;i<close.length;i++){const x=p[3*i],z=p[3*i+2];if(Math.abs(x)<R.width/2+10&&Math.abs(z-R.centreZ)<R.depth/2+10){R.land(x,z);close[i]=R.probe.far<27}}
   for(let i=0;i<index.length;i+=3){
    const a=index[i],b=index[i+1],c=index[i+2];if(close&&!close[a]&&!close[b]&&!close[c])continue;
    if(add(p,a,b,c,.0005))look.push(road?2:1,...(road?[.066,.070,.078]:[.060,.062,.040]),0);
@@ -10804,7 +11284,8 @@ vec3 thrownBack(vec3 c){return c/(c+.22);}
 if(hilly){
  const X=farProbes.x,Z=farProbes.y,N=nearProbes,three=(w,h)=>rt(w,h,{count:3,minFilter:T.NearestFilter,magFilter:T.NearestFilter});
  const soft={minFilter:T.LinearFilter,magFilter:T.LinearFilter};
- uniform('lampTable',null);uniform('rayR',null);uniform('rayG',null);uniform('rayB',null);uniform('oldProbes',null);uniform('probeShift',new T.Vector4());uniform('probeBlend',.3);uniform('probeTurn',new T.Matrix3());
+ uniform('lampTable',null);uniform('lampCount',hillLamps.length); // not a constant: the compiler would unroll the loop
+ uniform('rayR',null);uniform('rayG',null);uniform('rayB',null);uniform('oldProbes',null);uniform('probeShift',new T.Vector4());uniform('probeBlend',.3);uniform('probeTurn',new T.Matrix3());
  uniform('worldTree',null);uniform('oldCorner',new T.Vector2());
  const near=[rt(6*N,6*N,soft),rt(6*N,6*N,soft)],far=[rt(6*X,3*Z,soft),rt(6*X,3*Z,soft)],nearRays=three(6*N,N),farRays=three(6*X,Z);
  worldLight.near=near;worldLight.far=far;
@@ -10818,10 +11299,10 @@ float floorAt(vec2 g){
  const lampRows=hillLamps.flatMap(l=>[l.x,l.z,l.h,l.reach,...l.color.map(c=>c*l.power),l.front?1:0,...(l.front||[0,0]),0,0]);
  const table=new T.DataTexture(new Float32Array(lampRows),3,hillLamps.length,T.RGBAFormat,T.FloatType);table.needsUpdate=true;U.lampTable.value=table;
  const bakeLamps=pass(common+worldRayGL+landGL+`
-uniform sampler2D lampTable;
+uniform sampler2D lampTable;uniform int lampCount;
 void main(){
  vec2 g=mapAt+(uv0-.5)*mapSize;float ground=floorAt(g);vec3 sum=vec3(0.);float stand=-1e4;
- for(int i=0;i<${hillLamps.length};i++){
+ for(int i=0;i<lampCount;i++){
   vec4 a=texelFetch(lampTable,ivec2(0,i),0);vec2 d=g-a.xy;float d2=dot(d,d);if(d2>a.w*a.w)continue;
   vec4 b=texelFetch(lampTable,ivec2(1,i),0),c=texelFetch(lampTable,ivec2(2,i),0);
   float e=pow(1.+d2/(a.z*a.z),-1.5)*pow(1.-d2/(a.w*a.w),2.);
@@ -10861,11 +11342,11 @@ void probe(vec3 at,int rays,float reach,bool blind){
  // 2. Lamps as seen from the air.
  const traceLamps=pass(common+worldRayGL+landGL+`
 layout(location=1) out vec4 outG;layout(location=2) out vec4 outB;
-uniform sampler2D lampTable;
+uniform sampler2D lampTable;uniform int lampCount;
 void main(){
- vec2 at=gl_FragCoord.xy;float layer=floor(at.x/lampGrid.x);vec2 g=mapAt-.5*mapSize+vec2(at.x-layer*lampGrid.x,at.y);
+ vec2 at=gl_FragCoord.xy;float layer=floor(at.x/lampGrid.x);vec2 g=mapAt-.5*mapSize+grain*vec2(at.x-layer*lampGrid.x,at.y);
  vec4 r=vec4(0.),l=vec4(0.),b=vec4(0.);bool asked=false;vec3 eye=vec3(g.x,floorAt(g)+probeHeight(layer),g.y);
- for(int i=0;i<${hillLamps.length};i++){
+ for(int i=0;i<lampCount;i++){
   vec4 a=texelFetch(lampTable,ivec2(0,i),0);vec2 d=g-a.xy;float d2=dot(d,d);if(d2>a.w*a.w)continue;
   vec4 c=texelFetch(lampTable,ivec2(1,i),0),f=texelFetch(lampTable,ivec2(2,i),0);
   vec3 lamp=vec3(a.x,floorAt(a.xy)+a.z,a.y);if(c.w>.5)lamp.xz+=.45*f.xy;
@@ -10880,16 +11361,16 @@ void main(){
  gl_FragColor=r;outG=l;outB=b;
 }`);
  // 3. The whole road.
- const traceFar=pass(gather.replace('void probe(',`uniform sampler2D lampTable;uniform float secondBounce;
+ const traceFar=pass(gather.replace('void probe(',`uniform sampler2D lampTable;uniform int lampCount;uniform float secondBounce;
 vec3 arriving(vec3 w,vec3 n){
  vec4 m=texture2D(neonMap,(w.xz-mapAt)/mapSize+.5);float h=w.y-20.-m.a;
- return m.rgb*(1.+.07*clamp(h,0.,4.))*(1.-smoothstep(4.6,8.5,h))*step(.75,n.y)+(n.y<.75?probeLight(lampSpace,w.xz-mapAt+.5*mapSize,lampGrid,h,n,vec2(0.,3.)):vec3(0.))+secondBounce*probeLight(probeFar,(w.xz-mapAt+.5*mapSize)/2.,farGrid,h,n,vec2(0.,3.));
+ return m.rgb*(1.+.07*clamp(h,0.,4.))*(1.-smoothstep(4.6,8.5,h))*step(.75,n.y)+(n.y<.75?probeLight(lampSpace,(w.xz-mapAt+.5*mapSize)/grain,lampGrid,h,n,vec2(0.,3.)):vec3(0.))+secondBounce*probeLight(probeFar,(w.xz-mapAt+.5*mapSize)/(2.*grain),farGrid,h,n,vec2(0.,3.));
 }
 void probe(`)+`
 void main(){
- vec2 at=gl_FragCoord.xy;float layer=floor(at.x/farGrid.x);vec2 g=mapAt-.5*mapSize+2.*vec2(at.x-layer*farGrid.x,at.y);
+ vec2 at=gl_FragCoord.xy;float layer=floor(at.x/farGrid.x);vec2 g=mapAt-.5*mapSize+2.*grain*vec2(at.x-layer*farGrid.x,at.y);
  bool useful=false;
- for(int i=0;i<${hillLamps.length}&&!useful;i++){vec4 a=texelFetch(lampTable,ivec2(0,i),0);useful=distance(a.xy,g)<a.w+7.;}
+ for(int i=0;i<lampCount&&!useful;i++){vec4 a=texelFetch(lampTable,ivec2(0,i),0);useful=distance(a.xy,g)<a.w+7.;}
  if(!useful){gl_FragColor=outG=outB=vec4(0.);return;}
  vec3 eye=vec3(g.x,floorAt(g)+probeHeight(layer),g.y);probe(eye,112,17.,blindAt(eye));
 }`);
@@ -10906,7 +11387,7 @@ void main(){vec2 at=floor(gl_FragCoord.xy);float layer=floor(at.x/${WX}.);vec2 g
 uniform sampler2D blindMap;
 vec3 arriving(vec3 w,vec3 n){
  vec3 p=toCar(w),m=n;m.xz=bodyVec(n.xz);
- float h=w.y-floorAt(w.xz);vec3 lit=(n.y>.75?neonLight(p):carGlow(p)+lampPower()*probeLight(lampSpace,w.xz-mapAt+.5*mapSize,lampGrid,h,n,vec2(0.,3.)))+tailLight(p)*1.5;
+ float h=w.y-floorAt(w.xz);vec3 lit=(n.y>.75?neonLight(p):carGlow(p)+lampPower()*probeLight(lampSpace,(w.xz-mapAt+.5*mapSize)/grain,lampGrid,h,n,vec2(0.,3.)))+tailLight(p)*1.5;
  if(headlights>.01){vec2 beams=ledPair(p);for(int i=0;i<2;i++)beams[i]*=1.9*max(0.,dot(m,normalize(toProjector(p,float(i)*2.-1.))));lit+=ledTint*(beams.x+beams.y);}
  return lit+.9*probeLight(probeNear,(w.xz-oldCorner)/probeBox.z,vec2(${N}.),h,n,vec2(0.,6.));
 }
@@ -10926,7 +11407,7 @@ void main(){
  #ifdef LIVE
  if(part>2){ // light straight from the lamps, for the paint of the car
   vec2 g=probeBox.xy+probeBox.z*(vec2(q)+.5);float h=probeHeight(float(layer));vec4 y;
-  vec2 size=vec2(6.,3.)*lampGrid,a=(clamp(g-mapAt+.5*mapSize,vec2(.5),lampGrid-.5)+vec2(float(layer)*lampGrid.x,float(part-3)*lampGrid.y))/size;
+  vec2 size=vec2(6.,3.)*lampGrid,a=(clamp((g-mapAt+.5*mapSize)/grain,vec2(.5),lampGrid-.5)+vec2(float(layer)*lampGrid.x,float(part-3)*lampGrid.y))/size;
   gl_FragColor=texture(lampSpace,a)*lampPower();return;
  }
  #endif
@@ -10964,7 +11445,7 @@ void main(){
   const lap=name=>{renderer.setRenderTarget(null);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);const t=performance.now();parts[name]=Math.round(t-since);since=t};
   const t0=performance.now(),{corners,look}=worldTriangles();
   worldLight.triangles=corners.length/9;U.worldTree.value=worldLight.tree=packTree(corners,look);worldLight.build=performance.now()-t0;
-  const lamps=worldLight.lamps=rt(circuit.width*4,circuit.depth*4,soft);
+  const lamps=worldLight.lamps=rt(circuit.width/circuit.plan.lampCell,circuit.depth/circuit.plan.lampCell,soft);
   strips(lamps,14,bakeLamps);U.neonMap.value=lamps.texture;lap('mapa lamp');
   let air=[rt(12*X,6*Z,soft),rt(12*X,6*Z,soft)];const airRays=three(12*X,2*Z);
   strips(airRays,14,traceLamps);useRays(airRays);U.probeBlend.value=1;
@@ -11699,7 +12180,7 @@ let droneView=false;
 // screen than on the speedometer. It is heavy: it falls behind when the car
 // shoots off, comes up on the brakes and swings wide in a corner. The lens
 // opens for a moment only, when the car is thrown out of a slide.
-const droneRush={lens:21,wide:23.5,near:.43,down:.03,lag:.42,swing:.17,lean:.085,kick:4.5,gain:1};
+const droneRush={lens:21,wide:23.5,near:.43,down:.03,lag:.42,brake:.13,dive:.0011,swing:.17,lean:.085,kick:4.5,gain:1};
 const rushing=()=>droneRush.gain*drone.stretch;
 const droneLens=()=>calmDrone()?droneRush.lens:lerp(droneRush.lens,droneRush.wide,rushing())+droneRush.kick*droneRush.gain*drone.burst;
 const dronePitch=()=>calmDrone()||phi>.8?phi:Math.max(Math.min(phi,.27),phi-droneRush.down*rushing());
@@ -11754,20 +12235,21 @@ function followDrone(dt){
  drone.leadX=lerp(drone.leadX,vx*lead,ease);drone.leadZ=lerp(drone.leadZ,vz*lead,ease);
  drone.stretch=lerp(drone.stretch,smooth(speed/32),1-Math.exp(-dt*1.6));
  drone.bank=lerp(drone.bank,calmDrone()?0:clamp(lerp(.05,droneRush.lean,droneRush.gain)*drone.turn,-.115,.115),1-Math.exp(-dt*2.6));
- // It dips its nose to accelerate and rears up to brake, as a drone does.
  // Chase view: which way it looks. A blow can turn the slip around within one
  // step, the view swings over instead of jumping.
  const wanted=clamp(d.camSlip-.056*d.camYaw,-1.05,1.05),turned=wrapAngle(d.yaw-drone.carYaw);drone.carYaw=d.yaw;
  {const off=drone.follow+turned-wanted,k=drone.followRate+18*off,fade=Math.exp(-18*dt);drone.follow=wanted+(off+k*dt)*fade;drone.followRate=(drone.followRate-18*k*dt)*fade}
  // Weight: the car pulls away from the drone under power and comes back at it
- // on the brakes, because the drone cannot change its speed that fast.
- drone.pullBack=lerp(drone.pullBack,calmDrone()?0:droneRush.gain*clamp(-(d.ax>0?droneRush.lag:.15)*d.ax,-3.2,.45)*moving,1-Math.exp(-dt*5));
+ // on the brakes, because the drone cannot change its speed that fast. Both
+ // grow with the force, so a light touch and a full stop look different.
+ drone.pullBack=lerp(drone.pullBack,calmDrone()?0:droneRush.gain*clamp(-(d.ax>0?droneRush.lag:droneRush.brake)*d.ax,-3.2,1.7)*moving,1-Math.exp(-dt*5));
  drone.surge=lerp(drone.surge,drone.pullBack,1-Math.exp(-dt*4));
  const thrown=calmDrone()?0:droneRush.gain*clamp(-droneRush.swing*speed*drone.pathRate,-2.7,2.7)*moving;
  drone.wide=lerp(drone.wide,thrown,1-Math.exp(-dt*4));drone.aside=lerp(drone.aside,drone.wide,1-Math.exp(-dt*4));
  drone.burst=lerp(drone.burst,calmDrone()?0:d.kick||0,1-Math.exp(-dt*7));
+ // It dips its nose under power and a little on the brakes.
  // Twice smoothed: along a rail the force on the car flickers every step.
- drone.push=lerp(drone.push,calmDrone()?0:clamp(-.0065*d.ax,-.035,.016)*moving,1-Math.exp(-dt*5));
+ drone.push=lerp(drone.push,calmDrone()?0:clamp((d.ax>0?-.0065:droneRush.dive)*d.ax,-.035,0)*moving,1-Math.exp(-dt*5));
  drone.nod=lerp(drone.nod,drone.push,1-Math.exp(-dt*4));
 }
 // Returns the orbit angle and writes the aim point in car coordinates.
@@ -12340,6 +12822,9 @@ function tyreVoice(d,slip,V){
  const drag=x=>smooth((x-.6)/15);
  return slip.map((old,i)=>i<2?Math.max(limit,.55*drag(front)*d.drift,.4*old):Math.max(.6*limit,.18*old+drag(rear)*Math.max(d.drift,.3)));
 }
+// Tyres of the physical car begin to sing before they let go, so the ear knows
+// how much is left.
+const nearVoice=(d,slip,V)=>slip.map((old,i)=>Math.max(old,.32*smooth((d.wheels[i].near-.70)/.6)*smooth(V/14)));
 // The drone hovers far above the car. nearness keeps the engine present.
 function carSoundState(d,cam,stationary,reset,nearness=1){
  const {x,y,z}=cam.position,axis=cam.matrixWorld.elements;
@@ -12353,7 +12838,7 @@ function carSoundState(d,cam,stationary,reset,nearness=1){
  const slip=d.wheels.map(w=>{
    const scrub=Math.hypot(Math.max(0,Math.abs(w.slipX)-.09*Math.abs(w.road??0)),w.slipY);
    return smooth((scrub-.72)/5.8)*sat(w.usage)*Math.sqrt(sat(w.load));
-  }),tyres=newDrive(d)&&d.hold>.5?tyreVoice(d,slip,V):slip;
+  }),tyres=simulated(d)?nearVoice(d,slip,V):newDrive(d)&&d.hold>.5?tyreVoice(d,slip,V):slip;
  // Idling as before. The engine gives way at town speed and has the last word at full speed or
  // with the wheels spinning. Each gear starts a little higher than the last,
  // so the note keeps climbing with the car.
@@ -12500,7 +12985,7 @@ const carAudio=(()=>{
  function configure(vehicle,pipe,header=boxerHeader){
   if(vehicleId!==vehicle){
    const swap=vehicleCatalog[vehicleId].engine!==vehicleCatalog[vehicle].engine;
-   selectVehicle(vehicle);
+   selectVehicle(vehicle);if(carModel.on)layPace();
    if(swap){
     resetAxles(driver);warmTyres(driver);showVehicleBody();clearFire();
     publishShot(driver.powertrain.exhaust,10);
@@ -12796,6 +13281,12 @@ const startSettings={
  "inkWidth": 100,
  "neonGain": 100,
  "model": "new",
+ "drive": "car",
+ "tyres": "strong",
+ "foot": true,
+ "traction": false,
+ "stability": false,
+ "calmSlide": 50,
  "paceHint": true,
  "abs": true,
  "esp": "sport",
@@ -12805,7 +13296,8 @@ const startSettings={
 </script>
 <script>'use strict';
 // Switches and warning lamps for src/drive/systems.js and the choice between
-// the new handling (src/drive/motion.js) and the bare tyre model. Saved with the profile,
+// the physical car (src/drive/car-model.js) and the older one that follows a
+// formula (src/drive/motion.js). Saved with the profile,
 // see storage.js. An older profile without them gets ABS and stability control
 // in Sport, which is how a new game starts.
 systems.chassis=true;
@@ -12815,30 +13307,36 @@ const espHelp={
  sport:'Auto trzyma się drogi. Ręczny (Shift) otwiera poślizg: gaz i A go trzymają, puszczone A go wygasza, D przerzuca. ESP pilnuje tylko, żeby nie obróciło.',
  off:'Nic nie pilnuje auta. Hamulec ma dalej ABS, jeśli jest włączony.'};
 const modelHelp='Gaz i A: auto wchodzi w drift. A pogłębia, krótkie D prostuje, dłuższe przerzuca na drugą stronę, puszczone klawisze wyprowadzają. Bez gazu skręcasz z pełną przyczepnością. Ręczny albo stuknięcie S rzuca auto w poślizg także przy dużej prędkości.';
+const carHelp='A i D skręcają tym mocniej, im dłużej trzymasz. W daje w zakręcie tyle gazu, ile opony uniosą, E zawsze wciska do dna i zrywa tył. Kontrujesz sam.';
 function setModel(fresh){
- if(motion.on!==!!fresh){resetMotion(driver);driver.sliding=0}
- motion.on=!!fresh;layPace();
- for(const b of $('driveModels').children)b.setAttribute('aria-pressed',String((b.dataset.model==='new')===motion.on));
- $('espRow').hidden=motion.on;
- $('espLamp').title=motion.on?'Świeci, gdy auto jest w drifcie':'ESP · kliknij, by zmienić tryb: Pełne, Sport, wyłączone';
+ if(carModel.on!==!!fresh){resetMotion(driver);resetCar(driver);driver.sliding=0}
+ carModel.on=!!fresh;motion.on=!fresh;selectVehicle(vehicleId);layPace();
+ for(const b of $('driveModels').children)b.setAttribute('aria-pressed',String((b.dataset.model==='new')===carModel.on));
+ $('espRow').hidden=true;$('carRows').hidden=!carModel.on;
+ $('espLamp').title=motion.on||carModel.on?'Świeci, gdy auto jest w drifcie':'ESP · kliknij, by zmienić tryb: Pełne, Sport, wyłączone';
  setSystems(systems.abs,systems.esp);
 }
+function setTyres(id){
+ carModel.tyres=Object.hasOwn(tyreSets,id)?id:'strong';layPace();
+ for(const b of $('tyreSets').children)b.setAttribute('aria-pressed',String(b.dataset.tyres===carModel.tyres));
+}
+function setAid(id,on){carModel[id]=!!on;$(id+'Toggle').setAttribute('aria-checked',String(carModel[id]))}
 function setPaceHint(on){paceHint.on=!!on;$('paceToggle').setAttribute('aria-checked',String(paceHint.on))}
 function setSystems(abs,esp){
  systems.abs=!!abs;systems.esp=Object.hasOwn(espNames,esp)?esp:'sport';
  $('absToggle').setAttribute('aria-checked',String(systems.abs));
  for(const b of $('espModes').children)b.setAttribute('aria-pressed',String(b.dataset.esp===systems.esp));
- $('espInfo').textContent=motion.on?modelHelp:espHelp[systems.esp];
+ $('espInfo').textContent=carModel.on?carHelp:motion.on?modelHelp:espHelp[systems.esp];
  showLamps();
 }
 // Amber while a system works, as on a dashboard. Off is lit all the time.
 const lampAge={abs:9,esp:9};
 function showLamps(dt=0){
- const d=driver,slide=motion.on?d.drift>.5:systems.esp==='sport'&&d.sliding>.3;
+ const d=driver,own=motion.on||carModel.on,slide=own?d.drift>.5:systems.esp==='sport'&&d.sliding>.3;
  lampAge.abs=d.absWork>.25&&d.brake?0:lampAge.abs+dt;
  lampAge.esp=Math.max(Math.abs(d.espBrake),d.espCut)>.12?0:lampAge.esp+dt;
  for(const [lamp,age,on,text] of [['absLamp',lampAge.abs,systems.abs,systems.abs?'ABS':'BEZ ABS'],
-  ['espLamp',lampAge.esp,motion.on||systems.esp!=='off',motion.on?'DRIFT':systems.esp==='off'?'BEZ ESP':slide?'DRIFT':'ESP']]){
+  ['espLamp',lampAge.esp,own||systems.esp!=='off',own?'DRIFT':systems.esp==='off'?'BEZ ESP':slide?'DRIFT':'ESP']]){
   const e=$(lamp),state=!on?'off':age<.12?'work':slide&&lamp==='espLamp'?'slide':'';
   if(e.className!==state)e.className=state;if(e.textContent!==text)e.textContent=text;
  }
@@ -12849,10 +13347,34 @@ for(const [id,name] of Object.entries(espNames)){
 }
 $('absToggle').onclick=()=>{setSystems(!systems.abs,systems.esp);tip(systems.abs?'ABS włączony':'ABS wyłączony')};
 $('absLamp').onclick=()=>$('absToggle').click();
-for(const b of $('driveModels').children)b.onclick=()=>{setModel(b.dataset.model==='new');tip('Model jazdy: '+(motion.on?'nowy':'stary'))};
-$('espLamp').onclick=()=>{if(motion.on)return;const all=Object.keys(espNames);$('espModes').children[(all.indexOf(systems.esp)+1)%all.length].click()};
+for(const b of $('driveModels').children)b.onclick=()=>{setModel(b.dataset.model==='new');tip('Model jazdy: '+(carModel.on?'nowy':'stary'))};
+for(const [id,set] of Object.entries(tyreSets)){
+ const b=document.createElement('button');b.dataset.tyres=id;b.textContent=set.label;b.onclick=()=>{setTyres(id);tip('Opony: '+set.label.toLowerCase())};$('tyreSets').append(b);
+}
+for(const [id,name] of [['foot','W z wyczuciem'],['traction','Kontrola trakcji'],['stability','Kontrola stabilności']])$(id+'Toggle').onclick=()=>{setAid(id,!carModel[id]);tip(name+(carModel[id]?' · włączone':' · wyłączone'))};
+$('espLamp').onclick=()=>{if(motion.on||carModel.on)return;const all=Object.keys(espNames);$('espModes').children[(all.indexOf(systems.esp)+1)%all.length].click()};
 $('paceToggle').onclick=()=>setPaceHint(!paceHint.on);
-setSystems(true,'sport');setModel(true);
+setSystems(true,'sport');setModel(true);setTyres('strong');
+</script>
+<script>'use strict';
+// Xbox pad. The stick and the triggers are read in src/drive/hands.js, here are
+// the buttons: B and X change gear, View puts the car back on the start.
+padArrived=()=>tip('Pad podłączony · LT hamulec, RT gaz, A ręczny');
+padPressed=i=>{
+ if(i===1||i===2){
+  const p=driver.powertrain,next=p.gear+(i===1?1:-1);
+  if(requestGear(driver,next))p.manual=true;else if(!p.shift)tip(next>6||next<-1?'Koniec zakresu skrzyni':'Za duża prędkość na ten bieg');
+  setHud();dirty=true;
+ }
+ if(i===8)home();
+};
+// Touching the stick or a trigger takes the car over from the demo.
+function padTakesOver(){
+ if(!hands.live)return;
+ if(automatic)stopAuto();
+ if(passage)endPassage();
+ if(!driver.active)driveMode(true);
+}
 </script>
 <script>'use strict';
 // Mirror edits locally even when file permission expires.
@@ -12860,7 +13382,7 @@ async function startPreferences(){
  const key='burnout.claude.settings.1',name='Burnout.json';
  const status=text=>$('saveStatus').textContent=text;
  const snapshot=()=>({version:1,vehicle:vehicleId,exhaustLayout,boxerHeader,antiLagEnabled,gi:giEnabled,reflections:reflectionsEnabled,tuning:readTuning(),gas:+$('gas').value,
-  awd:{...awd},model:motion.on?'new':'old',paceHint:paceHint.on,abs:systems.abs,esp:systems.esp,style:styleEnabled,inkWidth:+$('inkWidth').value,speedCam:+$('speedCam').value,streaks:+$('streaks').value,neonGain:+$('neonGain').value,edgeAA:+$('edgeAA').value,bloomIntensity:+$('bloomIntensity').value,bloomRadius:+$('bloomRadius').value,
+  awd:{...awd},model:'new',drive:carModel.on?'car':'formula',tyres:carModel.tyres,foot:carModel.foot,traction:carModel.traction,stability:carModel.stability,calmSlide:+$('calmSlide').value,paceHint:paceHint.on,abs:systems.abs,esp:systems.esp,style:styleEnabled,inkWidth:+$('inkWidth').value,speedCam:+$('speedCam').value,streaks:+$('streaks').value,neonGain:+$('neonGain').value,edgeAA:+$('edgeAA').value,bloomIntensity:+$('bloomIntensity').value,bloomRadius:+$('bloomRadius').value,
   smoke:+$('smoke').value,az:+$('az').value,shadow:!!U.castCar.value,night:lotDaylight===null?!!U.twilight.value:lotDaylight>0,deepNight:lotDaylight===null?!!U.deepNight.value:lotDaylight===2,lights:!!U.headlights.value});
  let last='',previous=null,db,linked=null,timer;
  const invalid=()=>{throw Error('Nieprawidłowy plik ustawień')};
@@ -12884,7 +13406,9 @@ async function startPreferences(){
   if(data.gi!==undefined&&typeof data.gi!=='boolean')invalid();
   if(data.style!==undefined&&typeof data.style!=='boolean')invalid();
   if(data.model!==undefined&&!['new','old'].includes(data.model))invalid();
-  if(data.paceHint!==undefined&&typeof data.paceHint!=='boolean')invalid();
+  if(data.drive!==undefined&&!['car','formula'].includes(data.drive))invalid();
+  if(data.tyres!==undefined&&!Object.hasOwn(tyreSets,data.tyres))invalid();
+  for(const id of ['paceHint','foot','traction','stability'])if(data[id]!==undefined&&typeof data[id]!=='boolean')invalid();
   if(data.abs!==undefined&&typeof data.abs!=='boolean')invalid();
   if(data.esp!==undefined&&!Object.hasOwn(espNames,data.esp))invalid();
   if(data.antiLagEnabled!==undefined&&typeof data.antiLagEnabled!=='boolean')invalid();
@@ -12893,7 +13417,7 @@ async function startPreferences(){
   if(Object.keys(t.ranges).length!==ids.length)invalid();
   for(const id of ids)if(setRangeNumber(id,t.ranges[id],false,true))invalid();
   for(const id of ['gas','smoke','az'])if(setRangeNumber(id,data[id],false,true))invalid();
-  for(const id of ['bloomIntensity','bloomRadius','edgeAA','inkWidth','neonGain','speedCam','streaks']){
+  for(const id of ['bloomIntensity','bloomRadius','edgeAA','inkWidth','neonGain','speedCam','streaks','calmSlide']){
    if(data[id]!==undefined&&setRangeNumber(id,data[id],false,true))invalid();
   }
   return data;
@@ -12908,7 +13432,8 @@ async function startPreferences(){
   }
   for(const id of ['gas','smoke','az'])setRangeNumber(id,data[id],false);
   setStyle(data.style??true);
-  setSystems(data.abs??true,data.esp??'sport');setModel(data.model!=='old');setPaceHint(data.paceHint??true);
+  setSystems(data.abs??true,data.esp??'sport');setModel(data.drive!=='formula');setTyres(data.tyres??'strong');setAid('foot',data.foot??true);setAid('traction',data.traction??false);setAid('stability',data.stability??false);setPaceHint(data.paceHint??true);
+  setRangeNumber('calmSlide',data.calmSlide??50,false);
   for(const id of ['bloomIntensity','bloomRadius','edgeAA','inkWidth','neonGain','speedCam','streaks'])setRangeNumber(id,data[id]??100,false);
   if(data.shadow!==!!U.castCar.value)$('shadow').click();
   setDaylight(data.deepNight?2:data.night?1:0);
@@ -13141,6 +13666,7 @@ function control(input){
  case 'inkWidth':U.inkWidth.value=val/100;break;
  case 'speedCam':droneRush.gain=val/100;break;
  case 'streaks':U.streaks.value=val/100;break;
+ case 'calmSlide':carModel.calm=val/100;break;
  case 'neonGain':U.neonGain.value=val/100;break;
  case 'edgeAA':U.edgeStrength.value=val/100;break;
  case 'bloomIntensity':U.bloomGain.value=.26*val/100;break;
@@ -13256,7 +13782,7 @@ canvas.addEventListener('dblclick',()=>view(0));
 <script>'use strict';
 // Score on screen. The logic in drive/score.js knows nothing about the page.
 const scoreView={shown:'',note:0,noteText:'',flash:0,records:{}};
-const scoreKey='burnout.claude.records'+(hilly?'.gory':''),points=n=>Math.round(n).toLocaleString('pl-PL');
+const scoreKey='burnout.claude.records'+(hilly?'.'+venue:''),points=n=>Math.round(n).toLocaleString('pl-PL');
 try{const saved=JSON.parse(localStorage.getItem(scoreKey));if(saved&&typeof saved==='object')scoreView.records=saved}catch{}
 function recordOf(id=vehicleId){
  const r=scoreView.records[id];
@@ -13404,15 +13930,23 @@ window.addEventListener('pagehide',()=>{if(horde.on)saveGarage()});
 // Choice of place and the neon under the car. Both have their own keys in the
 // browser, apart from the settings profile. A new place reloads the page.
 {
+ // The address may force a place, see venue.js in src/drive.
+ const go=text=>{$('load').hidden=false;$('load').textContent=text;setTimeout(()=>{if(location.hash)history.replaceState(null,'',location.href.split('#')[0]);location.reload()},60)};
+ const keep=(key,value)=>{try{localStorage.setItem(key,value);return true}catch{tip('Przeglądarka nie pozwala zapisać wyboru trasy');return false}};
  const button=$('venue');
  button.setAttribute('aria-pressed',String(hilly));
  button.title=hilly?'Japońska górska droga · kliknij, by wrócić na płaski tor':'Przejdź na japońską górską drogę nocą';
  button.onclick=()=>{
-  try{localStorage.setItem('burnout.claude.venue',hilly?'tor':'gory')}catch{tip('Przeglądarka nie pozwala zapisać wyboru trasy');return}
-  $('load').hidden=false;$('load').textContent=hilly?'Wracam na tor…':'Jadę w góry…';
-  // The address may force a place, see venue.js in src/drive.
-  setTimeout(()=>{if(location.hash)history.replaceState(null,'',location.href.split('#')[0]);location.reload()},60);
+  if(keep('burnout.claude.venue',hilly?'tor':'gory'))go(hilly?'Wracam na tor…':'Jadę w góry…');
  };
+ // Two roads in the mountains. Choosing one also goes there.
+ let chosen='przelecz';try{if(localStorage.getItem('burnout.claude.road')==='gory')chosen='gory'}catch{}
+ if(hilly)chosen=venue;
+ for(const [id,plan] of Object.entries(roadPlans)){
+  const b=document.createElement('button');b.dataset.road=id;b.textContent=plan.label;b.setAttribute('aria-pressed',String(id===chosen));
+  b.onclick=()=>{if(id!==venue&&keep('burnout.claude.road',id)&&keep('burnout.claude.venue','gory'))go('Jadę w góry…')};
+  $('roads').append(b);
+ }
 }
 const underColours={off:null,pink:[1,.10,.46],cyan:[.06,.62,1],violet:[.46,.14,1],green:[.10,1,.38],amber:[1,.42,.05]};
 let underColour='off';
@@ -13420,7 +13954,7 @@ function setUnderNeon(name,save=true){
  underColour=Object.hasOwn(underColours,name)?name:'off';
  const c=underColours[underColour];U.underNeon.value.set(...(c||[0,0,0]),c?1:0);
  for(const b of $('underColours').children)b.setAttribute('aria-pressed',String(b.dataset.colour===underColour));
- if(save)try{localStorage.setItem('burnout.claude.neon.'+venue,underColour)}catch{}
+ if(save)try{localStorage.setItem('burnout.claude.neon.'+(hilly?'gory':'tor'),underColour)}catch{}
  dirty=true;
 }
 {
@@ -13431,7 +13965,7 @@ function setUnderNeon(name,save=true){
   b.onclick=()=>setUnderNeon(id);$('underColours').append(b);
  }
  // On by default in the mountains, off on the flat track.
- let saved=null;try{saved=localStorage.getItem('burnout.claude.neon.'+venue)}catch{}
+ let saved=null;try{saved=localStorage.getItem('burnout.claude.neon.'+(hilly?'gory':'tor'))}catch{}
  setUnderNeon(saved??(hilly?'pink':'off'),false);
 }
 </script>
@@ -13534,7 +14068,7 @@ const debugSources=(()=>{
   ['kamera_x',()=>camera.position.x],['kamera_y',()=>camera.position.y],['kamera_z',()=>camera.position.z],['widok',()=>droneView?9:overview?6:chase?5:passCamera?2:0],
   ['obraz_szer',()=>gl.drawingBufferWidth],['obraz_wys',()=>gl.drawingBufferHeight],['dym_szer',()=>fogRT.width],['dym_wys',()=>fogRT.height],
   ['limit',()=>+$('cap').value],['poziom',()=>budgetLevel],['automat',()=>+autoBudget],['lite',()=>+liteMode],['siatka_powietrza',()=>windMode],['iteracje',()=>localIterations],
-  ['abs',()=>systems.abs?driver.absWork:-1],['model',()=>+motion.on],['drift',()=>driver.drift],['kierownica',()=>driver.wheel],['wyjscie',()=>driver.kick],['esp',()=>['off','sport','full'].indexOf(systems.esp)],['esp_kolo',()=>driver.espBrake],['esp_gaz',()=>driver.espCut],['okno_driftu',()=>driver.sliding],['siatka_dymu',()=>subdiv],['swiatlo_posrednie',()=>+giEnabled],['odbicia',()=>+reflectionsEnabled],['styl',()=>+styleEnabled],['dzien',()=>U.twilight.value+U.deepNight.value],['reflektory',()=>U.headlights.value],
+  ['abs',()=>systems.abs?driver.absWork:-1],['model',()=>carModel.on?2:+motion.on],['opony',()=>+(carModel.tyres==='strong')],['noga',()=>driver.foot],['pad',()=>+hands.pad],['skret_reki',()=>hands.steer],['pomoc_poslizgu',()=>driver.calmMoment],['drift',()=>driver.drift],['kierownica',()=>driver.wheel],['wyjscie',()=>driver.kick],['esp',()=>['off','sport','full'].indexOf(systems.esp)],['esp_kolo',()=>driver.espBrake],['esp_gaz',()=>driver.espCut],['okno_driftu',()=>driver.sliding],['siatka_dymu',()=>subdiv],['swiatlo_posrednie',()=>+giEnabled],['odbicia',()=>+reflectionsEnabled],['styl',()=>+styleEnabled],['dzien',()=>U.twilight.value+U.deepNight.value],['reflektory',()=>U.headlights.value],
   ['shadery',()=>renderer.info.programs.length],['tekstury',()=>renderer.info.memory.textures]);
  return list;
 })();

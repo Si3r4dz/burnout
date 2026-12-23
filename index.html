@@ -390,7 +390,7 @@ body.horde canvas{cursor:crosshair}body.clean #horde{display:none}
 <div class="control" title="Grubość czarnego konturu auta i elementów toru."><label for="inkWidth">Grubość kreski<output></output></label><input id="inkWidth" type="range" min="0" max="250" step="1" value="100" data-unit="%"></div>
 <div class="control" title="Siła światła neonów przy krawędziach toru. Działa najmocniej o zmierzchu i w nocy."><label for="neonGain">Neony toru<output></output></label><input id="neonGain" type="range" min="0" max="250" step="1" value="100" data-unit="%"></div>
 <div class="row" id="underRow" title="Kolor światła pod progami auta. Najlepiej widać je nocą."><label>Neon pod autem</label><span id="underColours" role="group" aria-label="Neon pod autem"></span></div>
-<div class="control" title="Im szybciej jedziesz, tym niżej i bliżej leci dron, z szerszym obiektywem. 0% zostawia stałą kamerę."><label for="speedCam">Kamera przy prędkości<output></output></label><input id="speedCam" type="range" min="0" max="130" step="5" value="100" data-unit="%"></div>
+<div class="control" title="Im szybciej jedziesz, tym niżej i bliżej leci dron, z szerszym obiektywem. 0% zostawia stałą, spokojną kamerę."><label for="speedCam">Kamera przy prędkości<output></output></label><input id="speedCam" type="range" min="0" max="130" step="5" value="100" data-unit="%"></div>
 <div class="control" title="Smugi na drodze i otoczeniu podczas jazdy. Auto zostaje ostre."><label for="streaks">Rozmycie w ruchu<output></output></label><input id="streaks" type="range" min="0" max="200" step="5" value="100" data-unit="%"></div>
 <div class="control" title="Wygładza schodki na gotowym obrazie. Przy 0% pozostaje samo MSAA sceny."><label for="edgeAA">Wygładzanie krawędzi · FXAA<output></output></label><input id="edgeAA" type="range" min="0" max="100" step="1" value="100" data-unit="%"></div>
 <div class="control"><label for="bloomIntensity">Bloom HDR · intensywność<output></output></label><input id="bloomIntensity" type="range" min="0" max="300" step="1" value="100" data-unit="%"></div>
@@ -2762,10 +2762,11 @@ function antiLock(w,d,dt,brake,drive){
 // car. Nothing here picks an angle or adds throttle for the driver.
 // Tests of the bare model leave it off, the game turns it on (src/ui/systems.js).
 const motion={on:false};
+// Shared by every car. Each one then has its own values in feelOf below.
 const feel={
  grip:1.5,      // hardest corner without a slide, g
  slide:1.12,    // how hard a slide pulls the car round, g
- tighter:1.38,wider:.5, // the same with the key held into the slide and against it
+ tighter:1.38,wider:.5, // the same with the key held into the slide and against it. Below zero the key bends the path the other way at once
  open:1.75,shut:2.5,    // how fast the key swings the tail out and back, rad/s
  deep:.98,flat:.60,     // widest angle at 50 km/h and above 130 km/h, rad
  settle:.55,lift:1.2,   // no key: the nose keeps its heading and the path comes round to it
@@ -2774,10 +2775,30 @@ const feel={
  kick:.52,      // drive out of a slide, g
  pull:.30,      // extra drive on grip, g. The straights are short: without it the car never seems to push
  brake:.80,     // extra stopping power, g
+ gas:4.6,upTo:24,dab:.4, // how fast power alone lets the tail go, up to which speed, m/s, and how long after a dab of brake it still goes, s
+ over:.35,      // a key turned against the slide straightens the car. Held this long, s, it throws it to the other side
  rescue:2.35,trail:.50, // brake and key together: how hard it pulls round, g, and how wide the tail goes, rad
 };
-// Power per tonne left at the tread, kW/t. It carries the car in a slide.
-const slidePower={v8:92,jz:112,boxer:124};
+// Three characters. power: what is left at the tread in a slide, kW/t. lean:
+// how far the body is shown to roll, dive and squat, against what the springs
+// really do. From a drone two degrees are a few pixels, so weight is drawn larger.
+const feelOf={
+ // Heavy, with torque everywhere. A touch of throttle and the tail is gone. It
+ // swings wide and slowly, changes sides late and slides a long way after.
+ v8:{__proto__:feel,power:92,lean:[2.4,2.5,3.3],
+  gas:5.4,upTo:25,open:1.55,shut:2.2,deep:1.03,flat:.62,settle:.43,lift:1.05,heavy:.085,heavySlide:.12,tighter:1.5,wider:-.4,kick:.42,pull:.34,over:.45},
+ // Light and stiff on a big turbo. Snaps from side to side and takes any angle.
+ // Off boost there is little to work with, on boost it throws the car out.
+ jz:{__proto__:feel,power:128,lean:[3.2,3.7,5.5],turbo:.55,
+  gas:4.9,upTo:22,open:2.5,shut:3.9,deep:1.10,flat:.66,settle:.75,lift:1.5,heavy:.055,heavySlide:.055,tighter:1.55,wider:.1,cost:1.25,kick:.56,pull:.40,over:.24},
+ // Four driven wheels. The front pulls it straight again: shallow, quick slides
+ // and the fastest way out. A deep one costs it dearly. At speed it wants a dab of brake, not only power.
+ boxer:{__proto__:feel,power:134,lean:[1.6,1.5,1.45],
+  gas:4.4,upTo:22,dab:.8,open:1.8,shut:2.7,deep:.86,flat:.52,settle:.9,lift:1.7,heavy:.07,heavySlide:.085,tighter:1.42,cost:1.4,kick:.74,pull:.34,over:.40}
+};
+const ownFeel=()=>feelOf[vehicleCatalog[vehicleId].body];
+// Share of its shove a car has right now: a big turbo needs a moment.
+const blown=(d,own)=>own.turbo?lerp(own.turbo,1,smooth(((d.powertrain.spool||0)-.2)/.5)):1;
 // A held slide smokes sooner and thicker than the bare tyre would, and it does
 // so in a short mountain bend too, where the rubber has no time to heat up.
 const slideHeat=30,slideWarm=203,slideSmoke=.65;
@@ -2792,7 +2813,7 @@ function turnWheel(d,dt,key){
  d.wheel+=clamp(key-d.wheel,-rate*dt,rate*dt);
  if(key!==d.keySide){
   // Throwing the car from one side to the other breaks the tail loose.
-  d.swap=key&&d.keyHeld>.18?.5:Math.max(0,d.swap);
+  d.swap=key&&d.keyHeld>.18?1:Math.max(0,d.swap);
   if(key)d.keyHeld=0;
   d.keySide=key||d.keySide;
  }
@@ -2810,28 +2831,29 @@ function steerMotion(d,dt,key){
  d.returnRate=0;d.steer+=clamp(goal-d.steer,-step,step);
 }
 // What lets the tail go. Returns how fast, per second.
-function letGo(d,V,key,pedal,hand){
+function letGo(d,V,key,pedal,hand,own){
  if(hand&&V>4&&(key||Math.abs(d.beta)>.05))return 6;
  // Brake and key held together is what a late driver does. The tail comes
  // round, the car tightens its line and sheds speed at once.
  if(key&&pedal<0&&V>10&&d.keyHeld>.12)return 4;
  if(!key||pedal<.5||V<6||d.scrape>0)return 0;
- if(d.brakeAge<.4||d.swap>0&&V>11)return 5;
+ if(d.brakeAge<own.dab)return 5;
+ if(d.swap>0&&V>11)return d.keyHeld>own.over?5:0;
  // Power alone. Past a certain speed the engine cannot do it any more: a fast
  // slide needs a flick, a dab of brake or the handbrake.
- return d.keyHeld>.17?4.6*(1-smooth((V-24)/9)):0;
+ return d.keyHeld>.17?own.gas*(1-smooth((V-own.upTo)/9)):0;
 }
 // was: the state before this step. push: what engine, brakes and air do along
 // the path, N. scrub: what the tyres lose sideways, N.
 function moveCar(d,dt,was,key,pedal,hand,line,push,scrub,pull){
- const V=Math.hypot(was.v,was.side),beta=Math.atan2(was.side,was.v),turned=Math.abs(beta);
+ const own=ownFeel(),V=Math.hypot(was.v,was.side),beta=Math.atan2(was.side,was.v),turned=Math.abs(beta);
  const able=!line&&was.v>0&&turned<1.75?smooth((V-2)/2.5):0;
  d.hold+=clamp(able-d.hold,-dt*8,dt*6);
  d.brakeAge=pedal<0&&V>6?0:d.brakeAge+dt;d.brakeOn=pedal<0?d.brakeOn+dt:0;
  d.scrape=Math.max(0,d.scrape-dt);
- const loose=letGo(d,V,key,pedal,hand),braking=pedal<0?smooth(d.brakeOn/.12):0;
+ const loose=letGo(d,V,key,pedal,hand,own),braking=pedal<0?smooth(d.brakeOn/.12):0;
  const tail=beta+chassis.halfBase*was.turn/Math.max(4,V),sliding=smooth((Math.abs(tail)-.12)/.13);
- d.drift=loose?Math.min(1,d.drift+dt*loose):d.drift>sliding?Math.max(sliding,d.drift-dt*2.4):Math.min(sliding,d.drift+dt*5);
+ d.drift=loose?Math.min(1,d.drift+dt*loose):d.drift>sliding?Math.max(sliding,d.drift-dt*(d.swap>0&&key?9:2.4)):Math.min(sliding,d.drift+dt*5);
  // Against a barrier the car falls in line with it. The key that steers away
  // from it must not throw the car across the road into the other one.
  const caught=d.scrape>0&&!hand;
@@ -2841,41 +2863,41 @@ function moveCar(d,dt,was,key,pedal,hand,line,push,scrub,pull){
  // Rotation. On grip the nose follows the path. In a slide the key swings it
  // out and the last degrees come ever more slowly. A fast car swings lazily
  // and only goes shallow. The handbrake has no such end: it can spin the car.
- const widest=hand?2.6:lerp(lerp(feel.deep,feel.flat,fast),feel.trail,braking),into=beta*Math.sign(wheel);
- const open=feel.open*lerp(1.1,.62,fast)*(hand?1.35:1);
- const swing=into<0?feel.shut*lerp(1,.72,fast):into<widest?open*(1-(into/widest)**2):-2*(into-widest);
+ const widest=hand?2.6:lerp(lerp(own.deep,own.flat,fast),own.trail,braking),into=beta*Math.sign(wheel);
+ const open=own.open*lerp(1.1,.62,fast)*(hand?1.35:1);
+ const swing=into<0?own.shut*lerp(1,.72,fast):into<widest?open*(1-(into/widest)**2):-2*(into-widest);
  // Path. In a slide the car is pulled towards its nose. The key tightens or
  // widens the arc, about 3 to 1.
  const cap=Math.min(2.1,V*Math.tan(chassis.lock)/(2*chassis.halfBase));
- const corner=wheel*Math.min(cap,feel.grip*9.81/V)*(caught?.4:1);
+ const corner=wheel*Math.min(cap,own.grip*9.81/V)*(caught?.4:1);
  const shape=clamp(beta/.33,-1,1),with_=wheel*side;
- const pullIn=lerp(feel.slide*(with_>0?lerp(1,feel.tighter,with_):lerp(1,feel.wider,-with_)),with_>0?feel.rescue*with_:feel.slide*.7,braking)*9.81/V;
+ const pullIn=lerp(own.slide*(with_>0?lerp(1,own.tighter,with_):lerp(1,own.wider,-with_)),with_>0?own.rescue*with_:own.slide*.7,braking)*9.81/V;
  const arc=clamp(shape*pullIn,-cap,cap)+(1-Math.abs(shape))*corner*.92;
  const bend=lerp(corner,arc,d.drift);
  // On grip the rear wheels follow the front ones round, with a few degrees of
  // slip at speed. With no key in a slide the nose stops turning in.
  const gripSwing=(.075*wheel*smooth(V/16)-chassis.halfBase*d.bend/Math.max(3,V)-beta)*8;
- const free=-(pedal>.1?feel.settle:feel.lift)*arc-beta*.3;
+ const free=-(pedal>.1?own.settle:own.lift)*arc-beta*.3;
  const swingRate=lerp(gripSwing,lerp(free,Math.sign(wheel)*swing,Math.abs(wheel)),d.drift);
  d.bend=lerp(d.bend,bend,1-Math.exp(-dt/.045));
- const inertia=lerp(feel.heavy,feel.heavySlide,d.drift)*lerp(.8,1.25,fast);
+ const inertia=lerp(own.heavy,own.heavySlide,d.drift)*lerp(.8,1.25,fast);
  const turn=was.turn+(d.bend+swingRate-was.turn)*(1-Math.exp(-dt/inertia));
  const newBeta=beta+dt*(.5*(turn+was.turn)-d.bend);
  // Speed. A shallow slide costs almost nothing, a deep one burns it off.
  const mass=chassis.mass,cos=Math.cos(beta),sin=Math.sin(beta),slope=(pull.x*cos+pull.z*sin)/mass;
- const power=Math.min(.6*9.81,1000*slidePower[vehicleCatalog[vehicleId].body]/1000/Math.max(6,V))*d.throttle;
+ const lift=blown(d,own),power=Math.min(.6*9.81,own.power/Math.max(6,V))*d.throttle*lift;
  // At low speed the engine wins, so a held key ends in a steady circle and not
  // at a standstill.
- const burn=9.81*feel.cost*sin*sin*lerp(.3,1,smooth((V-4)/9));
- const stop=braking*feel.brake*9.81*smooth(V/5),drag=pedal<0?.75*9.81+stop:pedal>.1?0:.16*9.81;
+ const burn=9.81*own.cost*sin*sin*lerp(.3,1,smooth((V-4)/9));
+ const stop=braking*own.brake*9.81*smooth(V/5),drag=pedal<0?.75*9.81+stop:pedal>.1?0:.16*9.81;
  // A clean way out of a slide throws the car down the road.
  if(d.drift>.6)d.charge=Math.min(1,d.charge+dt*turned*1.9);
  else if(d.charge>.15&&pedal>.5&&turned<.2){d.kick=Math.max(d.kick,d.charge);d.charge=0}
  else d.charge=Math.max(0,d.charge-dt);
  d.kick*=Math.exp(-dt/.55);
- const shove=pedal>.1&&d.powertrain.gear>0?feel.pull*9.81*d.throttle*smooth(V/7)*lerp(1,.45,smooth((V-26)/26)):0;
+ const shove=pedal>.1&&d.powertrain.gear>0?own.pull*9.81*d.throttle*lift*smooth(V/7)*lerp(1,.45,smooth((V-26)/26)):0;
  const onGrip=(push+.3*scrub)/mass+slope-stop+shove,inSlide=power-burn-drag-(hand?.38*9.81:0)+slope;
- const gain=lerp(onGrip,inSlide,d.drift)+(pedal>.5?feel.kick*9.81*d.kick*(1-d.drift):0);
+ const gain=lerp(onGrip,inSlide,d.drift)+(pedal>.5?own.kick*9.81*d.kick*lift*(1-d.drift):0);
  const newV=Math.max(0,V+dt*gain),w=d.hold;
  const yaw=was.yaw+.5*dt*(turn+was.turn),course=was.yaw-beta+.5*dt*d.bend,run=.5*dt*(V+newV);
  d.x=lerp(d.x,was.x+run*Math.cos(course),w);d.z=lerp(d.z,was.z-run*Math.sin(course),w);
@@ -2883,13 +2905,9 @@ function moveCar(d,dt,was,key,pedal,hand,line,push,scrub,pull){
  d.v=lerp(d.v,newV*Math.cos(newBeta),w);d.side=lerp(d.side,newV*Math.sin(newBeta),w);
  d.ax=lerp(d.ax,gain*cos+V*d.bend*sin,w);d.ay=lerp(d.ay,V*d.bend*cos-gain*sin,w);
 }
-// How far the body is shown to lean, against what the springs really do. From
-// a drone two degrees are a few pixels, so the weight has to be drawn larger.
-// Roll, dive, squat. The tyres never see it.
-const bodyShow={v8:[2.4,2.5,3.3],jz:[3.2,3.7,5.5],boxer:[1.6,1.5,1.45]};
 function bodyLean(d){
  if(!newDrive(d))return [d.roll,d.pitch];
- const [roll,dive,squat]=bodyShow[vehicleCatalog[vehicleId].body];
+ const [roll,dive,squat]=ownFeel().lean;
  return [clamp(d.roll*roll,-.15,.15),clamp(d.pitch*(d.pitch<0?dive:squat),-.115,.085)];
 }
 </script>
@@ -3604,6 +3622,41 @@ function stepTargets(d,dt){
 }
 </script>
 <script>'use strict';
+// What the car rushes past: lamps, poles, signs, boards, cones and the edge of
+// the road. Only bookkeeping for the sound, nothing here touches the car.
+// The scene adds its own things to roadsideThings, see src/scene/roadside.js.
+const roadsideThings=[]; // [station, offset to the right, size]
+const passing={count:0,gain:0,side:0,wide:.1,fence:[0,0],hz:0,station:null};
+if(!hilly){
+ for(const t of targets){const q=circuit.place(t.x,t.z);roadsideThings.push([q.s,q.offset,1])}
+ for(const b of loose.items){const q=circuit.place(b.home[0],b.home[1]);roadsideThings.push([q.s,q.offset,b.kind==='block'?.6:.4])}
+}
+function stepPassing(d){
+ const L=circuit.length,{s,offset}=circuit.place(d.x,d.z),V=Math.hypot(d.v,d.side),was=passing.station;passing.station=s;
+ passing.fence[0]=passing.fence[1]=passing.hz=0;
+ if(was===null||V<5)return;
+ const moved=s-was-L*Math.round((s-was)/L),way=Math.sign(moved)||1;
+ if(Math.abs(moved)>14)return; // put somewhere else, not driven
+ let best=0;
+ for(const [at,r,size] of roadsideThings){
+  const ahead=way*(at-was-L*Math.round((at-was)/L));
+  if(ahead<=0||ahead>Math.abs(moved))continue;
+  const gap=Math.max(0,Math.abs(r-offset)-1),gain=size*(V/28)**1.6/(1+gap/3.2);
+  if(gap<9&&gain>best){best=gain;passing.side=way*Math.sign(r-offset)}
+ }
+ if(best>.02){passing.count++;passing.gain=Math.min(1.6,best);passing.wide=clamp(2.6/V,.045,.16)}
+ // Posts of the guard rail beat past, a wall throws the noise back evenly.
+ if(!hilly)return;
+ for(const side of [-1,1]){
+  const kind=circuit.edge(s,side).kind,gap=circuit.rail(s)-side*offset-.9;
+  if(kind!=='rail'&&kind!=='wall'&&kind!=='town')continue;
+  const near=smooth((4.2-gap)/3.4)*Math.min(1.6,(V/28)**1.5);
+  passing.fence[side*way>0?1:0]=near*(kind==='wall'?.7:1);
+  if(kind!=='wall'&&near>.02)passing.hz=V/(kind==='town'?2.4:Math.abs(circuit.at(s).k)>1/30?2:4);
+ }
+}
+</script>
+<script>'use strict';
 // Drift score. Points of a series stay at risk until the slide ends cleanly.
 // Each metre pays for speed and angle, and the multiplier grows with metres
 // slid, so a wide fast line beats a tight slow one.
@@ -4297,7 +4350,7 @@ function stepDrive(dt){
   if(horde.on)stepHorde(d,h);
   station+=Math.hypot(d.v,d.side)*h;
  }
- stepPace(d,dt,!automatic&&!passage&&d.active);
+ stepPassing(d);stepPace(d,dt,!automatic&&!passage&&d.active);
  d.powertrain.audioLoad=firing/Math.max(1,count-missed);
  d.powertrain.cutFraction=missed/count;
  d.powertrain.delivered=shaftTorque/count;
@@ -8918,7 +8971,7 @@ if(hilly){
  const sodium=[1,.47,.11],warm=[1,.74,.42],cool=[.62,.84,1];
  const lamps=[];
  function lampPost(s,side,color,power=6.2){
-  const rail=R.rail(s),f=beside(s,side*(rail+.62),0),base=R.land(f.x,f.z)-f.y;
+  const rail=R.rail(s),f=beside(s,side*(rail+.62),0),base=R.land(f.x,f.z)-f.y;roadsideThings.push([s,side*(rail+.62),1]);
   const town=R.town(s)>.5,m=town?P.dark:P.pole,top=town?5.6:6.7,arm=town?1.5:2.5;
   f.bar(m,[0,Math.min(0,base)-.3,0],[0,top-.35,0],.085,.055,8,false);f.box(P.concrete,0,Math.min(0,base)+.1,0,.42,.35,.42,'u');
   f.bar(m,[0,top-.35,0],[0,top,.45],.055,.05,6,false);f.bar(m,[0,top,.45],[0,top+.10,arm],.05,.04,6,false);
@@ -8934,6 +8987,7 @@ if(hilly){
  {
   let last=null;const spots=[];for(let s=40;s<430;s+=29)spots.push(s);
   spots.forEach((s,i)=>{
+   roadsideThings.push([s,-(R.rail(s)+1.75),1.15]);
    const rail=R.rail(s),f=beside(s,-(rail+1.75),null,0),top=R.height(s).y+9.6-f.y;
    f.bar(P.pole,[0,-.3,0],[0,top,0],.17,.11,8);
    for(const [y,w] of [[top-.35,1.9],[top-1.05,1.5]])f.box(P.steel,0,y,0,.09,.09,w);
@@ -8950,6 +9004,7 @@ if(hilly){
  }
  // --- Signs -------------------------------------------------------------------
  const sign=(s,side,name,tall=.95,y=2.35,glow=0)=>{
+  roadsideThings.push([s,side*(R.rail(s)+.55),.7]);
   const f=facing(s,side*(R.rail(s)+.55)),lift=R.height(s).y-f.y;
   f.bar(P.pole,[0,-.3,-.05],[0,lift+y+tall/2-.04,-.05],.036,.036,7);plate(f,name,0,lift+y,0,tall,{glow});
  };
@@ -11457,7 +11512,7 @@ function trackStreaks(){
  if(cut)U.wasOnScreen.value.copy(U.toScreen.value);
  e.x=p.x;e.y=p.y;e.z=p.z;e.time=0;
  U.streakMove.value.set(m.x,m.y,m.z,dt);
- U.streakTime.value=cut||calmDrone||overview||dt<=0||dt>.12?0:U.streaks.value*Math.min(1.2,1/(80*dt));
+ U.streakTime.value=cut||overview||dt<=0||dt>.12?0:U.streaks.value*Math.min(1.2,1/(80*dt));
 }
 const smoothEdges=pass(depthGL+`
 uniform sampler2D edgeImage;uniform float edgeStrength;
@@ -11646,9 +11701,12 @@ let droneView=false;
 // opens for a moment only, when the car is thrown out of a slide.
 const droneRush={lens:21,wide:23.5,near:.43,down:.03,lag:.42,swing:.17,lean:.085,kick:4.5,gain:1};
 const rushing=()=>droneRush.gain*drone.stretch;
-const droneLens=()=>calmDrone?droneRush.lens:lerp(droneRush.lens,droneRush.wide,rushing())+droneRush.kick*droneRush.gain*drone.burst;
-const dronePitch=()=>calmDrone||phi>.8?phi:Math.max(Math.min(phi,.27),phi-droneRush.down*rushing());
-const calmDrone=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const droneLens=()=>calmDrone()?droneRush.lens:lerp(droneRush.lens,droneRush.wide,rushing())+droneRush.kick*droneRush.gain*drone.burst;
+const dronePitch=()=>calmDrone()||phi>.8?phi:Math.max(Math.min(phi,.27),phi-droneRush.down*rushing());
+// Only the player's own slider at 0% calms the camera. The system switch for
+// animations is not asked: people turn it off to speed Windows up, and the game
+// then lost every camera effect without a word.
+const calmDrone=()=>droneRush.gain===0;
 const wrapAngle=a=>Math.atan2(Math.sin(a),Math.cos(a));
 function travel(d){
  const c=Math.cos(d.yaw),s=Math.sin(d.yaw);
@@ -11692,10 +11750,10 @@ function followDrone(dt){
   drone.turn=clamp(drone.turn,-1.7,1.7);
   drone.heading+=h*drone.turn;
  }
- const lead=Math.min(.25,4.2/Math.max(1,speed))*moving*(calmDrone?1:1-.4*rushing()),ease=1-Math.exp(-dt*2.4);
+ const lead=Math.min(.25,4.2/Math.max(1,speed))*moving*(calmDrone()?1:1-.4*rushing()),ease=1-Math.exp(-dt*2.4);
  drone.leadX=lerp(drone.leadX,vx*lead,ease);drone.leadZ=lerp(drone.leadZ,vz*lead,ease);
  drone.stretch=lerp(drone.stretch,smooth(speed/32),1-Math.exp(-dt*1.6));
- drone.bank=lerp(drone.bank,calmDrone?0:clamp(lerp(.05,droneRush.lean,droneRush.gain)*drone.turn,-.115,.115),1-Math.exp(-dt*2.6));
+ drone.bank=lerp(drone.bank,calmDrone()?0:clamp(lerp(.05,droneRush.lean,droneRush.gain)*drone.turn,-.115,.115),1-Math.exp(-dt*2.6));
  // It dips its nose to accelerate and rears up to brake, as a drone does.
  // Chase view: which way it looks. A blow can turn the slip around within one
  // step, the view swings over instead of jumping.
@@ -11703,19 +11761,19 @@ function followDrone(dt){
  {const off=drone.follow+turned-wanted,k=drone.followRate+18*off,fade=Math.exp(-18*dt);drone.follow=wanted+(off+k*dt)*fade;drone.followRate=(drone.followRate-18*k*dt)*fade}
  // Weight: the car pulls away from the drone under power and comes back at it
  // on the brakes, because the drone cannot change its speed that fast.
- drone.pullBack=lerp(drone.pullBack,calmDrone?0:droneRush.gain*clamp(-(d.ax>0?droneRush.lag:.15)*d.ax,-3.2,.45)*moving,1-Math.exp(-dt*5));
+ drone.pullBack=lerp(drone.pullBack,calmDrone()?0:droneRush.gain*clamp(-(d.ax>0?droneRush.lag:.15)*d.ax,-3.2,.45)*moving,1-Math.exp(-dt*5));
  drone.surge=lerp(drone.surge,drone.pullBack,1-Math.exp(-dt*4));
- const thrown=calmDrone?0:droneRush.gain*clamp(-droneRush.swing*speed*drone.pathRate,-2.7,2.7)*moving;
+ const thrown=calmDrone()?0:droneRush.gain*clamp(-droneRush.swing*speed*drone.pathRate,-2.7,2.7)*moving;
  drone.wide=lerp(drone.wide,thrown,1-Math.exp(-dt*4));drone.aside=lerp(drone.aside,drone.wide,1-Math.exp(-dt*4));
- drone.burst=lerp(drone.burst,calmDrone?0:d.kick||0,1-Math.exp(-dt*7));
+ drone.burst=lerp(drone.burst,calmDrone()?0:d.kick||0,1-Math.exp(-dt*7));
  // Twice smoothed: along a rail the force on the car flickers every step.
- drone.push=lerp(drone.push,calmDrone?0:clamp(-.0065*d.ax,-.035,.016)*moving,1-Math.exp(-dt*5));
+ drone.push=lerp(drone.push,calmDrone()?0:clamp(-.0065*d.ax,-.035,.016)*moving,1-Math.exp(-dt*5));
  drone.nod=lerp(drone.nod,drone.push,1-Math.exp(-dt*4));
 }
 // Returns the orbit angle and writes the aim point in car coordinates.
 function droneAim(aimed){
  if(!drone.ready)placeDrone(driver);
- const c=Math.cos(driver.yaw),s=Math.sin(driver.yaw),t=drone.time,sway=calmDrone?0:.2;
+ const c=Math.cos(driver.yaw),s=Math.sin(driver.yaw),t=drone.time,sway=calmDrone()?0:.2;
  const hc=Math.cos(drone.heading),hs=Math.sin(drone.heading);
  const ahead=hc*drone.surge-hs*drone.aside,aside=-hs*drone.surge-hc*drone.aside;
  const x=ahead+drone.leadX+drone.glideX+sway*(Math.sin(.83*t)+.5*Math.sin(1.57*t+1.2));
@@ -11723,15 +11781,15 @@ function droneAim(aimed){
  aimed.set(c*x-s*z,.35,s*x+c*z);
  return theta+wrapAngle(drone.heading-driver.yaw);
 }
-function droneRadius(){return radius*(1-(calmDrone?0:droneRush.near*rushing()))+(calmDrone?0:.3*Math.sin(.47*drone.time));}
+function droneRadius(){return radius*(1-(calmDrone()?0:droneRush.near*rushing()))+(calmDrone()?0:.3*Math.sin(.47*drone.time));}
 // Lift the lens off the car: it drives in the lower part of the picture. A
 // view turned towards the top needs no horizon and keeps the car centred.
 function tiltDrone(){
  const down=.27*smooth((1.2-phi)/.7);
  // A big exhaust shot gives it one soft nod. It must not rattle: shots come
  // often on a road with many bends.
- const wave=8*blast.age,kick=calmDrone||blast.age>1?0:.0045*blast.power*wave*wave*Math.exp(2-2*wave);
- camera.rotateX(Math.atan(down*Math.tan(droneLens()*rad))+drone.nod+kick+(calmDrone?0:.0035*Math.sin(.61*drone.time+.8)));
+ const wave=8*blast.age,kick=calmDrone()||blast.age>1?0:.0045*blast.power*wave*wave*Math.exp(2-2*wave);
+ camera.rotateX(Math.atan(down*Math.tan(droneLens()*rad))+drone.nod+kick+(calmDrone()?0:.0035*Math.sin(.61*drone.time+.8)));
  camera.rotateZ(drone.bank);
 }
 </script>
@@ -11821,7 +11879,7 @@ function poseCamera(){
   camera.matrixWorld.setPosition(camera.position);
  }
  camera.lookAt(aimed);if(droneView&&!lookBack&&!(passage&&passCamera))tiltDrone();
- if(horde.on&&!calmDrone)shakeView();
+ if(horde.on&&!calmDrone())shakeView();
  camera.updateMatrixWorld();
  if(hilly)tiltView();
 }
@@ -12020,8 +12078,8 @@ function createCarSynth(rate){
    const hiss=.29*scrub(grit)+.04*grit;
    return amount*(hiss+(1+flutter*4)*(.95*squeal(grit)+.33*edge(grit)));
   }
-  process.tune=(slip,doppler)=>{
-   const f=base*doppler*(1+.13*slip+1.6*flutter);
+  process.tune=(slip,doppler,howl)=>{
+   const f=base*doppler*(1+.13*slip+.34*howl+1.6*flutter);
    squeal.tune(f);edge.tune(f*1.63);
   };
   return process;
@@ -12032,6 +12090,13 @@ function createCarSynth(rate){
  // on the pedal and the floor a dozen times a second.
  const windHigh=lowpass(1150),windLow=lowpass(190),windSway=lowpass(1.1);
  let airflow=0,abs=0,hammer=0;
+ // Speed itself: the hum of the tread and the song of the final drive climb
+ // with the road speed and never drop with a gear change.
+ const tread=mode(700,230);let voice_=1,song=0,songPhase=0;
+ // Things that rush past: one gust each, on their own side of the road, and the
+ // posts of the guard rail as a flutter in the wind.
+ const gusts=[0,1,2,3].map(()=>({age:9,gain:0,side:0,wide:.1}));let nextGust=0,post=0,fenceL=0,fenceR=0;
+ const gustLow=[mode(330,260),mode(330,260)],gustAir=[lowpass(2300),lowpass(2300)],gustCut=[lowpass(420),lowpass(420)];
  // Kerb ribs drum on the tyres and the floor. A struck cone is a hollow slap.
  const floorPan=mode(88,34),tyreWall=mode(231,95),shell=mode(318,70),slap=mode(905,240),knockTail=decay(.034);
  let kerb=0,rib=0,knock=0;
@@ -12043,6 +12108,7 @@ function createCarSynth(rate){
  const rounds=[0,1,2].map(()=>({age:9,gain:0,low:62}));let nextRound=0,whine=0,motorSpin=0,slapAge=9,slapGain=0;
  const gunBody=mode(168,120),wetShell=mode(240,170),wetLow=lowpass(520);
  const shadeL=lowpass(1250),shadeR=lowpass(1250);
+ const gust=(k,x)=>{const a=gustAir[k](x);return .78*(a-gustCut[k](a))+.5*gustLow[k](x)};
  function update(s){
   if(!last||last.engine.order.length!==s.engine.order.length){
    xMix=Number(s.pipe==='x');bypass=Number(s.pipe==='straight');
@@ -12054,12 +12120,13 @@ function createCarSynth(rate){
    if(s.shot>last.shot){
     trigger(s);
    }
+   if(s.pass>last.pass)Object.assign(gusts[nextGust++%4],{age:0,gain:s.passGain,side:s.passSide,wide:s.passWide});
    if(s.knock>last.knock)knock=Math.max(knock,s.knockGain);
    if(s.boom>last.boom){boomAge=0;boomGain=s.boomGain}
    if(s.gun>last.gun)Object.assign(rounds[nextRound++%3],{age:0,gain:.86+.14*noise(),low:58+7*noise()});
    if(s.wet>last.wet){slapAge=0;slapGain=s.wetGain}
   }
-  if(s.reset){for(const v of shots)v.end=0;impact=knock=0;boomAge=slapAge=9;for(const v of rounds)v.age=9;rpm=s.rpm;load=s.load;throttle=s.gas}
+  if(s.reset){for(const v of shots)v.end=0;impact=knock=0;boomAge=slapAge=9;for(const v of rounds)v.age=9;for(const v of gusts)v.age=9;rpm=s.rpm;load=s.load;throttle=s.gas}
   last=s;
  }
  function render(l,r){
@@ -12068,7 +12135,9 @@ function createCarSynth(rate){
   const {order,banks,runners,strength,idle,cut:limit,turbo,single}=s.engine;
   const kerbTarget=s.kerb||0,ribStep=(s.kerbHz||0)*s.doppler/rate;
   const targetX=Number(s.pipe==='x'),targetBare=Number(s.pipe==='straight');
-  for(let k=0;k<4;k++)tyres[k].tune(s.slip[k],s.doppler);
+  for(let k=0;k<4;k++)tyres[k].tune(s.slip[k],s.doppler,s.howl||0);
+  tread.tune(180+(s.treadHz||0)*s.doppler);
+  const fence=s.fence||[0,0],voiceTarget=s.voice??1,songTarget=s.song||0;
   for(let i=0;i<l.length;i++){
    rpm+=revLag*(s.rpm-rpm);
    drive+=loadLag*(s.drive-drive);
@@ -12175,9 +12244,21 @@ function createCarSynth(rate){
    const shift=impact*(box(n)*3.2+.22*m);
    impact*=impactTail;
    const mechanical=block(strike)*2.1+head(strike)*.52+metal(n)*(.009+.029*speed);
-   const roll=road(n)*pace*.52;
+   voice_+=mixLag*(voiceTarget-voice_);song+=mixLag*(songTarget-song);
+   const roll=road(n)*pace*.52+tread(m)*pace*pace*.5;
+   songPhase+=(s.songHz||0)*s.doppler/rate;songPhase-=Math.floor(songPhase);
+   const gears=song*.056*(Math.sin(tau*songPhase)+.45*Math.sin(2*tau*songPhase)+.16*m)*(1+.25*Math.sin(tau*songPhase*.024390));
    airflow+=mixLag*((s.air||0)-airflow);abs+=mixLag*((s.abs||0)-abs);
-   let rush=airflow*airflow*(1+5*windSway(n))*(.20*windHigh(m)+.85*windLow(m));
+   let rush=airflow*airflow*(1+5*windSway(n))*(.20*windHigh(m)+.85*windLow(m)+.08*airflow*(m-windHigh(m)));
+   // Gusts and flutter, left and right apart.
+   let gl_=0,gr_=0;
+   for(const v of gusts)if(v.age<.6){const u=(v.age-.05)/v.wide,e=v.gain*Math.exp(-u*u);v.age+=1/rate;gl_+=e*(v.side<0?1:.3);gr_+=e*(v.side>0?1:.3)}
+   fenceL+=mixLag*(fence[0]-fenceL);fenceR+=mixLag*(fence[1]-fenceR);
+   if(gl_+gr_+fenceL+fenceR>.002){
+    post+=(s.fenceHz||0)/rate;post-=Math.floor(post);
+    const beat=s.fenceHz?.25+.95*Math.exp(-(((post-.5)/.17)**2)):.6;
+    gl_=gust(0,(gl_+.55*fenceL*beat)*n);gr_=gust(1,(gr_+.55*fenceR*beat)*m);
+   }
    if(abs>.01){hammer+=14/rate;hammer-=Math.floor(hammer);rush+=abs*(floorPan(hammer<.25?.55+.3*n:-.18)*1.1+.05*n*Math.exp(-hammer*9));}
    let surface=0;
    kerb+=mixLag*(kerbTarget-kerb);
@@ -12208,12 +12289,12 @@ function createCarSynth(rate){
     const mush=wetLow(m)*(1+.8*Math.sin(tau*31*t));
     boom+=slapGain*(1.5*mush*Math.exp(-t*24)+1.4*wetShell(m*Math.exp(-t*60)))*(1-Math.exp(-t*900));
    }
-   const common=(induction+mechanical+turboAir)*(1.17-.78*rear)+shift+roll+rush+surface+boom;
-   const exhaust=(.8+.51*rear)/(1+.19*speed);
+   const common=voice_*((induction+mechanical+turboAir)*(1.17-.78*rear)+shift)+gears+roll+rush+surface+boom;
+   const exhaust=voice_*(.8+.51*rear)/(1+.19*speed);
    const fl=tyres[0](s.slip[0]),fr=tyres[1](s.slip[1]);
    const rl=tyres[2](s.slip[2]),rr=tyres[3](s.slip[3]);
-   const x=common+exhaust*(eL+.42*eR)+.69*(fl+rl)+.36*(fr+rr);
-   const y=common+exhaust*(eR+.42*eL)+.69*(fr+rr)+.36*(fl+rl);
+   const x=common+exhaust*(eL+.42*eR)+1.75*(fl+rl)+.92*(fr+rr)+gl_;
+   const y=common+exhaust*(eR+.42*eL)+1.75*(fr+rr)+.92*(fl+rl)+gr_;
    const xl=x+s.far*(shadeL(x)-x),yr=y+s.far*(shadeR(y)-y);
    // Bounded even when a gear change, tyre lock and afterfire coincide.
    l[i]=Math.tanh(1.48*xl)*level*(1-Math.max(0,pan));
@@ -12247,6 +12328,18 @@ function referenceSound(rpm,reset){
  return {...soundSource(),rpm,gas,load:gas||.08,drive:gas,boost:motor.turbo?gas*smooth((rpm-1550)/1950):0,cut:0,gear:0,reset,
   shot:0,pace:0,pan:0,doppler:1,rear:1,far:0,level:.78,slip:[0,0,0,0]};
 }
+// Teeth of the final drive and how loud it sings. Its pitch follows the road
+// speed alone, so it climbs through every gear change. Last: engine loudness.
+const gearSong={v8:[41,.45,1.12],jz:[43,.6,.9],boxer:[58,1,1.45]};
+// Tyres in the new driving model. The howl follows how fast the tread is
+// dragged sideways: a deeper or faster slide is louder and higher. On grip the
+// front tyres begin to sing just below the limit of the corner.
+function tyreVoice(d,slip,V){
+ const reach=chassis.halfBase*d.turn,rear=Math.abs(d.side-reach),front=Math.abs(d.side+reach);
+ const limit=.34*smooth((Math.abs(d.bend)*V/(ownFeel().grip*9.81)-.6)/.4)*smooth(V/14)*(1-d.drift);
+ const drag=x=>smooth((x-.6)/15);
+ return slip.map((old,i)=>i<2?Math.max(limit,.55*drag(front)*d.drift,.4*old):Math.max(.6*limit,.18*old+drag(rear)*Math.max(d.drift,.3)));
+}
 // The drone hovers far above the car. nearness keeps the engine present.
 function carSoundState(d,cam,stationary,reset,nearness=1){
  const {x,y,z}=cam.position,axis=cam.matrixWorld.elements;
@@ -12256,8 +12349,18 @@ function carSoundState(d,cam,stationary,reset,nearness=1){
  // travels with the driver, so only world cameras get Doppler shift.
  const pan=-(x*axis[0]+(y-.55)*axis[1]+z*axis[2])/distance;
  const far=sat((distance*nearness-8)/55);
- const p=d.powertrain;
- return {...soundSource(),rpm:revs(d),gas:d.throttle,load:p.audioLoad??p.load,cut:p.cutFraction??Number(p.cut),
+ const p=d.powertrain,V=Math.hypot(d.v,d.side),[teeth,song,loud]=gearSong[vehicleCatalog[vehicleId].body];
+ const slip=d.wheels.map(w=>{
+   const scrub=Math.hypot(Math.max(0,Math.abs(w.slipX)-.09*Math.abs(w.road??0)),w.slipY);
+   return smooth((scrub-.72)/5.8)*sat(w.usage)*Math.sqrt(sat(w.load));
+  }),tyres=newDrive(d)&&d.hold>.5?tyreVoice(d,slip,V):slip;
+ // Idling as before. The engine gives way at town speed and has the last word at full speed or
+ // with the wheels spinning. Each gear starts a little higher than the last,
+ // so the note keeps climbing with the car.
+ const climb=1+.065*Math.max(0,p.gear-1)*smooth(V/20);
+ return {...soundSource(),rpm:Math.min(motor.cut*1.12,revs(d)*climb),voice:loud*lerp(.40,1,Math.max(Math.min(1,V/40)**1.3,.85*Math.max(slip[2],slip[3]),.8*(1-d.throttle)*(1-smooth(V/8)))),
+  songHz:V*teeth/2.01,song:song*smooth((V-7)/26)*(.45+.55*d.throttle),treadHz:25*V,howl:smooth(Math.abs(d.side)/19),
+  pass:passing.count,passGain:passing.gain,passSide:passing.side,passWide:passing.wide,fence:passing.fence,fenceHz:passing.hz,gas:d.throttle,load:p.audioLoad??p.load,cut:p.cutFraction??Number(p.cut),
   drive:clamp((p.delivered??p.clutchTorque)/motor.peakTorque,-1,1),boost:p.boost,gear:p.gear,reset,
   spool:motor.single?p.spool:undefined,als:p.als>0,shotKind:p.exhaust.kind,
   returns:motor.single&&p.exhaust.age<.15?reportPaths(d,x,y,z):null,
@@ -12266,10 +12369,7 @@ function carSoundState(d,cam,stationary,reset,nearness=1){
   pace:sat(Math.hypot(d.v,d.side)/28),air:Math.min(2.2,Math.hypot(d.v,d.side)/30),abs:d.brake?sat(1.6*d.absWork):0,pan:clamp(pan,-.85,.85),
   doppler:343/(343-clamp(radial,-60,60)),rear:sat(.5-.5*x/distance),
   level:1/Math.sqrt(1+Math.max(0,distance*nearness-4)*.105),far:far*.88,
-  slip:d.wheels.map(w=>{
-   const scrub=Math.hypot(Math.max(0,Math.abs(w.slipX)-.09*Math.abs(w.road??0)),w.slipY);
-   return smooth((scrub-.72)/5.8)*sat(w.usage)*Math.sqrt(sat(w.load));
-  })};
+  slip:tyres};
 }
 
 const carAudio=(()=>{
@@ -12412,9 +12512,9 @@ const carAudio=(()=>{
   $('vehicleId').value=vehicleId;
   $('awdPanel').hidden=!motor.frontShare;
   $('vehicleHelp').textContent=motor.single?
-   '2JZ-GTE · R6, duże single turbo, 680 Nm. Niski, lekki i sztywny, koła skręcają dalej. W + E daje pełny gaz. Anti-lag można wyłączyć w zakładce Wydech.':motor.frontShare?
-   'Wysoki sedan na miękkim zawieszeniu, ciężki przód. W + S przygotowuje start. Dodaj A lub D, żeby kręcić bączki. E daje pełny gaz. Puść S, żeby ruszyć. B i G odłączają przód na czas palenia gumy.':
-   'Napęd na tył. Przełożenie 4,10 skraca biegi względem 3,73. Zmieniaj na postoju.';
+   'Lekki i sztywny, duże turbo. Przerzuca się najszybciej i trzyma największy kąt. Turbo potrzebuje chwili, potem mocno wyrzuca z zakrętu. Powyżej 90 km/h wejdź hamulcem albo ręcznym. W + E daje pełny gaz. Anti-lag jest w zakładce Wydech.':motor.frontShare?
+   'Cztery koła ciągną, więc sam się prostuje. Drift płytki i szybki, najlepsze wyjście z zakrętu, głęboki kąt go hamuje. Powyżej 90 km/h stuknij S i dodaj gazu ze skrętem. W + S przygotowuje start. Dodaj A lub D, żeby kręcić bączki. E daje pełny gaz. Puść S, żeby ruszyć. B i G odłączają przód na czas palenia gumy.':
+   'Ciężki, ciągnie od dołu. Gaz ze skrętem zrywa tył nawet przy 100 km/h. Długo się ślizga i wolno przerzuca, więc odpuszczaj wcześniej. Przełożenie 4,10 skraca biegi względem 3,73.';
   $('driveType').textContent=motor.frontShare?'Napęd 4×4':'Napęd na tył';
   $('bar').title='Obroty silnika · odcięcie przy '+motor.cut+' obr./min';
   const choices=$('pipeChoice');
@@ -12714,7 +12814,7 @@ const espHelp={
  full:'Auto trzyma się drogi, koła nie buksują. Bez driftu.',
  sport:'Auto trzyma się drogi. Ręczny (Shift) otwiera poślizg: gaz i A go trzymają, puszczone A go wygasza, D przerzuca. ESP pilnuje tylko, żeby nie obróciło.',
  off:'Nic nie pilnuje auta. Hamulec ma dalej ABS, jeśli jest włączony.'};
-const modelHelp='Gaz i A: auto wchodzi w drift. A pogłębia, D prostuje i przerzuca, puszczone klawisze wyprowadzają. Bez gazu skręcasz z pełną przyczepnością. Ręczny albo stuknięcie S rzuca auto w poślizg także przy dużej prędkości.';
+const modelHelp='Gaz i A: auto wchodzi w drift. A pogłębia, krótkie D prostuje, dłuższe przerzuca na drugą stronę, puszczone klawisze wyprowadzają. Bez gazu skręcasz z pełną przyczepnością. Ręczny albo stuknięcie S rzuca auto w poślizg także przy dużej prędkości.';
 function setModel(fresh){
  if(motion.on!==!!fresh){resetMotion(driver);driver.sliding=0}
  motion.on=!!fresh;layPace();

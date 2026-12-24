@@ -5363,7 +5363,7 @@ function fitWebPreset(p,level){
   detail:!!rate,ranges:{...p.ranges,windSteps,pressureIters}};
 }
 let tracking=false,autoBudget=true,budgetLevel=3,localIterations=7,measurements=[],windowCosts=[],lowLoad=0,heavy=0,settle=2;
-let gpuTimer=gl.getExtension('EXT_disjoint_timer_query_webgl2'),query=null,pending=false,started=0,measureAt=-1,epoch=0;
+let gpuTimer=gl.getExtension('EXT_disjoint_timer_query_webgl2'),query=null,lateQueries=0,pending=false,started=0,measureAt=-1,epoch=0;
 function clearMeter(){
  epoch++;measurements=[];windowCosts=[];lowLoad=heavy=0;settle=2;
  for(const id of ['cost','spare','percentile'])$(id).textContent='…';
@@ -5474,9 +5474,13 @@ function beginSample(now){
  if(query){
   const disjoint=gl.getParameter(gpuTimer.GPU_DISJOINT_EXT);
   if(disjoint||gl.getQueryParameter(query.id,gl.QUERY_RESULT_AVAILABLE)){
-   if(!disjoint)recordCost(gl.getQueryParameter(query.id,gl.QUERY_RESULT)/1e6,query.e);
+   if(!disjoint){lateQueries=0;recordCost(gl.getQueryParameter(query.id,gl.QUERY_RESULT)/1e6,query.e)}
    gl.deleteQuery(query.id);query=null
-  }else if(now-measureAt>1500){gl.deleteQuery(query.id);query=null;gpuTimer=null;clearMeter();showBudget()}
+  }else if(now-measureAt>1500){
+   // Right after the start the card may still be finishing shaders. Only a clock that is
+   // late time after time does not work.
+   gl.deleteQuery(query.id);query=null;if(++lateQueries>4){gpuTimer=null;clearMeter();showBudget()}
+  }
  }
  if(recorder.on)return; // times every frame itself
  if((!autoBudget&&!tracking)||pending||query||now-measureAt<105)return;
@@ -16320,16 +16324,17 @@ const debugSources=(()=>{
  // The automat of the game raises the quality only after seconds of thick smoke. Here the car
  // stands still, so a short stop to build finer grids does no harm: the quality climbs step
  // by step as long as the card has room. Smoke costs about a third more than this view and
- // the next level a fifth, measured on 1920x1080.
+ // the next level a fifth, measured on 1920x1080. Without a clock of the card the cost
+ // includes waiting, about 4 ms.
  let climbing=true;
  function climb(){
   if(!climbing||screen!=='start'||document.hidden)return;
-  if(!autoBudget||!gpuTimer){climbing=false;return}
-  if(measurements.length<8)return;
-  const cost=[...measurements].sort((a,b)=>a-b)[measurements.length>>1],budget=1000/$('cap').value,next=budgetLevel+1;
-  if(budget<20&&cost>.72*budget)return putCap(30);
-  if(cost>.54*budget||next>4)climbing=false;
-  else{tune(next);climbing=budgetLevel===next}
+  if(!autoBudget||measurements.length<8)return;
+  const cost=[...measurements].sort((a,b)=>a-b)[measurements.length>>1],budget=1000/$('cap').value*(gpuTimer?1:1.4),next=budgetLevel+1;
+  if($('cap').value==='60'&&cost>.72*budget)return putCap(30);
+  // Something else may keep the card busy for a moment, so a bad reading only waits.
+  if(cost>.54*budget||next>webCeiling||performance.now()<retryAfter)return;
+  tune(next);climbing=budgetLevel===next;
  }
  // The messages of the game belong to the drive.
  const gameTip=tip;tip=text=>{if(screen==='drive')gameTip(text)};

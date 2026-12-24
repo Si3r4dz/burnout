@@ -171,7 +171,10 @@ footer .rangeRow label{gap:5px}
 #hordeOver{position:fixed;z-index:4;top:50%;left:50%;transform:translate(-50%,-50%);padding:24px 30px;text-align:center;color:#dfe4f2;background:#10131fe8;border:1px solid var(--hair);border-radius:16px;font:500 15px/1.5 system-ui,sans-serif}
 #hordeOver h2{margin:0 0 6px;font:750 24px/1.2 system-ui,sans-serif;color:#fff}#hordeOver p{margin:0 0 16px}
 #hordeOver button{margin:0 auto;height:40px;padding:0 20px;border:0;border-radius:9px;background:#f47742;color:#1b1411;font:700 14px system-ui,sans-serif;cursor:pointer}
-body.horde canvas{cursor:crosshair}body.clean #horde{display:none}
+#horde .padHelp,#horde.pad .keysHelp{display:none}#horde.pad .padHelp{display:block}#hordeShop button.pick{outline:2px solid #5fd2ff;outline-offset:1px}
+#hordeHurt{position:fixed;z-index:1;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 52%,#a3060688 82%,#7a0303d9)}#hordeHurt[hidden]{display:none}
+#scoreNote.warn{color:#ffb03a}
+body.clean #horde{display:none}
 @media(max-width:690px){#horde{right:12px;top:108px;width:176px}#horde p,#hordeShop small{display:none!important}}
 @media(max-height:640px){#horde p{display:none}#horde{top:66px;gap:5px}}
 #scoreNote.gore{color:#ff4b3e;font-size:calc(1.25em*var(--big,1));font-weight:850;text-shadow:0 2px 0 #3a0508,0 0 18px #7a0a0a99}
@@ -262,7 +265,7 @@ body.horde canvas{cursor:crosshair}body.clean #horde{display:none}
 <nav>
 <button id="demo" title="Okrążenia pokazowe (T)" aria-label="Okrążenia pokazowe" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M17 7h3V4m0 3a9 9 0 1 0 1 8M10 8l6 4-6 4Z"/></svg><span id="demoLabel">Pokaz</span></button>
 <button id="drive" title="Pal gumę na postoju (B)" aria-label="Jazda i palenie gumy (B)" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2"/><path d="M3 10h7m4 0h7m-9 4v7"/></svg><span id="driveName">Pal gumę</span></button>
-<button id="hordeMode" title="Próba: zombie i minigun" aria-label="Tryb zombie" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></svg><span>Zombie</span></button>
+<button id="hordeMode" title="Zombie i minigun na dachu" aria-label="Tryb zombie" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></svg><span>Zombie</span></button>
 <button id="venue" title="Trasa: płaski tor lub japońska górska droga nocą" aria-label="Górska droga" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 20 9 7l4 7 3-5 6 11ZM7 11l2 2 2-2"/></svg><span>Góry</span></button>
 <button id="sound" title="Wycisz auto (O)" aria-label="Wycisz auto (O)" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="waves" d="M15.5 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14"/><path class="muted" d="m16 9 6 6m0-6-6 6"/></svg></button>
 <button id="head" title="Reflektory (L)" aria-label="Reflektory" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M11 5q11-1 11 7t-11 7q-3-7 0-14M2 9l5-2m-5 7 5-2m-5 7 5-2"/></svg></button>
@@ -277,8 +280,9 @@ body.horde canvas{cursor:crosshair}body.clean #horde{display:none}
 <div id="horde" class="ui" hidden><div class="hordeRow"><b id="hordeWave">Fala 1</b><span id="hordeLeft"></span></div>
 <div class="hordeBar" id="hordeHealth"><span>Auto</span><i><u></u></i></div><div class="hordeBar" id="hordeAmmo"><span>Naboje</span><i><u></u></i><em></em></div>
 <div class="hordeRow"><strong id="hordeMoney">0 $</strong><span id="hordeMult"></span></div><div id="hordeShop"></div>
-<p><b>Lewy przycisk myszy</b> strzela tam, gdzie kursor. <b>Enter</b> strzela do najbliższego. Drift ładuje naboje i mnoży kasę.</p></div>
-<div id="hordeOver" class="ui" role="dialog" aria-label="Koniec próby" hidden><h2>Zombie rozszarpały auto</h2><p id="hordeSum"></p><button id="hordeAgain">Jeszcze raz</button></div>
+<p class="keysHelp"><b>Enter</b> albo <b>lewy przycisk myszy</b> strzela tam, gdzie patrzy maska. Drift ładuje naboje i mnoży kasę.</p><p class="padHelp"><b>RB</b> strzela tam, gdzie patrzy maska. <b>Góra i dół</b> na krzyżaku wybiera ulepszenie, <b>Y</b> kupuje. Drift ładuje naboje i mnoży kasę.</p></div>
+<div id="hordeHurt" hidden></div>
+<div id="hordeOver" class="ui" role="dialog" aria-label="Koniec próby" hidden><h2 id="hordeEnd">Zombie rozszarpały auto</h2><p id="hordeSum"></p><button id="hordeAgain">Jeszcze raz</button></div>
 <div id="speedo" class="ui" hidden><b id="gear" title="Bieg">1</b><div><p><span id="velocity">0</span><i>km/h</i></p><div id="bar" title="Obroty silnika"><span id="loadBar"></span></div></div></div>
 <div id="dash" class="ui"><div id="hint"><kbd>W</kbd> Rusz na tor &nbsp; · &nbsp; <kbd>T</kbd> Pokaz</div><div id="speedHud" hidden>
 <div class="row"><span id="state">Postój</span><button id="modeButton" aria-pressed="false" aria-controls="gripPanel" title="Przełącz temperatury i obciążenie kół (Z)"><span>Koła</span><kbd>Z</kbd></button></div><p>Wydech <span id="jetValue"></span></p>
@@ -383,12 +387,13 @@ body.horde canvas{cursor:crosshair}body.clean #horde{display:none}
 <button id="footToggle" role="switch" aria-checked="true" class="switch" title="Tylko klawiatura. W zakręcie W daje tyle gazu, ile uniosą opony, na prostej dochodzi do dna. E zawsze wciska gaz do dna. Wyłączone: W to też gaz do dna.">W z wyczuciem<i></i></button>
 <button id="tractionToggle" role="switch" aria-checked="false" class="switch" title="Odejmuje gaz, gdy napędzane koła buksują">Kontrola trakcji<i></i></button>
 <button id="stabilityToggle" role="switch" aria-checked="false" class="switch" title="Przyhamowuje pojedyncze koło i odejmuje gaz, zanim auto się obróci. Wygasza drift.">Kontrola stabilności<i></i></button>
-<div class="control" title="W poślizgu spowalnia obrót auta, żeby był czas na kontrę. Nie wybiera kąta i nie skręca kołami. To jedyna siła spoza opon, 0% ją wyłącza. Na realnych oponach wystarcza 25%, mocniejsze wolą 50%."><label for="calmSlide">Pomoc w poślizgu<output></output></label><input id="calmSlide" type="range" min="0" max="100" value="25" step="5" data-unit="%"></div>
+<div class="control" title="W poślizgu spowalnia obrót auta, żeby był czas na kontrę. Nie wybiera kąta i nie skręca kołami. To jedyna siła spoza opon, 0% ją wyłącza. Na start 15%, mocniejsze opony wolą 30%. Klawisze dostają jej trochę więcej niż pad."><label for="calmSlide">Pomoc w poślizgu<output></output></label><input id="calmSlide" type="range" min="0" max="100" value="15" step="5" data-unit="%"></div>
+<div class="control" title="Pad drży, gdy opony się ślizgają, na tarce, w żwirze, przy zmianie biegu i uderzeniu. Na padach Xbox lewy spust pokazuje ABS, a prawy buksowanie. 0% wyłącza."><label for="padRumble">Wibracje pada<output></output></label><input id="padRumble" type="range" min="0" max="140" value="70" step="5" data-unit="%"></div>
 <small>A i D skręcają tym mocniej, im dłużej trzymasz. W daje w zakręcie tyle gazu, ile opony uniosą, E zawsze wciska do dna i zrywa tył. Kontrujesz sam.</small>
 <div class="control" title="Tempo skręcania i kontry podczas trzymania A lub D. Im szybciej jedziesz, tym wolniej skręcają koła. Maksymalny kąt pozostaje taki sam."><label for="steerSpeed">Szybkość skręcania<output></output></label><input id="steerSpeed" type="range" min="25" max="200" value="100" step="5" data-unit="%"></div>
 <div class="control" title="Tempo prostowania przednich kół po puszczeniu A lub D. Niższa wartość dłużej utrzymuje skręt."><label for="steerReturn">Powrót kierownicy<output></output></label><input id="steerReturn" type="range" min="25" max="200" value="100" step="5" data-unit="%"></div>
 <button id="gripToggle" role="switch" aria-checked="false" class="switch">Obciążenie kół (Z)<i></i></button>
-<div id="driveHelp"><b>Y</b> · automat / ręczna zmiana biegów<br><b>, / .</b> · niższy / wyższy bieg (R, N, 1–6)<br><b>U</b> · trzymaj, żeby wcisnąć sprzęgło. Przy zmianie biegu i ruszaniu sprzęgło działa też samoczynnie.<br>W trybie ręcznym wybierz R i dodaj gazu klawiszem W. S tylko hamuje.<br><b id="driveType">Napęd na tył</b><br><b>A / D</b> · skręt, tym większy, im dłużej trzymasz. W poślizgu przeciwny klawisz kontruje.<br><b>W</b> · gaz, w zakręcie tyle, ile uniosą opony. <b>E</b> · gaz do dna, zrywa tył.<br><b>Shift</b> · ręczny<br><b>Pad</b> · lewa gałka skręt, RT gaz, LT hamulec, A ręczny, B / X biegi, View start<br><b>F4</b> · opony realne / mocniejsze<br><b>Kolor krawędzi drogi</b> · bursztyn: zaraz hamuj, czerwień: za szybko, hamuj, aż zniknie.<br><b>S + A / D</b> · hamuje i skręca naraz. Im mocniej skręcasz, tym słabiej hamuje.<br><b>S</b> · hamulec. Z ABS trzymaj, nie pulsuj, i skręcaj w trakcie.<br><b>Z</b> · nacisk, ugięcie i wykorzystanie tarcia. Pomarańczowy pasek oznacza uślizg.</div>
+<div id="driveHelp"><b>Y</b> · automat / ręczna zmiana biegów<br><b>, / .</b> · niższy / wyższy bieg (R, N, 1–6)<br><b>U</b> · trzymaj, żeby wcisnąć sprzęgło. Przy zmianie biegu i ruszaniu sprzęgło działa też samoczynnie.<br>W trybie ręcznym wybierz R i dodaj gazu klawiszem W. S tylko hamuje.<br><b id="driveType">Napęd na tył</b><br><b>A / D</b> · skręt, tym większy, im dłużej trzymasz. W poślizgu przeciwny klawisz kontruje.<br><b>W</b> · gaz, w zakręcie tyle, ile uniosą opony. <b>E</b> · gaz do dna, zrywa tył.<br><b>Shift</b> · ręczny<br><b>Pad</b> · lewa gałka skręt, RT gaz, LT hamulec, A ręczny, B / X biegi, View start. Hamulec przerzuca masę na przód: skręć, zanim go puścisz, a tył zarzuci. W drifcie z puszczoną gałką kąt na pełnym gazie rośnie, na małym gaśnie. Gaz i hamulec działają naraz.<br><b>F4</b> · opony realne / mocniejsze<br><b>Kolor krawędzi drogi</b> · bursztyn: zaraz hamuj, czerwień: za szybko, hamuj, aż zniknie.<br><b>S + A / D</b> · hamuje i skręca naraz. Im mocniej skręcasz, tym słabiej hamuje.<br><b>S</b> · hamulec. Z ABS trzymaj, nie pulsuj, i skręcaj w trakcie.<br><b>Z</b> · nacisk, ugięcie i wykorzystanie tarcia. Pomarańczowy pasek oznacza uślizg.</div>
 </div>
 <div id="group3" hidden>
 <div class="control"><label for="alt">Wysokość słońca<output></output></label><input id="alt" type="range" min="5" max="85" value="14" data-unit="°"></div>
@@ -2074,18 +2079,25 @@ const chassis={gravity:9.81,halfBase:1.38,halfTrack:.843,front:{inertia:1.43},re
 let nominalLoad=0;
 const restLoad=front=>nominalLoad*(1+(front?1:-1)*chassis.cg/chassis.halfBase);
 function cornerLoads(d){
+ // The links that hold the wheels take a part of the side force straight to the
+ // road, as if the body leaned about a point this high (links, the roll centre).
+ // The weight moves across just the same, only the body leans less for it. The
+ // forces are those of the step before.
+ let front=0,rear=0;
+ for(const w of d.wheels){const side=w.c*w.fz-w.s*w.fx;if(w.front)front+=side;else rear+=side}
  for(const w of d.wheels){
   const axle=w.front?chassis.front:chassis.rear;
   // Ground is the height under the wheel, zero except on a kerb.
-  w.compression=w.ground-d.heave-w.x*d.pitch+w.z*d.roll;
-  const rate=w.groundRate-d.heaveRate-w.x*d.pitchRate+w.z*d.rollRate;
+  w.compression=w.ground+w.bump-d.heave-w.x*d.pitch+w.z*d.roll;
+  const rate=w.groundRate+w.bumpRate-d.heaveRate-w.x*d.pitchRate+w.z*d.rollRate;
   const spring=axle.spring*w.compression;
   const damper=rate*(rate>0?axle.compression:axle.rebound);
   // Opposite forces on the two ends of the bar sum to zero.
   const antiRoll=axle.bar*(2*w.z*d.roll);
+  const links=-(w.front?front:rear)*axle.links*w.z/(2*chassis.halfTrack**2);
   const bump=Math.max(0,w.compression-chassis.travel);
   const stop=bump*(120000+2200000*bump);
-  w.normal=Math.max(0,restLoad(w.front)+spring+damper+antiRoll+stop);
+  w.normal=Math.max(0,restLoad(w.front)+spring+damper+antiRoll+links+stop);
   w.load=w.normal/nominalLoad;
  }
 }
@@ -2119,7 +2131,7 @@ const tyreRadius=.355,spinReferenceSpeed=22.4;
 function newPatch(side,front=false){
  const axle=front?chassis.front:chassis.rear;
  return {side,front,x:(front?1:-1)*chassis.halfBase,z:side*chassis.halfTrack,
-  inertia:axle.inertia,surfaceGrip:1,ground:0,groundRate:0,kerb:0,normal:restLoad(front),load:restLoad(front)/nominalLoad,compression:0,
+  inertia:axle.inertia,surfaceGrip:1,ground:0,groundRate:0,bump:0,bumpRate:0,kerb:0,normal:restLoad(front),load:restLoad(front)/nominalLoad,compression:0,
   heat:weather.air,bulk:weather.air,contactHeat:weather.air,flash:0,
   bands:new Float64Array(16).fill(weather.air),turns:0,phase:0,angle:0,c:1,s:0,
   speed:0,phase0:.02*side+(front?.03:0),slipX:0,slipY:0,work:0,rate:0,flex:0,skid:0,
@@ -2222,55 +2234,58 @@ const carModel={
  abs:true,
  foot:true,       // W presses the pedal as far as the tyres take it. Keyboard only, E goes past it
  coast:'free',    // what a slide does off the gas, see coastSets in hands.js
- calm:.25,        // slows the rotation of a slide, 0 to 1. The one moment that no tyre makes
+ calm:.15,        // slows the rotation of a slide, 0 to 1. The one moment that no tyre makes
 };
 // Grip and stiffness against the sheet below.
 const tyreSets={real:{label:'Realne',grip:1,stiff:1},strong:{label:'Mocniejsze',grip:1.22,stiff:1.12}};
 const carSheets={
  // Street muscle: much torque, a live rear axle, wide rear tyres, soft springs.
  v8:{
-  body:{mass:1500,sprungMass:1300,height:.50,cg:-.03,yawInertia:2550,rollInertia:590,pitchInertia:2200},
+  // links: height of the roll centre, see cornerLoads(). Here it is as low as a
+  // live axle allows. Wheels hung one by one have it close to the road.
+  body:{mass:1500,sprungMass:1300,height:.56,cg:-.03,yawInertia:2800,rollInertia:590,pitchInertia:2200},
   springs:{travel:.085,
-   front:{spring:27500,compression:2700,rebound:3700,bar:4800},
-   rear:{spring:25000,compression:2500,rebound:3400,bar:2200}},
+   front:{spring:24000,compression:2700,rebound:3700,bar:11500,links:.06},
+   rear:{spring:22000,compression:2500,rebound:3400,bar:7300,links:.12}},
   // grip: friction at the rest load. side, along: stiffness per unit of load.
   // fall: what is lost in a full slide. sense: what a more loaded tyre loses.
   // rub, melt: what fast sliding and melting tread lose on top. relax: metres
   // of road before a tyre has built up its side force.
-  tyres:{front:{grip:1.12,side:14,along:17,fall:.09},rear:{grip:1.25,side:19,along:17,fall:.10},sense:.13,relax:.28,rub:.15,melt:.16},
+  tyres:{front:{grip:1.12,side:14,along:17,fall:.09},rear:{grip:1.20,side:19,along:17,fall:.10},sense:.13,relax:.28,rub:.15,melt:.16},
   // trail: slip in rad that the front tyres keep when the wheel is let go in a
-  // slide on the gas. Little caster keeps more of it and with it a deeper angle.
-  steering:{lock:.61,trail:.11},
-  brakes:{front:8600,rear:4600},
+  // slide on the gas, at the angle handsRules.even. Little caster keeps more of it.
+  steering:{lock:.73,trail:.11},
+  brakes:{front:8600,rear:6000},
   // axle: share of the propeller shaft torque that a live axle passes on to
   // its tyres. It presses one rear tyre down and lifts the other.
-  drive:{axle:.11},
+  // coast: how much of its hold the rear differential keeps off the gas.
+  drive:{axle:.11,coast:.7},
   air:{drag:.42,liftFront:0,liftRear:0}
  },
  // Drift build: light, low and stiff, much lock.
  // Little weight far from its middle, so it changes sides fastest.
  jz:{
-  body:{mass:1340,sprungMass:1175,height:.44,cg:.05,yawInertia:2050,rollInertia:470,pitchInertia:1900},
+  body:{mass:1340,sprungMass:1175,height:.46,cg:.05,yawInertia:2200,rollInertia:470,pitchInertia:1900},
   springs:{travel:.05,
-   front:{spring:58000,compression:4300,rebound:5700,bar:9000},
-   rear:{spring:50000,compression:3900,rebound:5200,bar:5200}},
-  tyres:{front:{grip:1.18,side:16,along:18,fall:.08},rear:{grip:1.25,side:19.5,along:18,fall:.09},sense:.12,relax:.24,rub:.12,melt:.16},
-  steering:{lock:.80,trail:.13},
-  brakes:{front:8400,rear:4600},
-  drive:{axle:0},
+   front:{spring:58000,compression:4300,rebound:5700,bar:9000,links:0},
+   rear:{spring:50000,compression:3900,rebound:5200,bar:5200,links:0}},
+  tyres:{front:{grip:1.18,side:16,along:18,fall:.08},rear:{grip:1.23,side:19.5,along:18,fall:.09},sense:.12,relax:.24,rub:.12,melt:.16},
+  steering:{lock:.87,trail:.115},
+  brakes:{front:8400,rear:6000},
+  drive:{axle:0,coast:.3},
   air:{drag:.41,liftFront:-.05,liftRear:-.12}
  },
  // Tall rally saloon, all four wheels driven: they pull it straight again
  // on the gas. The wing keeps the tail in place in fast bends.
  boxer:{
-  body:{mass:1430,sprungMass:1255,height:.55,cg:.16,yawInertia:2330,rollInertia:640,pitchInertia:2280},
+  body:{mass:1430,sprungMass:1255,height:.57,cg:.16,yawInertia:2450,rollInertia:640,pitchInertia:2280},
   springs:{travel:.11,
-   front:{spring:27500,compression:2700,rebound:3600,bar:5200},
-   rear:{spring:25500,compression:2500,rebound:3400,bar:7200}},
+   front:{spring:27500,compression:2700,rebound:3600,bar:5200,links:0},
+   rear:{spring:25500,compression:2500,rebound:3400,bar:7200,links:0}},
   tyres:{front:{grip:1.10,side:14.5,along:17,fall:.08},rear:{grip:1.13,side:19,along:17,fall:.08},sense:.12,relax:.28,rub:.12,melt:.16},
   steering:{lock:.61,trail:.11},
-  brakes:{front:8800,rear:4400},
-  drive:{axle:0},
+  brakes:{front:8800,rear:5400},
+  drive:{axle:0,coast:.7},
   air:{drag:.42,liftFront:-.05,liftRear:-.20}
  }
 };
@@ -2289,7 +2304,7 @@ function fitSheet(id){
 // numerical order except for order[] which is indexed by firing event.
 const engineCatalog={
  v8:{
-  layout:'V8',litres:5,inertia:.17,idle:900,cut:7200,resume:7000,
+  layout:'V8',litres:5,drag:1.7,inertia:.17,idle:900,cut:7200,resume:7000,
   order:[0,7,3,2,5,4,6,1],banks:[0,1,0,1,0,1,0,1],
   runners:[.79,.65,.58,.47,.51,.73,.68,.86],
   strength:[1,.92,1.06,.96,.94,1.03,.96,1.01],
@@ -2298,7 +2313,7 @@ const engineCatalog={
          [5350,545],[6050,524],[6750,456],[7100,360],[7600,236]]
  },
  jz:{
-  layout:'R6',litres:2.997,inertia:.205,idle:900,cut:7600,resume:7380,
+  layout:'R6',litres:2.997,drag:1,inertia:.205,idle:900,cut:7600,resume:7380,
   order:[0,4,2,5,1,3],banks:[0,0,0,0,0,0],
   runners:[.69,.55,.42,.41,.54,.66],strength:[1,.986,1.012,.98,1.01,1],
   turbo:true,single:true,
@@ -2308,7 +2323,7 @@ const engineCatalog={
   offBoost:[[0,100],[900,149],[1800,204],[2800,248],[4000,285],[5500,291],[6800,267],[8000,207]]
  },
  boxer:{
-  layout:'B4',litres:2.457,inertia:.145,idle:900,cut:6800,resume:6610,
+  layout:'B4',litres:2.457,drag:1,inertia:.145,idle:900,cut:6800,resume:6610,
   order:[0,2,1,3],banks:[1,0,1,0],
   // Effective paths in metres to a common turbine, long left branch.
   runners:[.56,1.76,.39,1.55],equal:[1.065,1.065,1.065,1.065],
@@ -2672,6 +2687,10 @@ function chooseGear(d,dt,pedal,line){
   if(p.gear>1&&pedal>.5&&Math.max(input,road)<Math.max(2200,handsRules.down*motor.pullFrom)&&Math.max(input,road)*overallRatio(p.gear-1)/overallRatio(p.gear)<.8*motor.cut)requestGear(d,p.gear-1);
   return;
  }
+ // Kickdown: a floored pedal asks for the gear with the most pull, as any automatic
+ // does. With grip only, so it never changes the gear of a slide. W on a keyboard is
+ // a careful foot and keeps its gear, E and the trigger of a pad are the pedal itself.
+ if(d.floored&&pedal>.6&&p.gear>1&&d.drift<.1&&d.slid<.1&&roadIn(p.gear-1)<motor.cut*lerp(.4,.72,smooth((pedal-.6)/.3))){requestGear(d,p.gear-1);return}
  if(pedal>0&&rpm>upshift&&road>.84*input&&input>rpm*.93){
   requestGear(d,p.gear+1);
  }else if(p.gear>1&&Math.max(input,road)<1550+1250*Math.max(0,pedal)){
@@ -2707,7 +2726,8 @@ function engineTorque(d,rpm,gas,dt){
  const p=d.powertrain;
  if(rpm>=(p.staged?4350:motor.cut))p.cut=true;
  else if(rpm<=(p.staged?4180:motor.resume))p.cut=false;
- const drag=22+.006*rpm;
+ // Friction and the closed throttle: a big engine holds the car back harder.
+ const drag=(22+.006*rpm)*motor.drag;
  const idle=clamp(drag+.39*(motor.idle-rpm),0,100);
  let wide=fullTorque(rpm);
  if(motor.single)wide=singleTurbo(p,rpm,gas,dt,wide);
@@ -2861,7 +2881,7 @@ layPace();
 // tyres, air, gravity, barriers. The same tyre forces load the springs, so the
 // body rolls and dives because of what the car does, and it is drawn as computed.
 // One moment comes from elsewhere, calmSlide(), and a slider turns it off.
-function resetCar(d){Object.assign(d,{handA:0,wheel:0,trail:0,slid:0,idle:0,push:0,meant:false,foot:0,left:0,graded:false,busy:0,lastBeta:0,calmMoment:0,bend:0,drift:0,redline:0,espCut:0,espBrake:0,absWork:0})}
+function resetCar(d){Object.assign(d,{handA:0,wheel:0,trail:0,slid:0,idle:0,push:0,meant:false,foot:0,left:0,graded:false,floored:false,busy:0,lastBeta:0,calmMoment:0,bend:0,drift:0,redline:0,espCut:0,espBrake:0,absWork:0})}
 // Which way the car goes, seen from the car. Its rotation is left out on purpose:
 // hands hold the wheel to the road ahead and do not follow every turn of the body.
 // So the rotation itself loads the front tyres and they brake it, as in any car.
@@ -2911,22 +2931,25 @@ function turnTyre(w,dt,drive,brake){
  w.fx=x;w.fz=y*share;
  const spun=free-dt*inv*w.fx;w.speed=Math.sign(spun)*Math.max(0,Math.abs(spun)-slowdown);
 }
-// Anti-lock: keeps a braked wheel near its best slip. A front tyre that also
-// corners is let slip more, because its force points where it slides: so a full
-// brake with a full key gives about as much braking as turning. The rear is held
-// back in a bend to keep the tail behind the car.
-// In a slide the player began the rear tyres scrape sideways anyway. There, under
-// a pedal with a travel (pad), it lets them slip more, the deeper the pedal the
-// more, and keeps the front ones for steering. So the brake slows the car and the
-// angle stays. Holding the rear at its best slip made every brake, light or full,
-// end the slide in the same way.
-const slideBrake={from:.10,full:.40,front:-.03,rear:.28}; // pedal, and slip added to the front and to the rear
+// Anti-lock: keeps a braked wheel from standing still, and no more than that. A
+// front tyre that also corners is let slip more, because its force points where it
+// slides: so a full brake with a full key gives about as much braking as turning.
+// With the wheel straight the rear is held back a little, so the car stops straight.
+// With the wheel turned into the bend it is let go: the brake has thrown the weight
+// forward, the light rear tyres lose their hold and the tail comes round, as with
+// the drift setting of a sports car. Against the slide the rear grips again.
+// Easing the rear off in a bend, as road cars do, held the tail behind the car
+// whatever the driver did.
+// In a slide the front brakes give a little way, so that they still steer.
+// Keys know only a full brake, so there it is for stopping: the rear is held back in
+// every bend, and S gathers up a slide.
+const antiLock={front:.098,steer:.03,rear:.09,slide:.03,turn:.13,gather:.04};
 function easeBrake(w,d,dt,brake,drive){
  const road=Math.abs(w.road);
  if(!carModel.abs||road<1.6||brake<=0)return brake;
  const inv=tyreRadius*tyreRadius/w.inertia,sign=Math.sign(w.road),pulse=1+.2*Math.sin(2*PI*13*w.phase0);
- const deep=d.meant&&d.graded?sat((Math.max(d.left,-d.foot)-slideBrake.from)/(slideBrake.full-slideBrake.from))*smooth((Math.abs(d.rearAngle)-.10)/.14):0;
- const slip=((w.front?.098:.080)+(w.front?slideBrake.front:slideBrake.rear)*deep)*pulse*(1-(w.front?.12:.5)*smooth((Math.abs(w.flex)-.02)/(w.front?.08:.05)));
+ const slide=smooth((Math.abs(d.rearAngle)-.10)/.14);
+ const slip=pulse*(w.front?(antiLock.front-antiLock.steer*slide*d.graded)*(1-.12*smooth((Math.abs(w.flex)-.02)/.08)):d.graded?antiLock.rear+antiLock.slide*slide+antiLock.turn*Math.abs(d.wheel)*(d.wheel*d.rearAngle<0?1-slide:1):lerp(antiLock.rear,antiLock.gather,smooth((Math.abs(w.flex)-.02)/.05)));
  const room=(w.speed*sign-road*(1-slip))/(dt*inv),most=Math.max(0,-sign*w.fx+.3*room+sign*drive);
  w.phase0+=dt;
  if(most<brake*.94)d.absWork=Math.min(1,d.absWork+dt*30);
@@ -2960,15 +2983,20 @@ function espBrakeFor(w,d,brake){
 // Help for the driver, no tyre does this: in a slide the nose swings round more
 // slowly, so there is time to answer. It picks no angle and turns no wheel. It is
 // stronger under the handbrake, where nothing but the front tyres acts and half a
-// second would be enough for a spin. A burnout switches it off.
+// second would be enough for a spin. A burnout switches it off. Keys steer all or
+// nothing, so they get more of it than a stick.
+const keysCalm=1.7;
 function calmSlide(d,V,hand,line){
  if(!carModel.calm||line||d.v<=0)return 0;
  const slide=smooth((Math.abs(d.rearAngle)-.13)/.16)*smooth((V-5)/6);
- return -(hand?8:4.8)*carModel.calm*slide*chassis.yawInertia*(d.turn-d.bend);
+ return -(hand?d.graded?13:8:4.8)*carModel.calm*(d.graded?1:keysCalm)*slide*chassis.yawInertia*(d.turn-d.bend);
 }
-// Straight to an angle at a steady pace, without the hands of a player.
+// Straight to an angle at a steady pace, without the hands of a player. The last
+// degrees of a drift car's lock are for catching a slide, in a donut they only
+// push against it.
+const scriptLock=.64;
 function turnRack(d,dt,rack){
- d.steer+=clamp(clamp(rack,-1,1)*chassis.lock-d.steer,-2.6*dt,2.6*dt);d.handA=d.wheel=d.steer/chassis.lock;
+ d.steer+=clamp(clamp(rack,-1,1)*Math.min(chassis.lock,scriptLock)-d.steer,-2.6*dt,2.6*dt);d.handA=d.wheel=d.steer/chassis.lock;
 }
 // One step. The steering angle has been set before, see hands.js.
 function stepCar(d,dt,pedal,steering,hand,line=false){
@@ -3073,8 +3101,8 @@ const handsRules={
  swift:.062,padSwift:.028, // lag of the steering, s. Twice in a row, so it starts and ends softly
  counter:.28,rescue:.12,counterOff:.25, // keys against a slide: s to the full countersteer and back to a loose wheel
  // rescue: the same in a slide nobody asked for, after a wall for example
- near:1.10,                // a fully held key loads the front tyres this far, 1.3 is their best angle
- catchNear:1.0,slideNear:.6, // the same past the direction of travel: with grip, and against a slide
+ near:1.10,padNear:1.25,   // a fully held key or stick loads the front tyres this far, 1.3 is their best angle
+ catchNear:1.0,padCatch:1.2,slideNear:.6, // the same past the direction of travel: with grip, on keys and pad, and against a slide
  gasUp:5.5,gasDown:14,slideDown:3,     // how fast the foot moves, 1/s
  share:.88,wait:.95,careful:.5, // of the grip left over by cornering, how much W may use for drive
  waitFront:1.3,pull:.15,   // the same for driven front wheels: past their best they only run wide, so the foot is braver
@@ -3086,10 +3114,10 @@ const handsRules={
  trailOff:.03,trailLag:.03, // slip left to a released wheel off the gas when the slide was an accident, and its lag, s
  keep:.35,stay:.35,slip:1.7,slideFrom:.16,slideFull:.28, // angle of the tail at which the foot stops waiting for grip and starts to push
  pressBrake:12,            // how fast the foot goes down on the brake, 1/s
- rack:4.4,                 // fastest the front wheels turn, rad/s
+ rack:4.4,padRack:3.4,padCalm:1.0, // fastest the front wheels turn, rad/s: keys, and a pad in a slide and with grip
  settle:1.2,               // s after a slide until the full range of a normal bend is back
  loosen:.6,loosenOff:.15,  // a slide that grows this fast, rad/s, leaves a released wheel rolling free, on and off the gas
- turnIn:.45,               // pad, off the gas or on the brake: the stick into the bend in a slide leaves the wheels at this share of the way from straight to where the car goes
+ even:.46,looseFrom:.2,looseFull:.8, // pad on the gas: the only angle, rad, at which a released stick balances the slide, and loosen from and to
  bothFrom:.35,bothEnd:.70, // with grip, a brake pressed this deep takes the foot off the gas
  dead:.12,bow:1.55         // pad: dead zone of the stick and how gentle it is about the centre
 };
@@ -3131,10 +3159,11 @@ function readPad(){
  return {steer:Math.sign(raw)*Math.min(1,size)**handsRules.bow,gas:clamp((value(7)-.03)/.95,0,1),brake:clamp((value(6)-.03)/.95,0,1),hand:!!pad.buttons[0]?.pressed};
 }
 let padArrived=()=>{},padPressed=()=>{}; // src/ui/pad.js
+let padStruck=()=>{}; // src/ui/rumble.js
 // How far the wheels may turn at this speed: the angle that brings the front
 // tyres close to their best in a steady corner. Past it they would only slide.
-function steerRange(V){
- const f=sheet.tyres.front,r=sheet.tyres.rear,set=tyreSets[carModel.tyres],near=handsRules.near;
+function steerRange(V,near=handsRules.near){
+ const f=sheet.tyres.front,r=sheet.tyres.rear,set=tyreSets[carModel.tyres];
  const front=near*f.grip*set.grip/(f.side*set.stiff),rear=(near-.12)*f.grip*set.grip/(r.side*set.stiff);
  const pull=gripShare(near)*f.grip*set.grip*chassis.gravity;
  return Math.min(chassis.lock,2*chassis.halfBase*pull/Math.max(9,V*V)+Math.max(.012,front-rear));
@@ -3149,10 +3178,10 @@ function moveHands(d,dt,h){
  const slid=h.pad?0:smooth((Math.abs(d.rearAngle)-.10)/.10)*smooth((V-2)/3),against=Math.sign(carTravel(d));
  const now=d.handA*against,goal=h.steer*against,most=now>=0&&goal!==now&&goal>=0?dt/lerp(1e-4,goal>now?(d.meant?handsRules.counter:handsRules.rescue)/(.5+1.4*now):handsRules.counterOff,slid):1;
  d.handA+=clamp((h.steer-d.handA)*k,-most,most);d.wheel+=(d.handA-d.wheel)*k;
- const side=Math.sign(d.wheel),range=steerRange(V);
+ const side=Math.sign(d.wheel),range=steerRange(V,h.pad?handsRules.padNear:handsRules.near);
  // Catching a slide: towards the way the car really goes the wheels may turn
  // as far as it takes. Only the driver's key turns them there.
- const f=sheet.tyres.front,set=tyreSets[carModel.tyres],peak=f.grip*set.grip/(f.side*set.stiff),best=lerp(handsRules.catchNear,handsRules.slideNear,smooth((Math.abs(d.rearAngle)-.10)/.10))*peak;
+ const f=sheet.tyres.front,set=tyreSets[carModel.tyres],peak=f.grip*set.grip/(f.side*set.stiff),best=lerp(h.pad?handsRules.padCatch:handsRules.catchNear,handsRules.slideNear,smooth((Math.abs(d.rearAngle)-.10)/.10))*peak;
  // In a normal bend the range counts the bend itself, so the tyres get all they
  // can use. In a slide it must not: see carTravel(). The memory of the slide
  // carries it through the moment when a car changing sides points straight.
@@ -3165,19 +3194,21 @@ function moveHands(d,dt,h){
  // angle grows the wheel runs free, so it does not feed the slide by itself.
  const push=Math.min(1,h.gas*2),coast=coastSets[carModel.coast];d.idle=push<.5&&Math.abs(d.rearAngle)>.06?d.idle+dt:0;
  const least=handsRules.trailOff,off=d.meant?lerp(least,Math.max(least,coast.hold*1.3*peak),Math.exp(-d.idle/coast.fade)):least;
- const way=carTravel(d),free=Math.sign(way)*Math.max(0,Math.abs(way)-lerp(off,sheet.steering.trail,push)*(1-clamp(Math.sign(d.beta)*(d.turn-d.bend)/lerp(handsRules.loosenOff,handsRules.loosen,push),0,1)));
+ // On the gas, on a pad, the slip it leaves grows with the angle. So the angle does
+ // not stay by itself: it runs away with much gas and dies with little, and the
+ // driver has to keep it with the stick and the pedal, as in a car. Keys cannot
+ // steer a little, so for them the wheel still finds the balance.
+ const way=carTravel(d),growth=Math.max(0,Math.sign(d.beta)*(d.turn-d.bend)),r=handsRules;
+ const onGas=h.pad?sheet.steering.trail*Math.abs(way)/r.even:sheet.steering.trail,from=h.pad?push*r.looseFrom:0,full=lerp(r.loosenOff,h.pad?r.looseFull:r.loosen,push);
+ const kept=lerp(off,onGas,push)*(1-clamp((growth-from)/(full-from),0,1));
+ const free=Math.sign(way)*Math.max(0,Math.abs(way)-kept);
  const loose=(1-Math.min(1,Math.abs(d.wheel)))*smooth((Math.abs(d.rearAngle)-.10)/.14)*smooth((V-2)/3);
  d.trail+=(loose*free-d.trail)*(1-Math.exp(-dt/handsRules.trailLag));
- // Into the bend while the car slides without gas: the wheels turn from where
- // they stand, a few degrees, as far as the tyres still pull. Turned all the way
- // they only scraped and the nose fell out of the bend. The limit follows the
- // angle, so the deeper the slide the less they feed it. On the gas they go all
- // the way: a held stick must never countersteer by itself. Keys know only all or
- // nothing, there S and a key gather the car up as they always did.
- const into=side*carTravel(d),soft=h.pad&&into<0?smooth(d.slid*2)*Math.max(1-push,sat(h.brake*5)):0;
- let rack=clamp(d.wheel*clamp(Math.max(range,open),0,chassis.lock)+d.trail,-chassis.lock,chassis.lock);
- if(soft)rack=lerp(rack,side*Math.min(side*rack,into*handsRules.turnIn),soft);
- const reach=handsRules.rack*dt;
+ const rack=clamp(d.wheel*clamp(Math.max(range,open),0,chassis.lock)+d.trail,-chassis.lock,chassis.lock);
+ // A thumb crosses the stick in no time, two hands on a steering wheel do not. With
+ // grip the wheels turn as fast as hands could turn them, so the car does not
+ // twitch from side to side. A slide needs the quick ones, there they spin freely.
+ const reach=(h.pad?lerp(handsRules.padCalm,handsRules.padRack,smooth(d.slid*2)):handsRules.rack)*dt;
  d.steer+=clamp(rack-d.steer,-reach,reach);
 }
 // Torque the engine could give now with the pedal on the floor.
@@ -3247,12 +3278,14 @@ function footLimit(d,dt){
 // Returns the pedal as the rest of the drivetrain knows it: gas above zero,
 // brake below. With the handbrake on, a turbo is kept spinning with a full pedal.
 function moveFeet(d,dt,h){
- if(h.hand||h.floor&&h.gas>0)d.meant=true;else if(Math.abs(d.rearAngle)<.06)d.meant=false;
+ // A slide is the driver's own when it starts under the handbrake, a full pedal
+ // or, on a pad, a turned stick: braking or lifting into a bend throws the tail too.
+ if(h.hand||h.floor&&h.gas>0||h.pad&&Math.abs(h.steer)>.25&&Math.abs(d.rearAngle)<.10)d.meant=true;else if(Math.abs(d.rearAngle)<.06)d.meant=false;
  // Two pedals at once, on a pad: the left foot slows the car while the gas keeps
  // the tail out. With grip a hard brake still takes the gas off, so holding both
  // does not make the road to a stop any longer.
  const lift=h.pad&&h.brake>0&&h.gas>.05&&d.v>4?1-smooth((h.brake-handsRules.bothFrom)/(handsRules.bothEnd-handsRules.bothFrom))*(1-d.slid):0;
- d.left=lift>0?h.brake:0;d.graded=h.pad;
+ d.left=lift>0?h.brake:0;d.graded=h.pad;d.floored=h.floor;
  const goal=h.brake>0?lift>0?h.gas*lift:-h.brake:h.gas*(carModel.foot&&!h.floor&&!(h.hand&&motor.turbo)?footLimit(d,dt):1);
  if(h.pad||goal===0)d.foot=goal;
  else if(goal<0)d.foot=Math.max(goal,Math.min(0,d.foot)-dt*handsRules.pressBrake);
@@ -3267,7 +3300,9 @@ function differential(d,drive,dt,front=false){
  const delta=(right.speed-left.speed)/tyreRadius;
  // A preloaded clutch resists relative rotation. Torque on the two
  // shafts is equal and opposite, limited to what can match their speeds.
- const capacity=front?14+.09*Math.abs(drive*tyreRadius):42+.185*Math.abs(drive*tyreRadius);
+ // Off the gas the ramps let go: a held axle would keep the nose from turning in.
+ const loose=front?1:lerp(sheet.drive.coast,1,smooth((drive*tyreRadius+60)/60));
+ const capacity=(front?14+.09*Math.abs(drive*tyreRadius):42+.185*Math.abs(drive*tyreRadius))*loose;
  const match=Math.abs(delta)/(dt*(1/left.inertia+1/right.inertia));
  const lock=motor.frontShare?(front?awd.awdFrontLsd:awd.awdRearLsd)/50:1;
  const torque=Math.sign(delta)*Math.min(capacity*lock,match,Math.abs(delta)*(front?24:45)*lock);
@@ -3306,6 +3341,22 @@ function groundAt(x,z){
 // with a short lag and a bounded speed instead of a step in the springs.
 // Height and slope of the mountain road under the car, and how hard it presses
 // into a dip or floats over a crest. The gravel beside the asphalt rumbles.
+// Asphalt is never quite flat: long waves a car rides over and short ones that only
+// hum. Metres between crests, half the height in metres, heading of the wave. The
+// eye cannot see them, so the drawn road and wheels stay flat and only the springs
+// know. Height grows with the length of the wave, as on a good road that was
+// measured, and so the body stands still in town and is busy on a fast straight.
+const roadWaves=[[24,.012,.4],[13.7,.007,-1.1],[7.9,.0036,1.9],[3.7,.0018,-.5],[1.9,.001,.9]]
+ .map(([length,height,way])=>({x:2*Math.PI/length*Math.cos(way),z:2*Math.PI/length*Math.sin(way),height}));
+const roadFeel={size:1};
+function roadBump(x,z){let h=0;for(const w of roadWaves)h+=w.height*Math.sin(w.x*x+w.z*z);return h*roadFeel.size}
+function feelAsphalt(d,dt){
+ const c=Math.cos(d.yaw),s=Math.sin(d.yaw),moving=smooth(Math.hypot(d.v,d.side)/8);
+ for(const w of d.wheels){
+  const goal=moving*roadBump(d.x+c*w.x+s*w.z,d.z-s*w.x+c*w.z),step=(goal-w.bump)*(1-Math.exp(-dt/.014));
+  w.bumpRate=step/dt;w.bump+=step;
+ }
+}
 function feelHill(d,dt){
  const here=circuit.place(d.x,d.z),q=circuit.at(here.s),c=Math.cos(d.yaw),s=Math.sin(d.yaw);
  const {y,d:slope,dd}=circuit.height(here.s),half=circuit.half(here.s).y;
@@ -3328,6 +3379,7 @@ function feelHill(d,dt){
  d.kerb=kerb;
 }
 function feelGround(d,dt){
+ feelAsphalt(d,dt);
  if(hilly){feelHill(d,dt);return}
  const here=circuit.place(d.x,d.z),near=Math.abs(here.offset),c=Math.cos(d.yaw),s=Math.sin(d.yaw);
  const close=near>kerbShape.from-1.9&&near<kerbShape.to+1.9;
@@ -3822,19 +3874,42 @@ function stepScore(d,dt,live,wall=null){
 // Trial game mode: zombies on the circuit. They walk to the car in waves, a
 // hit turns one into a rigid body of the same kind as the cones, and a slow
 // car gets torn apart. Drifting multiplies the money. No access to the page.
+// Three kinds are dangerous to a moving car as well: a jumper leaps onto it and
+// claws until a slide throws it off, a fat one costs a lot of speed, a bomb
+// takes everything around it along, the car too.
 // With the mode off nothing here runs, so the driving stays as it was.
-const hordeRules={pool:120,first:30,more:14,most:170,near:32,far:100,runners:.25,tear:13,streak:1.4,lost:80,few:3,lostFew:48,lead:2.5,hard:3.2,rest:4,
- grabReach:.55,grabSpeed:4.5,grabRate:2.2,grabMost:8,repair:30,pay:{front:10,tail:25,gun:10,blast:40}};
-const zombieType={mass:72,centre:.92,inertia:[19,2.6,20],
- points:[[-.08,0,-.14],[.1,0,.14],[0,.45,0],[0,.92,-.2],[0,.92,.2],[0,1.4,-.24],[0,1.4,.24],[0,1.76,0]]};
-const horde={on:false,over:false,items:[],wave:0,left:0,waiting:0,pause:0,spawnIn:0,health:100,biting:0,kills:0,earned:0,money:0,time:0,seed:1,events:[],fx:[],streak:0,streakAge:9,shake:0,wet:0,wetGain:0};
+const hordeRules={pool:120,first:30,more:14,most:170,near:32,deep:68,notice:1.1,runners:.25,tear:13,streak:1.4,lost:80,few:3,lostFew:48,patience:9,lead:2.5,rest:4,
+ grabReach:.55,grabSpeed:4.5,grabRate:2.2,grabMost:8,repair:30,pay:{front:10,tail:25,gun:10,blast:40,shake:30,boom:20}};
+// near, deep: how far ahead they come out and over what length. notice: at
+// least this many seconds ahead of a fast car.
+const zombieBody=(mass,wide,tall)=>{ // a standing body, wider and taller than the plain one
+ const m=mass/72,points=[[-.08,0,-.14],[.1,0,.14],[0,.45,0],[0,.92,-.2],[0,.92,.2],[0,1.4,-.24],[0,1.4,.24],[0,1.76,0]].map(([x,y,z])=>[x*wide,y*tall,z*wide]);
+ return {mass,centre:.92*tall,wide,tall,inertia:[19*m*tall*tall,2.6*m*wide*wide,20*m*tall*tall],points};
+};
+const zombieType=zombieBody(72,1,1);
+// hp: times the hit points of a plain one. reach: half width for a bullet.
+// hard: blow that kills, m/s. bite: how many it counts for at a slow car.
+// from, share, most: first wave, part of the crowd, and what that grows to.
+const zombieKinds={
+ plain:{type:zombieType,hp:1,reach:.46,hard:3.2,bite:1,worth:0},
+ bomb:{type:zombieBody(88,1.25,1.02),hp:1,reach:.60,hard:3.2,bite:0,worth:10,from:1,share:.08,most:.12},
+ jumper:{type:zombieBody(58,.9,.95),hp:.8,reach:.46,hard:3.2,bite:1,worth:10,from:2,share:.12,most:.20},
+ fat:{type:zombieBody(240,1.75,1.16),hp:14,reach:.80,hard:5,bite:3,worth:50,from:3,share:.05,most:.09}
+};
+for(const k of Object.values(zombieKinds))k.points=k.type.points.map(p=>[p[0],p[1]-k.type.centre,p[2]]);
+// The leap: seconds to crouch and to fly, how far, and the speed of the car, m/s,
+// above which it simply smashes the jumper. swing: sideways pull, m/s2, at
+// which it starts to slip, and how much more throws it off in a second.
+const leapRules={crouch:.34,fly:.42,reach:7,least:1.3,most:27,again:1.6,rate:4.5,swing:5,shed:10,seats:[[1.42,-.36],[1.42,.36],[-1.72,0]]};
+const boomRules={radius:6.5,car:4.2,hurt:22,near:1.5,fuse:.6};
+const horde={on:false,over:false,items:[],wave:0,left:0,waiting:0,pause:0,tail:0,spawnIn:0,health:100,biting:0,riders:0,hurt:0,cause:'',kills:0,earned:0,money:0,time:0,seed:1,events:[],fx:[],met:{},car:null,pace:0,streak:0,streakAge:9,shake:0,wet:0,wetGain:0,booms:0,boomGain:0};
 const hordeRandom=()=>{ // own sequence, so the scenery and the smoke keep theirs
  let t=horde.seed=horde.seed+0x6D2B79F5|0;
  t=Math.imul(t^t>>>15,1|t);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;
 };
-for(let i=0;i<hordeRules.pool;i++)horde.items.push({kind:'zombie',type:zombieType,tint:i%2,mode:'gone',
- points:zombieType.points.map(p=>[p[0],p[1]-zombieType.centre,p[2]]),p:[0,-9,0],q:[0,0,0,1],v:[0,0,0],w:[0,0,0],
- lost:{},wound:0,jolt:[0,0],yaw:0,pace:1,stride:0,hp:3,rise:1,age:0,quiet:0,limp:0,hitAt:-9,dead:false,push:[0,0]});
+for(let i=0;i<hordeRules.pool;i++)horde.items.push({kind:'zombie',sort:'plain',type:zombieType,tint:i%2,mode:'gone',
+ points:zombieKinds.plain.points,p:[0,-9,0],q:[0,0,0,1],v:[0,0,0],w:[0,0,0],
+ lost:{},wound:0,jolt:[0,0],yaw:0,pace:1,stride:0,hp:3,rise:1,age:0,quiet:0,limp:0,hitAt:-9,dead:false,push:[0,0],crouch:0,fly:0,seat:0,hold:0,claw:0,fuse:-1,spent:false,from:[0,0],to:[0,0]});
 function hordeSay(type,data={}){horde.events.push({type,...data});if(horde.events.length>14)horde.events.shift()}
 // What the scene has to show: blood, limbs, dust, flashes. It reads and empties
 // the list once a frame, so nothing here waits for it.
@@ -3843,7 +3918,7 @@ function show(type,x,y,z,data){if(horde.fx.length<500)horde.fx.push({type,x,y,z,
 function loseLimb(z,part,v,power=1){
  if(z.lost[part])return;
  z.lost[part]=true;
- const r=turnVec(rotationOf(z.q),part==='head'?[0,.70,0]:[0,.35,part==='armL'?-.27:.27]),spread=()=>2.4*(hordeRandom()-.5);
+ const {wide,tall}=z.type,r=turnVec(rotationOf(z.q),part==='head'?[0,.70*tall,0]:[0,.35*tall,(part==='armL'?-.27:.27)*wide]),spread=()=>2.4*(hordeRandom()-.5);
  show('limb',z.p[0]+r[0],Math.max(.1,z.p[1]+r[1]),z.p[2]+r[2],{part,v:[v[0]*.7+spread(),2.2+2.6*hordeRandom()*power+.4*v[1],v[2]*.7+spread()]});
 }
 // Too hard a hit for one piece.
@@ -3857,34 +3932,52 @@ function tearZombie(z,v){
 }
 function startHorde(){
  for(const z of horde.items){z.mode='gone';z.p[1]=-9}
- Object.assign(horde,{on:true,over:false,wave:0,left:0,waiting:0,pause:1.2,spawnIn:0,health:100,biting:0,kills:0,earned:0,streak:0,streakAge:9,shake:0,seed:Date.now()|1});
+ Object.assign(horde,{on:true,over:false,wave:0,left:0,waiting:0,pause:1.2,tail:0,spawnIn:0,health:100,biting:0,riders:0,hurt:0,cause:'',met:{},kills:0,earned:0,streak:0,streakAge:9,shake:0,seed:Date.now()|1});
  horde.events.length=0;horde.fx.length=0;show('clean',0,0,0);readyGun();
 }
 function stopHorde(){horde.on=false;for(const z of horde.items){z.mode='gone';z.p[1]=-9}minigun.trigger=false;minigun.shots.length=0}
 const uprightTurn=yaw=>[0,Math.sin(yaw/2),0,Math.cos(yaw/2)];
+function pickKind(){
+ let u=hordeRandom();
+ for(const name in zombieKinds){
+  const k=zombieKinds[name];if(!k.from||horde.wave<k.from)continue;
+  if((u-=Math.min(k.most,k.share+.01*(horde.wave-k.from)))<0)return name;
+ }
+ return 'plain';
+}
 // Out of the ground ahead of the car, in small groups, never right next to it.
-function raiseZombie(z,d,station,side){
+function raiseZombie(z,d,station,side,sort=pickKind()){
  const q=circuit.at(station),edge=hilly?circuit.rail(station)-.8:7.4,r=clamp(side,-edge,edge);
  const x=q.x-r*q.dz,at=q.z+r*q.dx;
  if((x-d.x)**2+(at-d.z)**2<(.8*hordeRules.near)**2)return false;
  const yaw=Math.atan2(at-d.z,d.x-x);
- const runs=hordeRandom()<hordeRules.runners;
- Object.assign(z,{mode:'walk',yaw,runs,pace:(runs?2.6+1.1*hordeRandom():.75+.75*hordeRandom())*(1+.04*Math.min(12,horde.wave)),stride:6*hordeRandom(),
-  lost:{},wound:0,torn:0,low:0,past:false,out:-9,via:null,look:0,jolt:[0,0],hp:2+.3*Math.min(14,horde.wave),rise:0,age:0,quiet:0,limp:0,dead:false,p:[x,zombieType.centre,at],q:uprightTurn(yaw),v:[0,0,0],w:[0,0,0],push:[0,0]});
+ const kind=zombieKinds[sort],runs=sort==='jumper'||sort==='plain'&&hordeRandom()<hordeRules.runners;
+ const pace=sort==='jumper'?3.3+.9*hordeRandom():sort==='fat'?.5+.2*hordeRandom():sort==='bomb'?1.2+.5*hordeRandom():runs?2.6+1.1*hordeRandom():.75+.75*hordeRandom();
+ if(sort!=='plain'&&!horde.met[sort]){horde.met[sort]=true;hordeSay('meet',{sort})}
+ Object.assign(z,{mode:'walk',sort,type:kind.type,points:kind.points,crouch:0,fuse:-1,spent:false,yaw,runs,pace:pace*(1+.04*Math.min(12,horde.wave)),stride:6*hordeRandom(),
+  lost:{},wound:0,torn:0,low:0,past:false,out:-9,via:null,look:0,jolt:[0,0],hp:(2+.3*Math.min(14,horde.wave))*kind.hp,rise:0,age:0,quiet:0,limp:0,dead:false,p:[x,kind.type.centre,at],q:uprightTurn(yaw),v:[0,0,0],w:[0,0,0],push:[0,0]});
  return true;
 }
 function spawnZombies(d,dt){
  if(horde.pause>0){
   if((horde.pause-=dt)>0)return;
-  horde.wave++;horde.left=horde.waiting=Math.min(hordeRules.most,hordeRules.first+hordeRules.more*(horde.wave-1));horde.spawnIn=0;
+  const more=Math.min(hordeRules.most,hordeRules.first+hordeRules.more*horde.wave);
+  horde.wave++;horde.left+=more;horde.waiting+=more;horde.spawnIn=0;horde.tail=0;
   hordeSay('wave',{number:horde.wave,count:horde.left});
  }
+ // Nobody should have to look for the last ones: they stay for the next wave.
+ if(horde.left<=hordeRules.few&&(horde.tail+=dt)>hordeRules.patience){endWave();return}
  if(!horde.waiting||(horde.spawnIn-=dt)>0)return;
  const free=horde.items.filter(z=>z.mode==='gone'),way=Math.sign(Math.cos(d.yaw)*circuit.at(d.station).dx-Math.sin(d.yaw)*circuit.at(d.station).dz)||1;
  const group=Math.min(free.length,horde.waiting,5+Math.floor(9*hordeRandom()));
- const s=d.station+way*lerp(hordeRules.near,hordeRules.far,hordeRandom()),side=lerp(-5.5,5.5,hordeRandom());
+ const near=Math.max(hordeRules.near,hordeRules.notice*Math.hypot(d.v,d.side)),s=d.station+way*(near+hordeRules.deep*hordeRandom()),side=lerp(-5.5,5.5,hordeRandom());
  for(let i=0;i<group;i++)if(raiseZombie(free[i],d,s+lerp(-4.5,4.5,hordeRandom()),side+lerp(-3.4,3.4,hordeRandom())))horde.waiting--;
  horde.spawnIn=.22;
+}
+function endWave(){
+ const bonus=100+60*horde.wave;
+ horde.money+=bonus;horde.earned+=bonus;horde.health=Math.min(100,horde.health+hordeRules.repair);horde.pause=hordeRules.rest;
+ hordeSay('clear',{number:horde.wave,bonus});
 }
 // How it died decides the pay, and a running drift series multiplies it.
 function killZombie(z,how){
@@ -3893,15 +3986,88 @@ function killZombie(z,how){
  horde.wet++;horde.wetGain=how==='gun'?.55:1;
  horde.streak=horde.streakAge<hordeRules.streak?horde.streak+1:1;horde.streakAge=0;
  const ram=how==='front'||how==='tail'?garageStats.ramPay():1;
- const pay=Math.round(hordeRules.pay[how]*ram*Math.max(1,score.mult));
+ const pay=Math.round((hordeRules.pay[how]+zombieKinds[z.sort].worth)*ram*Math.max(1,score.mult));
+ if(z.sort==='bomb'&&!z.spent)z.fuse=how==='front'||how==='tail'?0:.08+.10*hordeRandom();
  horde.money+=pay;horde.earned+=pay;hordeSay('kill',{how,pay,mult:score.mult,streak:horde.streak});
- if(horde.left<=0&&!horde.over){
-  const bonus=100+60*horde.wave;
-  horde.money+=bonus;horde.earned+=bonus;horde.health=Math.min(100,horde.health+hordeRules.repair);horde.pause=hordeRules.rest;
-  hordeSay('clear',{number:horde.wave,bonus});
- }
+ if(horde.left<=0&&horde.pause<=0)endWave();
 }
 function dropZombie(z,v,w){z.mode='down';z.quiet=0;z.age=0;z.limp=1;for(let i=0;i<3;i++){z.v[i]+=v[i];z.w[i]+=w[i]}}
+// A bomb goes off: whoever stands near is thrown away, other bombs follow a
+// moment later, and the car takes damage. It is never pushed.
+function explode(z,d){
+ const [x,,at]=z.p,R=boomRules.radius;
+ z.spent=true;if(!z.dead)killZombie(z,'boom');
+ tearZombie(z,[0,0,0]);show('boom',x,.9,at,{power:1});
+ const gap=carGap(horde.car,x,at),near=Math.max(0,1-Math.hypot(x-d.x,at-d.z)/60);
+ horde.booms++;horde.boomGain=.35+.65*near;horde.shake=Math.min(1,Math.max(horde.shake,1.1*near*near));
+ if(gap<boomRules.car&&!horde.over){const hurt=boomRules.hurt*(1-gap/boomRules.car);hurtCar(hurt,'boom');hordeSay('boom',{hurt})}
+ for(const o of horde.items){
+  if(o===z||o.mode!=='walk'&&o.mode!=='down'&&o.mode!=='leap')continue;
+  const dx=o.p[0]-x,dz=o.p[2]-at,r=Math.hypot(dx,dz);if(r>R)continue;
+  const k=1-r/R,n=Math.max(.3,r),force=(4+11*k)*Math.min(1,72/o.type.mass);
+  if(o.sort==='bomb'){if(!o.spent&&o.fuse<0)o.fuse=.09+.16*hordeRandom();continue}
+  if(o.sort==='fat'&&!o.dead&&(o.hp-=24*k)>0){o.wound++;o.push[0]+=2*dx/n;o.push[1]+=2*dz/n;continue}
+  dropZombie(o,[force*dx/n,2+6*k*Math.min(1,72/o.type.mass),force*dz/n],[6*k*dz/n,4*(hordeRandom()-.5),-6*k*dx/n]);
+  killZombie(o,'boom');
+  if(k>.62&&hordeRandom()<.55)tearZombie(o,o.v);
+  else if(hordeRandom()<.35+k)loseLimb(o,['head','armL','armR'][Math.floor(3*hordeRandom())],o.v);
+ }
+ for(const b of loose.items){ // cones and boxes feel it too
+  const dx=b.p[0]-x,dz=b.p[2]-at,r=Math.hypot(dx,dz);if(r>R)continue;
+  const f=(1-r/R)*Math.min(9,40/b.type.mass),n=Math.max(.3,r);b.awake=true;b.hitAt=loose.time;
+  b.v[0]+=f*dx/n;b.v[1]+=.6*f;b.v[2]+=f*dz/n;b.w[0]+=f*dz/n;b.w[2]-=f*dx/n;
+ }
+}
+function hurtCar(points,cause){
+ horde.health-=points;horde.hurt=Math.min(1,horde.hurt+points/16);
+ if(horde.health<=0&&!horde.over){horde.health=0;horde.cause=cause;horde.over=true;minigun.trigger=false;hordeSay('over',{wave:horde.wave,kills:horde.kills,earned:horde.earned,cause})}
+}
+// The jumper. It crouches when the car is about to come within its reach, so
+// there is a moment to see it, and leaps at the place where the car will be.
+// A car that brakes or swerves by then is not there.
+function stalkCar(z,car,dt){
+ const L=leapRules,t=L.crouch+L.fly;
+ if(z.crouch<=0){
+  z.crouch=Math.min(0,z.crouch+dt);
+  if(z.crouch<0||z.rise<1||horde.over||horde.riders>=L.seats.length)return false;
+  const dx=car.x+car.vx*t-z.p[0],dz=car.z+car.vz*t-z.p[2];
+  if(Math.hypot(dx,dz)>L.reach||carGap(car,z.p[0],z.p[2])<L.least)return false;
+ }
+ z.crouch+=dt;z.yaw=Math.atan2(-(car.z+car.vz*L.fly-z.p[2]),car.x+car.vx*L.fly-z.p[0]);z.q=uprightTurn(z.yaw);
+ if(z.crouch<L.crouch)return true;
+ let dx=car.x+car.vx*L.fly-z.p[0],dz=car.z+car.vz*L.fly-z.p[2];const far=Math.hypot(dx,dz),k=Math.min(1,1.25*L.reach/Math.max(.1,far));
+ Object.assign(z,{mode:'leap',fly:0,from:[z.p[0],z.p[2]],to:[z.p[0]+k*dx,z.p[2]+k*dz],v:[k*dx/L.fly,0,k*dz/L.fly]});
+ return true;
+}
+function flyJumper(z,d,car,dt){
+ const L=leapRules,e=z.fly=Math.min(1,z.fly+dt/L.fly);
+ z.p[0]=lerp(z.from[0],z.to[0],e);z.p[2]=lerp(z.from[1],z.to[1],e);z.p[1]=z.type.centre+4.4*e*(1-e)+.35*e;
+ const gap=carGap(car,z.p[0],z.p[2]);
+ if(gap<.35&&e>.25||e>=1&&gap<.8){
+  if(Math.hypot(car.vx,car.vz)>L.most||horde.over){z.p[1]=Math.min(z.p[1],1.1);dropZombie(z,[0,0,0],[0,0,0]);return}
+  const dx=z.p[0]-car.x,dz=z.p[2]-car.z,a=car.c*dx-car.s*dz,b=car.s*dx+car.c*dz,taken=horde.items.filter(o=>o.mode==='ride').map(o=>o.seat);
+  let seat=-1,least=Infinity;L.seats.forEach(([x,y],i)=>{const r=Math.hypot(a-x,b-y);if(!taken.includes(i)&&r<least){least=r;seat=i}});
+  if(seat>=0){
+   Object.assign(z,{mode:'ride',seat,hold:1,claw:0,v:[0,0,0],w:[0,0,0]});horde.riders++;
+   loose.knock++;loose.knockGain=.7;horde.shake=Math.min(1,horde.shake+.35);hordeSay('ride');return;
+  }
+ }
+ if(e>=1)Object.assign(z,{mode:'walk',crouch:-L.again,rise:1,v:[0,0,0]});
+}
+// Holding on. What counts is how hard the car swings sideways, so a slide or a
+// fast bend throws it off, and so does a bump into the barrier.
+function rideCar(z,d,car,dt,bump){
+ const L=leapRules,[a,b]=L.seats[z.seat],speed=Math.hypot(d.v,d.side),swing=speed*Math.abs(d.turn);
+ z.p=[car.x+car.c*a+car.s*b,1.1,car.z-car.s*a+car.c*b];z.age=0;
+ z.hold=bump?0:Math.min(1,z.hold+dt*(swing>L.swing?-(swing-L.swing)/L.shed:.3));
+ if((z.claw-=dt)<0&&!horde.over){z.claw=.34;show('claw',z.p[0],1.05,z.p[2],{vx:car.vx,vz:car.vz});loose.knock++;loose.knockGain=.22}
+ if(z.hold>0&&!horde.over)return;
+ // Off to the outside of the bend.
+ const out=-Math.sign(d.turn)||1,x=car.s*out,at=car.c*out;
+ z.p=[car.x+car.c*a+1.35*x,1.25,car.z-car.s*a+1.35*at];z.q=uprightTurn(d.yaw+1.6*out);z.v=[0,0,0];z.w=[0,0,0];horde.riders--;
+ dropZombie(z,[.8*car.vx+4*x,2.6,.8*car.vz+4*at],[5*at,3*out,-5*x]);
+ if(speed>6){show('hit',z.p[0],1.1,z.p[2],{dx:z.v[0],dy:2,dz:z.v[2],power:.9});killZombie(z,'shake')}
+}
 // Distance from a point to the outline of the car, in the plane.
 function carGap(car,x,z){
  const dx=x-car.x,dz=z-car.z,a=Math.abs(car.c*dx-car.s*dz)-2.3,b=Math.abs(car.s*dx+car.c*dz)-.94;
@@ -3920,7 +4086,7 @@ function walkZombie(z,d,car,dt){
  if(hilly&&(z.look=(z.look||0)+1)%6===1)followRoad(z,d);
  const aim=hilly&&z.via,dx=(aim?aim[0]:d.x)-z.p[0],dz=(aim?aim[1]:d.z)-z.p[2],range=aim?Math.hypot(d.x-z.p[0],d.z-z.p[2]):Math.hypot(dx,dz);
  z.age+=dt;z.rise=Math.min(1,z.rise+dt/1.1);
- if(range>(horde.left>hordeRules.few?hordeRules.lost:hordeRules.lostFew)&&z.age>6){z.mode='gone';z.p[1]=-9;horde.waiting++;return} // back in ahead of the car
+ if(range>(horde.left>hordeRules.few?hordeRules.lost:hordeRules.lostFew)+.9*Math.hypot(car.vx,car.vz)&&z.age>6){z.mode='gone';z.p[1]=-9;horde.waiting++;return} // back in ahead of the car
  // It heads for where the car is going to be, so it steps into its path.
  const ahead=aim?0:Math.min(hordeRules.lead,range/(Math.hypot(car.vx,car.vz)+1.2));
  const turn=wrapTurn(Math.atan2(-dz-car.vz*ahead,dx+car.vx*ahead)-z.yaw);
@@ -3930,12 +4096,12 @@ function walkZombie(z,d,car,dt){
  z.stride+=dt*z.pace*(z.runs?1.5:2.3);
  const fade=Math.exp(-dt*5);z.push[0]*=fade;z.push[1]*=fade;z.jolt[0]*=fade;z.jolt[1]*=fade;
  z.p[0]+=dt*(gait*Math.cos(z.yaw)+z.push[0]);z.p[2]+=dt*(-gait*Math.sin(z.yaw)+z.push[1]);
- z.p[1]=zombieType.centre-1.85*(1-z.rise)**2;z.q=uprightTurn(z.yaw);
+ z.p[1]=z.type.centre-1.85*z.type.tall*(1-z.rise)**2;z.q=uprightTurn(z.yaw);
 }
 const wrapTurn=a=>Math.atan2(Math.sin(a),Math.cos(a));
 function stepHorde(d,dt){
  if(!horde.on)return;
- horde.time+=dt;horde.shake=Math.max(0,horde.shake-dt*2.4);
+ horde.time+=dt;horde.shake=Math.max(0,horde.shake-dt*2.4);horde.hurt*=Math.exp(-dt*3.5);
  // A long run of kills pays once more when it ends.
  if((horde.streakAge+=dt)>=hordeRules.streak&&horde.streak){
   if(horde.streak>=8&&!horde.over){const bonus=10*horde.streak;horde.money+=bonus;horde.earned+=bonus;hordeSay('streak',{count:horde.streak,bonus})}
@@ -3943,12 +4109,17 @@ function stepHorde(d,dt){
  }
  const c=Math.cos(d.yaw),s=Math.sin(d.yaw),speed=Math.hypot(d.v,d.side);
  const car={x:d.x,z:d.z,c,s,turn:d.turn,vx:c*d.v+s*d.side,vz:-s*d.v+c*d.side};
+ horde.car=car;
+ const bump=Math.abs(speed-horde.pace)>1.2;horde.pace=speed; // a wall, within one step
  if(!horde.over)spawnZombies(d,dt);
  stepGun(d,dt);
  let biting=0,jx=0,jz=0;
  for(const z of horde.items){
   if(z.mode==='gone')continue;
-  const dx=z.p[0]-d.x,dz=z.p[2]-d.z,range=dx*dx+dz*dz,near=range<16;
+  if(z.fuse>=0&&(z.fuse-=dt)<=0){explode(z,d);continue}
+  if(z.mode==='ride'){rideCar(z,d,car,dt,bump);continue}
+  if(z.mode==='leap'){flyJumper(z,d,car,dt);continue}
+  const kind=zombieKinds[z.sort],dx=z.p[0]-d.x,dz=z.p[2]-d.z,range=dx*dx+dz*dz,near=range<16;
   if(z.mode==='sink'){z.p[1]-=dt*.45;if((z.sink+=dt)>1.6){z.mode='gone';z.p[1]=-9}continue}
   const gust=range<90?blastPush(z.p[0],z.p[2]):null;
   if(gust){
@@ -3956,14 +4127,16 @@ function stepHorde(d,dt){
    if(gust.size>.3){if(!z.dead){show('tear',z.p[0],.9,z.p[2],{dx:8*gust.x,dz:8*gust.z,power:.8});loseLimb(z,hordeRandom()<.5?'armL':'armR',z.v)}killZombie(z,'blast')}
   }
   if(z.mode==='walk'){
-   walkZombie(z,d,car,dt);
+   if(!(z.sort==='jumper'&&stalkCar(z,car,dt)))walkZombie(z,d,car,dt);
    if(!near||z.mode==='gone'||z.rise<.35)continue;
    const touch=carDepth(car,z.p[0],.6,z.p[2]);
    // A nudge at walking pace only shoves it aside.
-   if(touch&&dotted(touch.v,touch.n)>1.3)dropZombie(z,[0,0,0],[0,0,0]);
+   if(touch&&dotted(touch.v,touch.n)>.4*kind.hard)dropZombie(z,[0,0,0],[0,0,0]);
    else{
     if(touch){z.p[0]+=touch.n[0]*touch.depth;z.p[2]+=touch.n[2]*touch.depth}
-    if(carGap(car,z.p[0],z.p[2])<hordeRules.grabReach&&speed<hordeRules.grabSpeed)biting++;
+    const gap=carGap(car,z.p[0],z.p[2]);
+    if(gap<hordeRules.grabReach&&speed<hordeRules.grabSpeed)biting+=kind.bite;
+    if(z.sort==='bomb'&&gap<boomRules.near&&z.fuse<0&&!horde.over)z.fuse=boomRules.fuse;
     continue;
    }
   }
@@ -3978,11 +4151,11 @@ function stepHorde(d,dt){
     show('hit',z.p[0],Math.max(.35,z.p[1]),z.p[2],{dx:z.v[0],dy:2,dz:z.v[2],power:clamp(hit/7,.3,1.6)});
    }
    z.hitAt=horde.time;z.limp=1;
-   if(!z.dead&&z.blow>hordeRules.hard){
+   if(!z.dead&&z.blow>kind.hard){
     const tail=(z.p[0]-d.x)*c-(z.p[2]-d.z)*s<.3&&score.earning;
     killZombie(z,tail?'tail':'front');z.torn=z.blow;
     // The nose scoops it up and over instead of ploughing it along.
-    const lift=clamp(.24*z.blow,1,5.5)*(.6+.8*hordeRandom()),away=(hordeRandom()-.5)*.55*z.blow;
+    const lift=clamp(.24*z.blow,1,5.5)*(.6+.8*hordeRandom())*Math.min(1,100/z.type.mass),away=(hordeRandom()-.5)*.55*z.blow;
     z.v[1]+=lift;z.v[0]+=s*away;z.v[2]+=c*away;z.w[1]+=8*(hordeRandom()-.5);z.w[0]+=6*(hordeRandom()-.5);z.w[2]+=6*(hordeRandom()-.5);
    }
   }
@@ -4005,10 +4178,7 @@ function stepHorde(d,dt){
  }
  keepApart(dt);
  horde.biting=horde.over?0:Math.min(hordeRules.grabMost,biting);
- if(horde.biting){
-  horde.health-=dt*hordeRules.grabRate*horde.biting;
-  if(horde.health<=0){horde.health=0;horde.over=true;minigun.trigger=false;hordeSay('over',{wave:horde.wave,kills:horde.kills,earned:horde.earned})}
- }
+ if(!horde.over&&(horde.biting||horde.riders))hurtCar(dt*(hordeRules.grabRate*horde.biting+leapRules.rate*horde.riders),'torn');
 }
 // They share the road without standing inside each other.
 let apartIn=0;
@@ -4042,27 +4212,27 @@ function buyUpgrade(id){
  if(id==='belt')minigun.ammo=garageStats.size();
  return true;
 }
-// Aim is a point in car coordinates from the mouse, or null for the nearest one.
-const minigun={trigger:false,aim:null,ammo:0,yaw:0,spin:0,turn:0,wait:0,fired:0,range:60,shots:[],heat:0,kick:0,recoil:28,on:null};
-const gunMount={x:-.32,y:1.42,z:0,muzzle:.95};
+// The gun is bolted to the roof and points where the car points, so the player
+// aims with the car and a slide sweeps the road. From the drone nobody can judge
+// one degree, so the rounds are drawn towards a zombie close to that line: hold
+// is the angle, rad, side the same in metres for those right in front.
+const minigun={trigger:false,ammo:0,yaw:0,spin:0,turn:0,wait:0,fired:0,range:60,shots:[],heat:0,kick:0,recoil:28,on:null};
+const gunMount={x:-.32,y:1.42,z:0,muzzle:.95,hold:.10,side:.6};
 function readyGun(){Object.assign(minigun,{trigger:false,ammo:garageStats.size(),yaw:0,spin:0,wait:0,heat:0,kick:0});minigun.shots.length=0}
 function gunTarget(d){
- const c=Math.cos(d.yaw),s=Math.sin(d.yaw),line=minigun.aim&&Math.atan2(minigun.aim.z,minigun.aim.x-gunMount.x);
+ const c=Math.cos(d.yaw),s=Math.sin(d.yaw);
  let best=null,least=Infinity;
  for(const z of horde.items){
-  if(z.mode!=='walk'||z.rise<.5)continue;
+  if(z.mode!=='leap'&&(z.mode!=='walk'||z.rise<.5))continue;
   const dx=z.p[0]-d.x,dz=z.p[2]-d.z,x=c*dx-s*dz-gunMount.x,across=s*dx+c*dz,range=Math.hypot(x,across);
-  if(range>minigun.range||range<1.4)continue;
-  const angle=Math.atan2(across,x);
-  // With the mouse it helps only close to the line of aim, without it takes
-  // the nearest one, those ahead first.
-  const off=Math.abs(line===null?angle:wrapTurn(angle-line));
-  if(line!==null&&off*range>1.5+.02*range)continue;
-  // Stay on the one it already points at, or it only swings about.
-  const cost=(line!==null?off*range:range*(1+1.1*off))*(z===minigun.on?.55:1);
+  if(range>minigun.range||x<1.4)continue;
+  const angle=Math.atan2(across,x),off=Math.abs(angle)/Math.max(gunMount.hold,(gunMount.side+zombieKinds[z.sort].reach)/range);
+  if(off>1)continue;
+  // Stay on the one it already hits, or the fire only swings about.
+  const cost=range*(1+1.5*off)*(z===minigun.on?.6:1);
   if(cost<least){least=cost;best={angle,range,zombie:z}}
  }
- return best||(line===null?null:{angle:line,range:clamp(Math.hypot(minigun.aim.z,minigun.aim.x-gunMount.x),6,minigun.range),zombie:null});
+ return best||{angle:0,range:42,zombie:null};
 }
 function stepGun(d,dt){
  const size=garageStats.size();
@@ -4070,13 +4240,12 @@ function stepGun(d,dt){
  for(const t of minigun.shots)t.age+=dt;
  while(minigun.shots.length&&minigun.shots[0].age>.07)minigun.shots.shift();
  const want=minigun.trigger&&!horde.over,goal=gunTarget(d);
- minigun.on=goal?.zombie;
- const to=goal?wrapTurn(goal.angle-minigun.yaw):wrapTurn(-minigun.yaw);
- minigun.yaw=wrapTurn(minigun.yaw+clamp(to,-9*dt,9*dt));
+ minigun.on=goal.zombie;
+ minigun.yaw+=clamp(goal.angle-minigun.yaw,-5*dt,5*dt);
  const firing=want&&minigun.ammo>=1;
  minigun.spin=clamp(minigun.spin+dt*(firing?6:-1.2),0,1);minigun.heat=clamp(minigun.heat+dt*(firing&&minigun.spin>.8?.45:-.22),0,1);minigun.kick*=Math.exp(-dt*22);minigun.turn+=dt*34*minigun.spin;
  minigun.wait=Math.max(0,minigun.wait-dt);
- if(!firing||minigun.spin<.8||minigun.wait>0||!goal||Math.abs(to)>.35)return;
+ if(!firing||minigun.spin<.8||minigun.wait>0)return;
  minigun.wait+=1/garageStats.rate();minigun.ammo--;minigun.fired++;
  // One straight shot with a little spread. It goes through a few bodies.
  const angle=minigun.yaw+(.026+.022*minigun.heat)*(hordeRandom()+hordeRandom()-1),c=Math.cos(d.yaw),s=Math.sin(d.yaw);
@@ -4090,36 +4259,40 @@ function stepGun(d,dt){
  const line=[];
  for(const z of horde.items){
   const lying=z.mode==='down'&&z.p[1]>.3;
-  if(!lying&&(z.mode!=='walk'||z.rise<.5))continue;
+  if(!lying&&z.mode!=='leap'&&(z.mode!=='walk'||z.rise<.5))continue;
   const dx=z.p[0]-ox,dz=z.p[2]-oz,along=dx*wx+dz*wz,miss=Math.abs(dx*wz-dz*wx);
-  if(along>1&&along<minigun.range&&miss<.46)line.push([along,z,lying]);
+  if(along>1&&along<minigun.range&&miss<zombieKinds[z.sort].reach)line.push([along,z,lying]);
  }
  line.sort((a,b)=>a[0]-b[0]);
- let power=1,reach=0;
- for(const [along,z,lying] of line.slice(0,1+garageStats.pierce())){
+ let power=1,reach=0,left=1+garageStats.pierce();
+ for(const [along,z,lying] of line){
+  if(!left)break;
   strikeZombie(z,lying,wx,wz,power);power*=.75;reach=along;
+  left=z.sort==='fat'&&!lying?0:left-1; // nothing comes out of the back of a fat one
  }
  // What is left of it digs into the road.
- const stopped=line.length>garageStats.pierce(),end=stopped?reach:Math.max(reach+2+5*hordeRandom(),Math.min(minigun.range,goal.range*(.96+.1*hordeRandom())+(goal.zombie?4*hordeRandom():0)));
+ const stopped=!left,end=stopped?reach:Math.max(reach+2+5*hordeRandom(),Math.min(minigun.range,goal.range*(.96+.1*hordeRandom())+(goal.zombie?4*hordeRandom():0)));
  if(!stopped)show('dust',ox+wx*end,.05,oz+wz*end,{dx:wx,dz:wz});
  minigun.shots.push({age:0,x:mx,z:mz,dx:wx,dz:wz,length:Math.max(.5,end-gunMount.muzzle),drop:stopped?.35:1.45});
 }
 function strikeZombie(z,lying,wx,wz,power){
- const high=.75+.75*hordeRandom();
+ const high=(z.mode==='leap'?z.p[1]-.4:.75)+.75*hordeRandom(),fat=z.sort==='fat';
  show('hit',z.p[0]-.12*wx,lying?z.p[1]:high,z.p[2]-.12*wz,{dx:7*wx,dy:1.6,dz:7*wz,power:.55*power+.25});
  if(lying){ // keeps a falling body dancing
-  z.v[0]+=1.1*wx;z.v[2]+=1.1*wz;z.v[1]+=.55;z.w[0]+=1.6*wz;z.w[2]-=1.6*wx;z.limp=1;
+  const k=Math.min(1,90/z.type.mass);
+  z.v[0]+=1.1*k*wx;z.v[2]+=1.1*k*wz;z.v[1]+=.55*k;z.w[0]+=1.6*k*wz;z.w[2]-=1.6*k*wx;z.limp=1;
   if(hordeRandom()<.10)loseLimb(z,['head','armL','armR'][Math.floor(3*hordeRandom())],[5*wx,2,5*wz]);
   if(!z.dead)killZombie(z,'gun');
   return;
  }
  z.hp-=garageStats.damage()*power;z.wound++;
- z.push[0]+=1.3*wx;z.push[1]+=1.3*wz;z.jolt[0]=wx;z.jolt[1]=wz;
- const luck=hordeRandom();
+ const shove=fat?.10:1.3,sway=fat?.25:1;
+ z.push[0]+=shove*wx;z.push[1]+=shove*wz;z.jolt[0]=sway*wx;z.jolt[1]=sway*wz;
+ const luck=fat&&z.hp>8?1:hordeRandom(); // a fat one comes apart only at the end
  if(luck<.07){loseLimb(z,'head',[4*wx,2,4*wz]);z.hp=0}
  else if(luck<.24)loseLimb(z,luck<.155?'armL':'armR',[5*wx,1,5*wz]);
  if(z.hp>0)return;
- const force=3.4+2.4*hordeRandom()+garage.gun;
+ const force=(3.4+2.4*hordeRandom()+garage.gun)*Math.min(1,100/z.type.mass);
  dropZombie(z,[force*wx,1+1.3*hordeRandom(),force*wz],[3.2*wz,3*(hordeRandom()-.5),-3.2*wx]);
  show('tear',z.p[0],1.1,z.p[2],{dx:5*wx,dz:5*wz,power:.45});
  killZombie(z,'gun');
@@ -4416,6 +4589,7 @@ function stepDrive(dt){
   const bx=circuit.width/2-.36-2.45*c-1.11*s,bz=circuit.depth/2-.36-2.45*s-1.11*c;
   const x=clamp(d.x,-bx,bx),z=clamp(d.z,circuit.centreZ-bz,circuit.centreZ+bz);
   if(x!==d.x||z!==d.z)wall={impact:wallContact(d,x,z),rear:false};
+  if(wall)padStruck(wall.impact);
   stepBlast(d,h);stepLoose(d,h);stepTargets(d,h);
   stepScore(d,h,!automatic&&!passage&&d.active&&!d.locking,wall);
   if(horde.on)stepHorde(d,h);
@@ -9825,15 +9999,16 @@ const gore=(()=>{
   float r=length(q);if(r>1.)discard;
   vec2 s=q*1.7+k.z*vec2(17.3,9.1);
   float torn=.62*soft2(s*1.5+k.y*.7)+.38*soft2(s*3.7-k.y*1.3);
-  if(k.x>2.5){ // flame at the muzzle
-   float body=1.-r-.55*torn;float a=smoothstep(0.,.25,body);
-   gl_FragColor=vec4(mix(vec3(1.5,.42,.06),vec3(2.6,1.9,1.),smoothstep(.15,.5,body)),a*k.w);return;
+  if(k.x>2.5){ // flame at the muzzle, 4: a ball of fire that cools down
+   float cool=k.x>3.5?k.y:0.,body=1.-r-(.55+.5*cool)*torn;float a=smoothstep(0.,.25,body);
+   vec3 fire=mix(vec3(1.5,.42,.06),vec3(2.6,1.9,1.),smoothstep(.15+.35*cool,.5+.45*cool,body));
+   gl_FragColor=vec4(mix(fire,vec3(.42,.055,.015),smoothstep(.25,.95,cool)*(1.-.55*body)),a*k.w);return;
   }
   float body=1.02-r-torn*(.42+.55*k.y);
   float a=smoothstep(0.,mix(.16,.42,k.y),body)*k.w*smoothstep(-.02,.22,low);
   if(a<.01)discard;
   vec3 n=normalize(vec3(q.x,.55+.8*(torn-.4)+q.y*.7,.6));
-  vec3 base=k.x<.5?vec3(.62,.63,.68):k.x<1.5?vec3(.40,.36,.33):vec3(.115,.009,.011);
+  vec3 base=k.x<-.5?vec3(.105,.098,.10):k.x<.5?vec3(.62,.63,.68):k.x<1.5?vec3(.40,.36,.33):vec3(.115,.009,.011);
   float shade=.62+.38*smoothstep(.30,.42,q.y*.5+torn*.8);
   gl_FragColor=vec4(base*shade*lightHere(P,n)*1.25,a);
  }`,3);
@@ -9868,12 +10043,13 @@ const gore=(()=>{
    // Loose drops around the pool.
    vec2 cell=q*7.+k.z*20.,id=floor(cell);float near=length(fract(cell)-.5-.25*vec2(speck(id+3.)-.5,speck(id+7.)-.5));
    a=max(a,step(.62,speck(id))*(1.-smoothstep(.16,.24,near))*(1.-smoothstep(.75,.98,r)));
-   a*=k.w;
+   a*=min(1.,k.w);
   }
   if(a<.02)discard;
   vec3 v=normalize(cameraPosition-P),light=lightHere(P,vec3(0.,1.,0.));
   float wet=pow(max(0.,soft2(q*6.+k.z*50.)),3.);
   float thick=smoothstep(.0,.5,a)*(.75+.5*soft2(q*3.+k.z*23.));
+  if(k.w>1.5){gl_FragColor=vec4(vec3(.012,.010,.010)*(light+.03),a*.85);return;} // scorched road
   gl_FragColor=vec4(vec3(.062,.0022,.0036)*thick*(light+.03)+vec3(.35,.28,.30)*light*.085*wet,a*.92);
  }`,1,{polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
  // Torn off parts are solid and share the look of the zombies.
@@ -9888,7 +10064,7 @@ const gore=(()=>{
    return [name,{nodes,next:0,items:Array.from({length:goreShape.limbs},()=>({on:false,p:[0,0,0],v:[0,0,0],q:new T.Quaternion(),spin:V(0,0,0),age:0,bleed:0}))}]}));
  return {holder,none,meat,limbs,puffs,puffAt,puffLook,drops,dropAt,dropWay,stains,stainAt,stainLook,
   puff:Array.from({length:goreShape.puffs},()=>({life:0,age:1})),drop:Array.from({length:goreShape.drops},()=>({on:false})),
-  nextPuff:0,nextDrop:0,nextStain:0,stainCount:0,fresh:false,pools:[],prints:[0,1,2,3].map(()=>({wet:0,x:0,z:0})),time:0,flash:0,smoke:0,dirt:0,last:[0,0]};
+  nextPuff:0,nextDrop:0,nextStain:0,stainCount:0,fresh:false,pools:[],prints:[0,1,2,3].map(()=>({wet:0,x:0,z:0})),time:0,flash:0,smoke:0,dirt:0,last:[0,0],boom:{x:0,z:0,light:0}};
 })();
 const any=(a,b)=>a+(b-a)*Math.random();
 function addPuff(kind,x,y,z,v,size,grow,life,strength,drag=2.2,rise=0){
@@ -9902,7 +10078,7 @@ function addStain(x,z,length,width,angle,strength){
  const i=gore.nextStain++%goreShape.stains,h=groundAt(x,z).height+.012;
  gore.stainAt.set([x,h,z,angle],4*i);gore.stainLook.set([length,width,Math.random(),strength],4*i);
  gore.stainCount=Math.min(goreShape.stains,Math.max(gore.stainCount,i+1));gore.fresh=true;
- if(strength>0&&length>.4){gore.pools.push([x,z,.62*length]);if(gore.pools.length>90)gore.pools.shift()}
+ if(strength>0&&strength<1.5&&length>.4){gore.pools.push([x,z,.62*length]);if(gore.pools.length>90)gore.pools.shift()}
 }
 function addLimb(part,x,y,z,v){
  const set=gore.limbs[part.startsWith('arm')?'arm':part],it=set.items[set.next++%goreShape.limbs];
@@ -9912,7 +10088,7 @@ function addLimb(part,x,y,z,v){
 function cleanGore(){
  for(const p of gore.puff)p.age=p.life=0;for(const d of gore.drop)d.on=false;
  for(const set of Object.values(gore.limbs))for(const it of set.items)it.on=false;
- gore.nextStain=gore.stainCount=0;gore.pools.length=0;gore.fresh=true;gore.dirt=0;for(const w of gore.prints)w.wet=0;
+ gore.nextStain=gore.stainCount=0;gore.pools.length=0;gore.fresh=true;gore.dirt=gore.boom.light=0;for(const w of gore.prints)w.wet=0;
 }
 // Blood leaves along the blow in a cone, a fine mist hangs where it started.
 function spray(x,y,z,dx,dy,dz,power,count){
@@ -9936,6 +10112,19 @@ const goreWords={
   for(let i=0;i<3;i++)addStain(e.x+e.dx*any(.1,.4)+any(-.8,.8),e.z+e.dz*any(.1,.4)+any(-.8,.8),any(.2,.6),any(.15,.35),a+any(-.4,.4),.95);
  },
  limb:e=>addLimb(e.part,e.x,e.y,e.z,e.v),
+ // Fire first, thrown out fast and stopped by the air, then heavy smoke that
+ // rises out of it. The light reaches the road, the car and the others.
+ boom(e){
+  Object.assign(gore.boom,{x:e.x,z:e.z,light:1});
+  for(let i=0;i<13;i++){const a=any(0,6.283),v=any(1,8);addPuff(4,e.x+any(-.3,.3),any(.4,1.3),e.z+any(-.3,.3),[v*Math.cos(a),any(.5,6),v*Math.sin(a)],any(.55,1.0),any(.9,1.7),any(.28,.55),.95,5,1.5)}
+  for(let i=0;i<14;i++){const a=any(0,6.283),v=any(7,17);addPuff(4,e.x,any(.5,1.1),e.z,[v*Math.cos(a),any(2,9),v*Math.sin(a)],any(.06,.14),.4,any(.35,.7),1,1.6,-3)}
+  for(let i=0;i<15;i++){const a=any(0,6.283),v=any(.5,5);addPuff(-1,e.x+any(-.5,.5),any(.4,1.4),e.z+any(-.5,.5),[v*Math.cos(a),any(.4,3),v*Math.sin(a)],any(.5,.9),any(1.4,2.6),any(1.3,2.6),.74,2.6,.9)}
+  for(let i=0;i<9;i++){const a=i/9*6.283+any(-.3,.3);addPuff(1,e.x+.6*Math.cos(a),.2,e.z+.6*Math.sin(a),[9*Math.cos(a),.4,9*Math.sin(a)],any(.3,.5),any(1.6,2.6),any(.6,1.1),.5,3.4)}
+  spray(e.x,e.y,e.z,0,3,0,3.2,46);
+  addStain(e.x,e.z,any(2.2,2.8),any(2,2.6),any(0,6),2);
+ },
+ // Nails on the bodywork.
+ claw(e){for(let i=0;i<3;i++)addPuff(4,e.x+any(-.3,.3),e.y,e.z+any(-.3,.3),[e.vx+any(-2,2),any(1,3),e.vz+any(-2,2)],any(.025,.05),.2,any(.12,.25),1,1,-4)},
  dust(e){
   for(let i=0;i<2;i++)addPuff(1,e.x+any(-.1,.1),.12,e.z+any(-.1,.1),[-.9*e.dx+any(-.7,.7),any(1.2,3.2),-.9*e.dz+any(-.7,.7)],any(.12,.22),any(1.1,2),any(.5,.9),.62,3);
   for(let i=0;i<3;i++)addDrop(2,e.x,.06,e.z,[any(-1.6,1.6)-e.dx,any(1.5,4),any(-1.6,1.6)-e.dz],any(.012,.026),.012);
@@ -9949,14 +10138,16 @@ const goreWords={
  }
 };
 function stepPuffs(dt){
- const {puff,puffAt,puffLook,puffs}=gore;let n=0;
+ const {puff,puffAt,puffLook,puffs}=gore,c=Math.cos(driver.yaw),s=Math.sin(driver.yaw);let n=0;
  for(const p of puff){
   if(p.age>=p.life)continue;
   p.age+=dt;const t=p.age/p.life;if(t>=1)continue;
   const slow=Math.exp(-p.drag*dt);for(let i=0;i<3;i++)p.v[i]*=slow;
   p.x+=dt*p.v[0];p.y+=dt*(p.v[1]+p.rise);p.z+=dt*p.v[2];
   const size=p.size*(1+(p.kind===3?0:p.grow)*(1-(1-t)*(1-t)));if(p.y<.35*size)p.y=.35*size;
-  puffAt.set([p.x,p.y,p.z,size*1.35],4*n);puffLook.set([p.kind,t,p.seed,p.strength*(p.kind===3?1:Math.min(1,(1-t)*1.7))],4*n);n++;
+  // The car drives into the smoke of its own gun: thin over the body and behind it, or it hides the car from the drone.
+  let thin=1;if(p.kind===0){const x=p.x-driver.x,z=p.z-driver.z,a=c*x-s*z,b=s*x+c*z;thin=1-.97*sat((.9+size-a)/.8)*sat((12+a)/3)*sat((1.5+size-Math.abs(b))/.8)}
+  puffAt.set([p.x,p.y,p.z,size*1.35],4*n);puffLook.set([p.kind,t,p.seed,thin*p.strength*(p.kind===3?1:Math.min(1,(1-t)*1.7))],4*n);n++;
  }
  puffs.geometry.instanceCount=n;puffs.visible=n>0;
  if(n)puffs.geometry.attributes.at.needsUpdate=puffs.geometry.attributes.look.needsUpdate=true;
@@ -10038,6 +10229,9 @@ function stepGore(){
  if(gore.fresh){const g=gore.stains.geometry;g.instanceCount=gore.stainCount;g.attributes.at.needsUpdate=g.attributes.look.needsUpdate=true;gore.fresh=false}
  gore.stains.visible=gore.stainCount>0;
  gore.flash*=Math.exp(-dt*30);U.gunFlash.value.set(-.32+(gunMount.muzzle+.25)*Math.cos(a),1.6,(gunMount.muzzle+.25)*Math.sin(a),horde.on?2.6*gore.flash*any(.6,1):0);
+ // There is one light for both, an explosion outshines the muzzle.
+ gore.boom.light*=Math.exp(-dt*7);
+ if(horde.on&&gore.boom.light>.05){const dx=gore.boom.x-driver.x,dz=gore.boom.z-driver.z;U.gunFlash.value.set(c*dx-s*dz,1.5,s*dx+c*dz,Math.min(34,5+.9*(dx*dx+dz*dz))*gore.boom.light)} // next to the car less, or it turns white
  gore.dirt*=Math.exp(-dt*.012);U.gore.value=horde.on?gore.dirt:0;
 }
 // Fresh hits shake the view, steady fire only makes it tremble.
@@ -10054,7 +10248,7 @@ function shakeView(){
 // cones, so the headlights throw their shadows without further work.
 const hordeView=(()=>{
  const skin=mat([.66,.86,.52],6,0),cloth=mat([.17,.18,.28],6,0),shirts=[mat([.36,.42,.68],6,0),mat([.78,.27,.17],6,0)],
-  eyes=mat([1.5,1.15,.30],3,0);
+  eyes=mat([1.5,1.15,.30],3,0),raw=mat([.80,.33,.27],6,0),apron=mat([.66,.62,.50],6,0),glow=mat([1.9,.62,.08],3,0);
  const block=(w,h,d,x,y,z)=>new T.BoxGeometry(w,h,d).translate(x,y,z);
  const eyePair=()=>{ // one geometry with both, a faint glint from far away
   const g=block(.03,.045,.13,.15,.18,0);
@@ -10063,17 +10257,25 @@ const hordeView=(()=>{
   const e=new T.BufferGeometry();e.setAttribute('position',new T.Float32BufferAttribute(out,3));
   e.setAttribute('uv',new T.Float32BufferAttribute(flat,2));e.computeVertexNormals();return e;
  };
+ const green=['plain','bomb','fat'];
  // Pivot of each part, then its box around that pivot. Forward is +X.
  const parts=[
-  {at:[0,1.47,0],m:skin,g:block(.23,.27,.21,.03,.15,0),kind:'head',of:'head'},
+  {at:[0,1.47,0],m:skin,g:block(.23,.27,.21,.03,.15,0),kind:'head',of:'head',only:green},
+  {at:[0,1.47,0],m:raw,g:block(.25,.25,.20,.05,.14,0),kind:'head',of:'head',only:['jumper']},
   {at:[0,1.47,0],m:eyes,g:eyePair(),kind:'head',of:'head'},
-  {at:[0,.88,0],m:shirts[0],g:block(.24,.60,.44,0,.30,0),kind:'chest',tint:0},
-  {at:[0,.88,0],m:shirts[1],g:block(.24,.60,.44,0,.30,0),kind:'chest',tint:1},
-  ...[-1,1].map(s=>({at:[0,1.40,s*.27],m:skin,g:block(.12,.60,.11,0,-.28,0),kind:'arm',s,of:s<0?'armL':'armR'})),
+  {at:[0,.88,0],m:shirts[0],g:block(.24,.60,.44,0,.30,0),kind:'chest',tint:0,only:['plain','bomb']},
+  {at:[0,.88,0],m:shirts[1],g:block(.24,.60,.44,0,.30,0),kind:'chest',tint:1,only:['plain','bomb']},
+  // The dangerous kinds are told apart by their outline from far away: lean and
+  // skinned on all fours, a barrel in an apron, a glowing belly.
+  {at:[0,.88,0],m:raw,g:block(.20,.62,.32,0,.30,0),kind:'chest',only:['jumper']},
+  {at:[0,.80,0],m:apron,g:block(.40,.70,.46,.02,.36,0),kind:'chest',only:['fat']},
+  {at:[0,.80,0],m:skin,g:new T.SphereGeometry(.30,12,9).scale(.85,1,.95).translate(.10,.22,0),kind:'chest',only:['fat']},
+  {at:[0,1.02,0],m:glow,g:new T.SphereGeometry(.27,14,10).scale(1.05,1.15,1).translate(.12,.05,0),kind:'belly',only:['bomb']},
+  ...[-1,1].flatMap(s=>[[skin,green],[raw,['jumper']]].map(([m,only])=>({at:[0,1.40,s*.27],m,g:block(.12,.60,.11,0,-.28,0),kind:'arm',s,of:s<0?'armL':'armR',only}))),
   // What is left where a part came off, and a wound once it has been hit.
   ...[['head',0,1.49],['armL',-.24,1.38],['armR',.24,1.38]].map(([of,z,y])=>({at:[0,y,z],m:gore.meat,g:block(.15,.10,.13,0,0,0),kind:'stump',of})),
   {at:[0,.88,0],m:gore.meat,g:block(.05,.26,.24,.11,.34,.03),kind:'wound'},
-  ...[-1,1].map(s=>({at:[0,.90,s*.12],m:cloth,g:block(.16,.88,.16,0,-.45,0),kind:'leg',s}))];
+  ...[-1,1].flatMap(s=>[[cloth,green],[raw,['jumper']]].map(([m,only])=>({at:[0,.90,s*.12],m,g:block(.16,.88,.16,0,-.45,0),kind:'leg',s,only})))];
  const none=new T.Matrix4().makeScale(0,0,0);
  for(const p of parts){
   p.node=new T.InstancedMesh(p.g,p.m,hordeRules.pool);p.node.frustumCulled=false;p.node.visible=false;
@@ -10093,13 +10295,19 @@ const hordeView=(()=>{
  for(const x of [.2,.6])mesh(barrels,new T.CylinderGeometry(.062,.062,.03,14).rotateZ(PI/2),grip,x,0,0);
  // Thin warm streaks. The first frame draws one of zero size, so the shader
  // is ready long before the first shot.
- const streaks=new T.InstancedMesh(new T.BoxGeometry(1,1,1).translate(.5,0,0),new T.ShaderMaterial({transparent:true,depthWrite:false,
+ const streaks=new T.InstancedMesh(new T.BoxGeometry(1,1,1).translate(.5,0,0),new T.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,
   vertexShader:looseLiftGL.replace('#ifdef LOOSE','#if 1')+'varying float t;void main(){t=position.x;gl_Position=projectionMatrix*viewMatrix*vec4(lifted((modelMatrix*instanceMatrix*vec4(position,1.)).xyz),1.);}',
   fragmentShader:'varying float t;void main(){gl_FragColor=vec4(mix(vec3(1.7,.75,.20),vec3(2.6,1.9,1.),t*t),.95*smoothstep(0.,.7,t));}',
   blending:T.CustomBlending,blendSrc:T.SrcAlphaFactor,blendDst:T.OneMinusSrcAlphaFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor}),24);
  const holder=group();holder.add(streaks);looseRoot.add(holder);
  streaks.frustumCulled=false;streaks.renderOrder=3;streaks.setMatrixAt(0,none);streaks.count=1;
- return {parts,none,turret,barrels,streaks,hot};
+ // Where the gun points: dashes of light on the road ahead of the nose.
+ const sight=new T.InstancedMesh(new T.PlaneGeometry(1,1).rotateX(-PI/2),new T.ShaderMaterial({uniforms:Object.assign({},U,{power:{value:.4}}),transparent:true,depthWrite:false,side:T.DoubleSide,
+  vertexShader:looseLiftGL.replace('#ifdef LOOSE','#if 1')+'varying vec3 q;void main(){vec4 a=modelMatrix*instanceMatrix*vec4(position,1.);q=vec3(position.xz*2.,length((modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xz));gl_Position=projectionMatrix*viewMatrix*vec4(lifted(a.xyz),1.);}',
+  fragmentShader:'uniform float power;varying vec3 q;void main(){float a=(1.-smoothstep(.5,1.,abs(q.y)))*(1.-smoothstep(.8,1.,abs(q.x)))*(1.-smoothstep(26.,46.,q.z));gl_FragColor=vec4(1.6,.30,.12,a*power);}',
+  blending:T.CustomBlending,blendSrc:T.SrcAlphaFactor,blendDst:T.OneMinusSrcAlphaFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor}),12);
+ holder.add(sight);sight.frustumCulled=false;sight.renderOrder=2;for(let i=0;i<12;i++)sight.setMatrixAt(i,none);
+ return {parts,none,turret,barrels,streaks,sight,hot,glow};
 })();
 // The copies that cast headlight shadows follow the originals.
 function hordeVisible(on){
@@ -10108,37 +10316,72 @@ function hordeVisible(on){
   for(const copy of headRoot.children)if(copy.instanceMatrix===p.node.instanceMatrix)copy.visible=on;
  }
  hordeView.turret.visible=on;
+ // Off, one dash of zero size stays, so its shader is ready from the start.
+ hordeView.sight.count=on?12:1;if(!on){hordeView.sight.setMatrixAt(0,hordeView.none);hordeView.sight.instanceMatrix.needsUpdate=true}
 }
-const hordeScratch={whole:new T.Matrix4(),part:new T.Matrix4(),q:new T.Quaternion(),turn:new T.Quaternion(),lean:new T.Euler(),aim:new T.Euler(0,0,0,'YXZ'),p:V(),foot:V(),one:V(1,1,1)};
+// How each kind stretches the plain body, part by part: along, up, across.
+const kindShape={
+ plain:{},bomb:{},
+ jumper:{head:[.95,.95,.9],arm:[.95,1.38,.95],leg:[.85,1,.85]},
+ fat:{head:[.95,.9,1],chest:[1.65,1.12,1.75],arm:[1.75,1.05,1.75],leg:[1.7,.95,1.7],stump:[1.4,1,1.4],wound:[1.2,1.2,1.4]}
+};
+const seatHeight=[.80,.80,.93]; // bonnet, bonnet, boot
+const hordeScratch={size:V(),ride:new T.Matrix4(),whole:new T.Matrix4(),part:new T.Matrix4(),q:new T.Quaternion(),turn:new T.Quaternion(),lean:new T.Euler(),aim:new T.Euler(0,0,0,'YXZ'),p:V(),foot:V(),one:V(1,1,1)};
 function showHorde(){
- const {whole,part,q,turn,lean,aim,p,foot,one}=hordeScratch,{parts,none,turret,barrels,streaks,hot}=hordeView;
+ const {whole,part,q,turn,lean,aim,p,foot,one,size,ride}=hordeScratch,{parts,none,turret,barrels,streaks,sight,hot,glow}=hordeView;
  stepGore();
+ const beat=.72+.28*Math.sin(horde.time*7);glow.uniforms.pigment.value.set(2.1*beat,.70*beat*beat,.09);
+ looseRoot.updateMatrix();ride.copy(looseRoot.matrix).invert().multiply(car.matrix);
  horde.items.forEach((z,i)=>{
   if(z.mode==='gone'){for(const v of parts)v.node.setMatrixAt(i,none);return}
-  const walking=z.mode==='walk',step=walking?Math.sin(z.stride*2):0,flop=z.limp*Math.sin(horde.time*17+i);
+  const walking=z.mode==='walk',leaping=z.mode==='leap',riding=z.mode==='ride',jumper=z.sort==='jumper',shape=kindShape[z.sort],{wide,tall}=z.type;
+  const step=walking?Math.sin(z.stride*2):0,flop=z.limp*Math.sin(horde.time*17+i),duck=walking&&z.crouch>0?Math.min(1,z.crouch/.12):0;
   q.set(...z.q);
-  if(walking){
+  if(leaping)q.multiply(turn.setFromEuler(lean.set(0,0,-.35-.75*z.fly)));
+  else if(walking&&jumper){ // on all fours, low before the leap
+   q.multiply(turn.setFromEuler(lean.set(.10*Math.sin(z.stride*2),0,-1.02-.10*duck-.08*step)));q.premultiply(turn.setFromEuler(lean.set(.42*z.jolt[1],0,-.42*z.jolt[0])));
+  }else if(walking){
    q.multiply(turn.setFromEuler(lean.set(.07*Math.sin(z.stride),0,(z.runs?-.30:-.13)-.05*step))); // stooped, rocking
    // A bullet throws the upper body back.
    q.premultiply(turn.setFromEuler(lean.set(.42*z.jolt[1],0,-.42*z.jolt[0])));
   }
-  foot.set(0,-z.type.centre,0).applyQuaternion(q);
-  whole.compose(p.set(...z.p).add(foot),q,one);
+  if(riding){ // kneels on the car and hammers at it, moves with the body
+   const [a,b]=leapRules.seats[z.seat],loose=1-z.hold;
+   whole.compose(p.set(a,seatHeight[z.seat]+S.lift-.40,b),q.setFromEuler(lean.set(.5*loose*Math.sin(horde.time*19),a>0?PI:0,-.62-.18*Math.sin(horde.time*18+i),'YXZ')),one).premultiply(ride);lean.order='XYZ';
+  }else{
+   foot.set(0,-z.type.centre,0).applyQuaternion(q);
+   whole.compose(p.set(...z.p).add(foot),q,one);
+   if(walking&&jumper)whole.elements[13]-=.30+.22*duck; // the hips come down with the legs bent
+  }
   for(const v of parts){
-   if(v.tint!==undefined&&v.tint!==z.tint){v.node.setMatrixAt(i,none);continue}
+   if(v.tint!==undefined&&v.tint!==z.tint||v.only&&!v.only.includes(z.sort)){v.node.setMatrixAt(i,none);continue}
    if(v.of&&!!z.lost[v.of]!==(v.kind==='stump')||v.kind==='wound'&&!z.wound){v.node.setMatrixAt(i,none);continue}
    let bend=0,side=0;
    if(v.kind==='head'){bend=walking?-.12+.10*Math.sin(z.stride*1.3+i):.5*flop;side=walking?.16*Math.sin(z.stride*.9+2*i):.3*flop}
    else if(v.kind==='arm')bend=walking?(z.runs?1.15+.55*Math.sin(z.stride*2+v.s*1.5):1.28+.17*Math.sin(z.stride*1.6+v.s+i)):1.1*z.limp*Math.sin(horde.time*13+v.s*2+i)+.35;
    else if(v.kind==='leg')bend=walking?(z.runs?.80:.42)*step*v.s*z.rise:.7*z.limp*Math.sin(horde.time*11+v.s*1.7+i)+.1*v.s;
-   part.compose(p.set(...v.at),turn.setFromEuler(lean.set(side,0,bend)),one).premultiply(whole);
+   if(v.kind==='arm'){
+    if(riding)bend=1.75+.95*Math.sin(horde.time*18+v.s*1.6+i);else if(leaping)bend=2.7;
+    else if(walking&&jumper)bend=(duck?.9:1.05)+(1-duck)*.75*Math.sin(z.stride*2+v.s*1.5);
+   }else if(v.kind==='leg'){if(riding)bend=1.75;else if(leaping)bend=-.35-.3*v.s;else if(walking&&jumper)bend=1.35+(1-duck)*.6*Math.sin(z.stride*2-v.s*1.5)}
+   else if(v.kind==='head'&&jumper&&!z.dead)bend+=.85;
+   const k=shape[v.kind],swell=v.kind==='belly'?z.fuse>=0?1.25+.35*Math.sin(horde.time*55):1:1;
+   if(k)size.set(...k);else size.set(swell,swell,swell);
+   part.compose(p.set(v.at[0]*wide,v.at[1]*tall,v.at[2]*wide),turn.setFromEuler(lean.set(side,0,bend)),size).premultiply(whole);
    v.node.setMatrixAt(i,part);
   }
  });
  for(const v of parts)v.node.instanceMatrix.needsUpdate=true;
- turret.matrix.compose(p.set(gunMount.x,S.cabin.roof+S.lift+.03,gunMount.z),turn.setFromEuler(lean.set(0,-minigun.yaw,0)),one).premultiply(car.matrix);
+ turret.matrix.compose(p.set(gunMount.x,S.cabin.roof+S.lift+.03,gunMount.z),turn.identity(),one).premultiply(car.matrix);
  turret.matrixWorldNeedsUpdate=true;barrels.rotation.x=minigun.turn;barrels.position.x=.26-.07*minigun.kick;
- const glow=minigun.heat**2;hot.uniforms.pigment.value.set(.05+2.6*glow,.055+.42*glow,.062+.05*glow);
+ const red=minigun.heat**2;hot.uniforms.pigment.value.set(.05+2.6*red,.055+.42*red,.062+.05*red);
+ // The sight follows the road and lights up while firing.
+ {
+  const c=Math.cos(driver.yaw),s=Math.sin(driver.yaw),lit=minigun.trigger&&minigun.ammo>=1?.85:.45;
+  sight.material.uniforms.power.value=horde.over?0:minigun.ammo<1?.12:lit;turn.setFromEuler(aim.set(0,driver.yaw,0));
+  for(let i=0;i<12;i++){const x=6+3.5*i;sight.setMatrixAt(i,part.compose(p.set(driver.x+c*x,.035,driver.z-s*x),turn,foot.set(1.6,1,.15)))}
+  sight.instanceMatrix.needsUpdate=true;
+ }
  const height=S.cabin.roof+S.lift+.19;
  streaks.count=Math.min(24,minigun.shots.length);
  for(let i=0;i<streaks.count;i++){
@@ -12404,6 +12647,8 @@ function createCarSynth(rate){
  // the whine of the motor. Three voices, so rounds may overlap. A body that
  // gives way is a wet slap.
  const rounds=[0,1,2].map(()=>({age:9,gain:0,low:62}));let nextRound=0,whine=0,motorSpin=0,slapAge=9,slapGain=0;
+ // An explosion: a sharp front, a body that falls in pitch and a long rumble.
+ let burstAge=9,burstGain=0;const burstLow=lowpass(150),burstAir=lowpass(1100);
  const gunBody=mode(168,120),wetShell=mode(240,170),wetLow=lowpass(520);
  const shadeL=lowpass(1250),shadeR=lowpass(1250);
  const gust=(k,x)=>{const a=gustAir[k](x);return .78*(a-gustCut[k](a))+.5*gustLow[k](x)};
@@ -12423,8 +12668,9 @@ function createCarSynth(rate){
    if(s.boom>last.boom){boomAge=0;boomGain=s.boomGain}
    if(s.gun>last.gun)Object.assign(rounds[nextRound++%3],{age:0,gain:.86+.14*noise(),low:58+7*noise()});
    if(s.wet>last.wet){slapAge=0;slapGain=s.wetGain}
+   if(s.burst>last.burst){burstAge=0;burstGain=s.burstGain}
   }
-  if(s.reset){for(const v of shots)v.end=0;impact=knock=0;boomAge=slapAge=9;for(const v of rounds)v.age=9;for(const v of gusts)v.age=9;rpm=s.rpm;load=s.load;throttle=s.gas}
+  if(s.reset){for(const v of shots)v.end=0;impact=knock=0;boomAge=slapAge=burstAge=9;for(const v of rounds)v.age=9;for(const v of gusts)v.age=9;rpm=s.rpm;load=s.load;throttle=s.gas}
   last=s;
  }
  function render(l,r){
@@ -12582,6 +12828,10 @@ function createCarSynth(rate){
     }
     boom+=.66*gas+.66*thump+.85*snap+1.1*gunBody(gas)+motorSpin*motorSpin*.030*(Math.sin(tau*whine)+.6*Math.sin(3*tau*whine)+.8*m);
    }
+   if(burstAge<1.8){
+    const t=burstAge;burstAge+=1/rate;
+    boom+=burstGain*(1-Math.exp(-t*1500))*(1.5*burstAir(n)*Math.exp(-t*13)+7*burstLow(n)*Math.exp(-t*3.2)+.95*Math.sin(tau*(34*t+3.4*(1-Math.exp(-t*14))))*Math.exp(-t*5));
+   }
    if(slapAge<.3){
     const t=slapAge;slapAge+=1/rate;
     const mush=wetLow(m)*(1+.8*Math.sin(tau*31*t));
@@ -12663,7 +12913,7 @@ function carSoundState(d,cam,stationary,reset,nearness=1){
   spool:motor.single?p.spool:undefined,als:p.als>0,shotKind:p.exhaust.kind,
   returns:motor.single&&p.exhaust.age<.15?reportPaths(d,x,y,z):null,
   bang:exhaustTuning.bang,shotPorts:p.exhaust.ports,shot:p.exhaust.serial,shotSide:p.exhaust.side,shotStrength:p.exhaust.strength,
-  kerb:(d.kerb||0)*sat(Math.hypot(d.v,d.side)/9),kerbHz:Math.hypot(d.v,d.side)/kerbShape.pitch,knock:loose.knock,knockGain:loose.knockGain,gun:minigun.fired,gunSpin:horde.on?minigun.spin:0,wet:horde.wet,wetGain:horde.wetGain,boom:blast.count,boomGain:blast.power*exhaustTuning.bang,
+  kerb:(d.kerb||0)*sat(Math.hypot(d.v,d.side)/9),kerbHz:Math.hypot(d.v,d.side)/kerbShape.pitch,knock:loose.knock,knockGain:loose.knockGain,gun:minigun.fired,gunSpin:horde.on?minigun.spin:0,wet:horde.wet,wetGain:horde.wetGain,burst:horde.booms,burstGain:horde.boomGain,boom:blast.count,boomGain:blast.power*exhaustTuning.bang,
   pace:sat(Math.hypot(d.v,d.side)/28),air:Math.min(2.2,Math.hypot(d.v,d.side)/30),abs:d.brake?sat(1.6*d.absWork):0,pan:clamp(pan,-.85,.85),
   doppler:343/(343-clamp(radial,-60,60)),rear:sat(.5-.5*x/distance),
   level:1/Math.sqrt(1+Math.max(0,distance*nearness-4)*.105),far:far*.88,
@@ -13093,13 +13343,14 @@ const startSettings={
  "style": true,
  "inkWidth": 100,
  "neonGain": 100,
- "ride": 11,
+ "ride": 12,
  "tyres": "real",
  "coast": "free",
  "foot": true,
  "traction": false,
  "stability": false,
- "calmSlide": 25,
+ "calmSlide": 15,
+ "padRumble": 70,
  "paceHint": true,
  "abs": true,
  "speedCam": 100,
@@ -13153,7 +13404,8 @@ setABS(true);setTyres('real');setCoast('free');
 <script>'use strict';
 // Xbox pad. The stick and the triggers are read in src/drive/hands.js, here are
 // the buttons: B and X change gear, View puts the car back on the start, left and
-// right on the cross choose what a drift does off the gas.
+// right on the cross choose what a drift does off the gas. The zombie mode has
+// RB for the gun and the rest of the cross for the shop, see src/ui/horde.js.
 padArrived=()=>tip('Pad podłączony · LT hamulec, RT gaz, A ręczny');
 padPressed=i=>{
  if(i===1||i===2){
@@ -13162,6 +13414,7 @@ padPressed=i=>{
   setHud();dirty=true;
  }
  if(i===8)home();
+ if(horde.on)hordePad(i);
  if(i===14||i===15)nextCoast(i===15?1:-1);
 };
 // Touching the stick or a trigger takes the car over from the demo.
@@ -13173,13 +13426,59 @@ function padTakesOver(){
 }
 </script>
 <script>'use strict';
+// What the hands feel on a pad. Everything here is read from the car and the road,
+// nothing goes back into them. A pad has two motors, a heavy slow one and a light
+// quick one, and newer ones a motor under each trigger: there the brake tells about
+// the ABS and the gas about the driven wheels.
+const rumble={gain:.7,hit:0,knock:0,gear:0,change:0,wait:0,live:false,motors:{low:0,high:0,left:0,right:0}};
+padStruck=impact=>{rumble.hit=Math.max(rumble.hit,smooth(impact/9))};
+function carFeel(d){
+ const V=Math.hypot(d.v,d.side),going=smooth(V/5),p=d.powertrain;
+ // Rubber past its best grip, by how fast it is dragged over the asphalt.
+ const drag=w=>smooth((w.near-.95)/.6)*smooth(Math.hypot(w.speed-w.road,w.slipY)/9)*sat(1.4*w.load);
+ const [fl,fr]=d.frontPatches,[rl,rr]=d.patches,front=Math.max(drag(fl),drag(fr)),rear=Math.max(drag(rl),drag(rr));
+ const spin=smooth((Math.max(rl.speed-rl.road,rr.speed-rr.road)-1.2)/9)*smooth(d.throttle/.4);
+ // The road itself: how fast the wheels are pushed up and down.
+ const hum=Math.sqrt(d.wheels.reduce((sum,w)=>sum+w.bumpRate**2,0)/4),stop=Math.max(...d.wheels.map(w=>w.compression))-chassis.travel;
+ const beat=.6+.4*Math.sin(trackTime*2*PI*13);
+ return {low:Math.max(rumble.hit,.55*d.kerb*going,.6*smooth(stop/.02)*going,.30*rumble.change)+.10*rear+.5*clamp(hum-.05,0,.2),
+  high:Math.max(.6*rumble.hit,.42*front,.24*rear,.35*d.kerb*going,.2*rumble.change),
+  left:.65*d.absWork*beat*going,right:Math.max(.42*spin,p.cut&&d.throttle>.5?.5:0)};
+}
+// Once a frame. A command lasts a little longer than the gap to the next one, so a
+// paused game goes quiet by itself.
+function feelPad(dt){
+ const d=driver,p=d.powertrain;
+ if(loose.knock!==rumble.knock){rumble.knock=loose.knock;rumble.hit=Math.max(rumble.hit,.55*loose.knockGain)}
+ if(p.gear!==rumble.gear){if(p.gear>0&&rumble.gear!==p.gear)rumble.change=1;rumble.gear=p.gear}
+ const m=rumble.motors,now=carFeel(d);
+ for(const k in m)m[k]=sat(now[k]);
+ rumble.hit*=Math.exp(-dt*7);rumble.change*=Math.exp(-dt*16);
+ rumble.wait-=dt;
+ if(rumble.wait>0)return;
+ const playing=hands.pad&&rumble.gain>0&&d.active&&!automatic&&!passage;
+ const actuator=playing||rumble.live?navigator.getGamepads?.()[padSeen.index]?.vibrationActuator:null;
+ if(!actuator?.playEffect)return;
+ rumble.wait=.04;
+ if(!playing||Math.max(m.low,m.high,m.left,m.right)<.015){
+  if(rumble.live){rumble.live=false;actuator.reset?.()?.catch?.(()=>{})}
+  return;
+ }
+ rumble.live=true;
+ const g=rumble.gain/.7,force=x=>sat(x*g),triggers=actuator.effects?.includes('trigger-rumble');
+ const effect={startDelay:0,duration:110,strongMagnitude:force(m.low),weakMagnitude:force(triggers?m.high:Math.max(m.high,.6*m.left,.5*m.right))};
+ if(triggers)Object.assign(effect,{leftTrigger:force(m.left),rightTrigger:force(m.right)});
+ actuator.playEffect(triggers?'trigger-rumble':'dual-rumble',effect)?.catch?.(()=>{});
+}
+</script>
+<script>'use strict';
 // Mirror edits locally even when file permission expires.
 async function startPreferences(){
  const key='burnout.claude.settings.1',name='Burnout.json';
  const status=text=>$('saveStatus').textContent=text;
  // awdGrip is no longer used. Older versions of the game refuse a profile without it.
  const snapshot=()=>({version:1,vehicle:vehicleId,exhaustLayout,boxerHeader,antiLagEnabled,gi:giEnabled,reflections:reflectionsEnabled,tuning:readTuning(),gas:+$('gas').value,
-  awd:{...awd,awdGrip:92},ride:11,tyres:carModel.tyres,coast:carModel.coast,foot:carModel.foot,traction:carModel.traction,stability:carModel.stability,calmSlide:+$('calmSlide').value,paceHint:paceHint.on,abs:carModel.abs,style:styleEnabled,inkWidth:+$('inkWidth').value,speedCam:+$('speedCam').value,streaks:+$('streaks').value,neonGain:+$('neonGain').value,edgeAA:+$('edgeAA').value,bloomIntensity:+$('bloomIntensity').value,bloomRadius:+$('bloomRadius').value,
+  awd:{...awd,awdGrip:92},ride:12,tyres:carModel.tyres,coast:carModel.coast,foot:carModel.foot,traction:carModel.traction,stability:carModel.stability,calmSlide:+$('calmSlide').value,padRumble:+$('padRumble').value,paceHint:paceHint.on,abs:carModel.abs,style:styleEnabled,inkWidth:+$('inkWidth').value,speedCam:+$('speedCam').value,streaks:+$('streaks').value,neonGain:+$('neonGain').value,edgeAA:+$('edgeAA').value,bloomIntensity:+$('bloomIntensity').value,bloomRadius:+$('bloomRadius').value,
   smoke:+$('smoke').value,az:+$('az').value,shadow:!!U.castCar.value,night:lotDaylight===null?!!U.twilight.value:lotDaylight>0,deepNight:lotDaylight===null?!!U.deepNight.value:lotDaylight===2,lights:!!U.headlights.value});
  let last='',previous=null,db,linked=null,timer;
  const invalid=()=>{throw Error('Nieprawidłowy plik ustawień')};
@@ -13212,7 +13511,7 @@ async function startPreferences(){
   if(Object.keys(t.ranges).length!==ids.length)invalid();
   for(const id of ids)if(setRangeNumber(id,t.ranges[id],false,true))invalid();
   for(const id of ['gas','smoke','az'])if(setRangeNumber(id,data[id],false,true))invalid();
-  for(const id of ['bloomIntensity','bloomRadius','edgeAA','inkWidth','neonGain','speedCam','streaks','calmSlide']){
+  for(const id of ['bloomIntensity','bloomRadius','edgeAA','inkWidth','neonGain','speedCam','streaks','calmSlide','padRumble']){
    if(data[id]!==undefined&&setRangeNumber(id,data[id],false,true))invalid();
   }
   return data;
@@ -13231,10 +13530,12 @@ async function startPreferences(){
   for(const id of ['gas','smoke','az'])setRangeNumber(id,older&&id==='gas'&&data.gas===88?100:data[id],false);
   setStyle(data.style??true);
   // Up to version 9 the front wheels ran after every turn of the body and more
-  // help hid it. Settings from then get the realistic ones once.
+  // help hid it. Settings from then get the realistic ones once. Version 12 needs
+  // still less help, whoever left it at 25% gets that too.
   const before=!(data.ride>=10);
   setABS(data.abs??true);setTyres(before?'real':data.tyres??'real');setCoast(data.ride>=11?data.coast??'free':'free');setAid('foot',data.foot??true);setAid('traction',data.traction??false);setAid('stability',data.stability??false);setPaceHint(data.paceHint??true);
-  setRangeNumber('calmSlide',before?25:data.calmSlide??25,false);
+  setRangeNumber('calmSlide',before||!(data.ride>=12)&&data.calmSlide===25?15:data.calmSlide??15,false);
+  setRangeNumber('padRumble',data.padRumble??70,false);
   for(const id of ['bloomIntensity','bloomRadius','edgeAA','inkWidth','neonGain','speedCam','streaks'])setRangeNumber(id,data[id]??100,false);
   if(data.shadow!==!!U.castCar.value)$('shadow').click();
   setDaylight(data.deepNight?2:data.night?1:0);
@@ -13469,6 +13770,7 @@ function control(input){
  case 'inkWidth':U.inkWidth.value=val/100;break;
  case 'speedCam':droneRush.gain=val/100;break;
  case 'streaks':U.streaks.value=val/100;break;
+ case 'padRumble':rumble.gain=val/100;break;
  case 'calmSlide':carModel.calm=val/100;break;
  case 'neonGain':U.neonGain.value=val/100;break;
  case 'edgeAA':U.edgeStrength.value=val/100;break;
@@ -13634,7 +13936,7 @@ function showScore(dt){
 </script>
 <script>'use strict';
 // Screen, mouse and savings of the zombie trial. Rules: drive/horde.js, gun.js.
-const garageKey='burnout.claude.garage',hordeUi={shown:'',best:{wave:0,kills:0},mouse:null,movedAt:-9e9,held:false,key:false,pay:0};
+const garageKey='burnout.claude.garage',hordeUi={shown:'',best:{wave:0,kills:0},held:false,key:false,pay:0,pick:0,hurt:-1};
 try{
  const saved=JSON.parse(localStorage.getItem(garageKey)),whole=(v,most)=>Number.isFinite(v)?clamp(Math.floor(v),0,most):0;
  if(saved&&typeof saved==='object'){
@@ -13650,6 +13952,14 @@ const shopButtons=Object.entries(garageShop).map(([id,item])=>{
  b.onclick=()=>{b.blur();if(buyUpgrade(id)){saveGarage();hordeUi.shown='';scoreNote(item.label+': '+item.text[garage[id]],'bank',1.8,3)}};
  $('hordeShop').append(b);return {id,item,b};
 });
+// Pad: RB fires, up and down on the cross choose an upgrade, Y buys it. After the
+// end Y or Menu starts again.
+const padInHand=()=>padSeen.index>=0,padFires=()=>padInHand()&&!!padSeen.buttons[5];
+function hordePad(i){
+ if(horde.over){if(i===3||i===9)$('hordeAgain').click();return}
+ if(i===12||i===13){hordeUi.pick=(hordeUi.pick+(i===13?1:shopButtons.length-1))%shopButtons.length;hordeUi.shown=''}
+ if(i===3){const {item,b}=shopButtons[hordeUi.pick];if(b.disabled)scoreNote(item.prices[garage[shopButtons[hordeUi.pick].id]]===undefined?item.label+': już na maksa':item.label+': za mało kasy','lost',1.2,2);else b.click()}
+}
 function hordeMode(on){
  if(on===horde.on)return;
  if(on){
@@ -13659,18 +13969,22 @@ function hordeMode(on){
  }else{stopHorde();saveGarage();cleanGore();gore.flash=0}
  hordeVisible(horde.on);showHorde();
  document.body.classList.toggle('horde',horde.on);$('hordeMode').setAttribute('aria-pressed',String(horde.on));
- $('horde').hidden=!horde.on;$('hordeOver').hidden=true;hordeUi.shown='';hordeUi.held=hordeUi.key=false;dirty=true;
+ $('horde').hidden=!horde.on;$('hordeHurt').hidden=!horde.on;$('hordeOver').hidden=true;hordeUi.shown='';hordeUi.held=hordeUi.key=false;dirty=true;
 }
 $('hordeMode').onclick=()=>{$('hordeMode').blur();hordeMode(!horde.on)};
 $('hordeAgain').onclick=()=>{$('hordeAgain').blur();$('hordeOver').hidden=true;startHorde();hordeUi.shown=''};
 const dollars=n=>points(n)+' $';
+const kindWords={bomb:'Świecący brzuch wybucha. Strzelaj z daleka!',jumper:'Skoczek! Wskoczy na auto. Zrzuć go driftem!',fat:'Gruby! Omiń albo wal, ile wlezie'};
 const hordeWords={
+ meet:e=>scoreNote(kindWords[e.sort],'warn',3,5),
+ ride:()=>scoreNote('Masz go na aucie! Zarzuć tyłem!','warn',1.8,5),
+ boom:e=>{if(e.hurt>2)scoreNote('Wybuch! Auto −'+Math.round(e.hurt)+'%','lost',1.4,4)},
  wave:e=>scoreNote('Fala '+e.number+' · '+e.count+' zombie','lost',2.2,3),
  clear(e){saveGarage();scoreNote('Fala '+e.number+' z głowy! +'+dollars(e.bonus),'bank',2.8,4)},
  kill(e){
   // One line that keeps growing, not a new one for each of them.
   hordeUi.pay=(e.streak>1?hordeUi.pay:0)+e.pay;
-  const how={tail:'Tyłem! ',blast:'Z wydechu! '}[e.how]||'';
+  const how={tail:'Tyłem! ',blast:'Z wydechu! ',shake:'Zrzucony! ',boom:'Wybuch! '}[e.how]||'';
   if(e.streak<4){if(how||e.mult>1.5)scoreNote(how+'+'+dollars(e.pay),'hit',1.1,2);return}
   const rank=e.streak<10?'Rzeź':e.streak<20?'Masakra':e.streak<35?'Rozpierdol':'Apokalipsa';
   scoreNote(rank+' ×'+e.streak+' · +'+dollars(hordeUi.pay),'gore',1.3,3);
@@ -13682,42 +13996,37 @@ const hordeWords={
   const best=e.kills>0&&(e.wave>hordeUi.best.wave||e.wave===hordeUi.best.wave&&e.kills>hordeUi.best.kills);
   if(best)hordeUi.best={wave:e.wave,kills:e.kills};
   saveGarage();
+  $('hordeEnd').textContent=e.cause==='boom'?'Auto wyleciało w powietrze':'Zombie rozszarpały auto';
   $('hordeSum').textContent='Fala '+e.wave+' · '+e.kills+' zombie · '+dollars(e.earned)+(best?' · nowy rekord!':' · rekord: fala '+hordeUi.best.wave+', '+hordeUi.best.kills+' zombie');
   $('hordeOver').hidden=false;
  }
 };
 hordeVisible(false);
-// The cursor falls on a plane at chest height. Car coordinates.
-const aimRay=V();
-function hordeAim(){
- if(!hordeUi.mouse||hordeUi.key&&!hordeUi.held||!hordeUi.held&&performance.now()-hordeUi.movedAt>2500)return null;
- aimRay.set(hordeUi.mouse[0],hordeUi.mouse[1],.5).unproject(camera).sub(camera.position);
- if(aimRay.y>-.004)return {x:camera.position.x+aimRay.x*500,z:camera.position.z+aimRay.z*500}; // above the horizon
- const t=(1-camera.position.y)/aimRay.y;
- return {x:camera.position.x+aimRay.x*t,z:camera.position.z+aimRay.z*t};
-}
 function hordeScreen(){
- minigun.aim=hordeAim();minigun.trigger=hordeUi.held||hordeUi.key;
+ minigun.trigger=!horde.over&&(hordeUi.held||hordeUi.key||padFires());
+ // The edge of the picture turns red with the damage, because at speed nobody
+ // looks at the bar.
+ const hurt=Math.round(50*Math.min(1,Math.max(horde.over?0:horde.hurt,horde.riders?.30+.12*horde.riders:0,horde.biting?.25:0)))/50;
+ if(hurt!==hordeUi.hurt){hordeUi.hurt=hurt;$('hordeHurt').style.opacity=hurt}
  for(const e of horde.events.splice(0))hordeWords[e.type]?.(e);
- const size=garageStats.size(),state=[horde.wave,horde.left,horde.pause>0,Math.ceil(horde.health),Math.floor(minigun.ammo),size,horde.money,score.mult.toFixed(1),horde.biting>0,Object.values(garage)].join();
+ const size=garageStats.size(),state=[horde.wave,horde.left,horde.pause>0,Math.ceil(horde.health),Math.floor(minigun.ammo),size,horde.money,score.mult.toFixed(1),horde.biting+horde.riders>0,Object.values(garage),padInHand()].join();
  if(state===hordeUi.shown)return;
  hordeUi.shown=state;
  $('hordeWave').textContent=horde.wave?'Fala '+horde.wave:'Szykuj się';
  $('hordeLeft').textContent=horde.pause>0?'przerwa':'zostało '+Math.max(0,horde.left);
  const bar=(id,part,low)=>{const n=$(id);n.querySelector('u').style.transform='scaleX('+clamp(part,0,1).toFixed(3)+')';n.classList.toggle('low',low)};
- bar('hordeHealth',horde.health/100,horde.health<35||horde.biting>0);bar('hordeAmmo',minigun.ammo/size,minigun.ammo<1);
+ bar('hordeHealth',horde.health/100,horde.health<35||horde.biting+horde.riders>0);bar('hordeAmmo',minigun.ammo/size,minigun.ammo<1);
  $('hordeAmmo').lastElementChild.textContent=Math.floor(minigun.ammo);
  $('hordeMoney').textContent=dollars(horde.money);$('hordeMult').textContent=score.mult>1.05?'kasa ×'+score.mult.toFixed(1).replace('.',','):'';
+ $('horde').classList.toggle('pad',padInHand());
  for(const {id,item,b} of shopButtons){
+  b.classList.toggle('pick',padInHand()&&shopButtons[hordeUi.pick].b===b);
   const level=garage[id],price=item.prices[level];
   b.children[1].textContent=item.text[level]+(price===undefined?'':' → '+item.text[level+1]);
   b.children[2].textContent=price===undefined?'max':dollars(price);
   b.disabled=price===undefined||horde.money<price;
  }
 }
-window.addEventListener('pointermove',e=>{
- hordeUi.mouse=[2*e.clientX/innerWidth-1,1-2*e.clientY/innerHeight];hordeUi.movedAt=performance.now();
-});
 // The left button fires, so turning the camera moves to the right one.
 window.addEventListener('pointerdown',e=>{
  if(!horde.on||e.button!==0||e.target!==renderer.domElement)return;
@@ -14059,7 +14368,7 @@ function frame(now){
  recorder.count=count;mark(stage.drive);
  if(liteMode){stepDrive(Math.max(acc,.0001));liteCloud.tick(acc)}
  else stepCoupled(Math.max(acc,.0001),count,localIterations);
- mark(stage.camera);followDrone(acc);stepSlipstream(acc);stepBurst(acc);showScore(acc);if(horde.on)hordeScreen(acc);
+ mark(stage.camera);followDrone(acc);feelPad(acc);stepSlipstream(acc);stepBurst(acc);showScore(acc);if(horde.on)hordeScreen(acc);
  acc=0;dirty=true
  }
  if(!acc&&dirty)frames++;
